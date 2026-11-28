@@ -1,4 +1,7 @@
-import { useState, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { useAuth } from '../../../context/AuthContext'
+import { canPerformScanAction, filterAllowedScanActions, getScanSide } from '../../../lib/scan-access'
 import { useBulkScan } from '../hooks/useLinen'
 import { LinenTagCompact } from '../components/linen-tag'
 import { SCAN_ACTIONS } from '../../../types/linen'
@@ -8,15 +11,31 @@ import { Breadcrumb } from '../../../components/ui/breadcrumb'
 import { Zap, CheckCircle, AlertTriangle, Trash2, X, Loader2, ArrowRight } from 'lucide-react'
 
 export default function LinenBulkScan() {
+  const { user, support } = useAuth()
+  const scanSide = getScanSide(user, support)
+  const allowedActions = useMemo(
+    () => filterAllowedScanActions(SCAN_ACTIONS, user, support),
+    [user, support],
+  )
   const [codes, setCodes] = useState<string[]>([])
   const [input, setInput] = useState('')
-  const [action, setAction] = useState('receive')
+  const [action, setAction] = useState('')
   const [location, setLocation] = useState('')
   const [skipped, setSkipped] = useState(0)
   const [sessionTotal, setSessionTotal] = useState(0)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const bulkMutation = useBulkScan()
-  const selectedAction = SCAN_ACTIONS.find(a => a.value === action)
+  const selectedAction = allowedActions.find(a => a.value === action)
+
+  useEffect(() => {
+    if (!allowedActions.length) {
+      if (action) setAction('')
+      return
+    }
+    if (!allowedActions.some((a) => a.value === action)) {
+      setAction(allowedActions[0].value)
+    }
+  }, [action, allowedActions])
 
   const addCode = () => {
     const raw = input.trim().toUpperCase()
@@ -34,6 +53,10 @@ export default function LinenBulkScan() {
 
   const handleBulkScan = () => {
     if (!codes.length) return
+    if (!canPerformScanAction(user, action, support)) {
+      toast.error('You are not allowed to perform this scan action')
+      return
+    }
     setSessionTotal(codes.length)
     bulkMutation.mutate(
       { codes, action, location: location || undefined },
@@ -52,6 +75,16 @@ export default function LinenBulkScan() {
         <p className="text-sm text-[var(--text-muted)]">Process multiple linens with a single action</p>
       </div>
 
+      {!allowedActions.length && (
+        <Card className="border border-[var(--border)] shadow-sm">
+          <CardContent className="p-4 text-sm text-[var(--text-muted)]">
+            {scanSide === 'unknown'
+              ? 'Bulk scanning is unavailable for this session.'
+              : 'No bulk scan actions are available for this role.'}
+          </CardContent>
+        </Card>
+      )}
+
       <div className="flex flex-col lg:flex-row gap-5">
         {/* Left — input */}
         <div className="flex-1 space-y-4">
@@ -65,7 +98,7 @@ export default function LinenBulkScan() {
                     onChange={e => setAction(e.target.value)}
                     className="flex-1 min-h-10 px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--danger)]/20 focus:border-[var(--danger)] transition-colors"
                   >
-                    {SCAN_ACTIONS.map(sa => <option key={sa.value} value={sa.value}>{sa.label}</option>)}
+                    {allowedActions.map(sa => <option key={sa.value} value={sa.value}>{sa.label}</option>)}
                   </select>
                   {selectedAction && (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap"
@@ -117,7 +150,7 @@ export default function LinenBulkScan() {
 
           <Button
             onClick={handleBulkScan}
-            disabled={codes.length === 0 || bulkMutation.isPending}
+            disabled={codes.length === 0 || !action || bulkMutation.isPending}
             className="w-full h-11"
             size="lg"
           >

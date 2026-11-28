@@ -1,4 +1,7 @@
 import billsApi from '../../../api/bills-api'
+import { getStoredUser, getSupportSession } from '../../../lib/auth-token'
+import { assertScanActionAllowed } from '../../../lib/scan-access'
+import type { User } from '../../../types/auth'
 import type {
   Linen,
   LinenListResponse,
@@ -12,6 +15,10 @@ import type {
   LinenBulkScanResult,
   LinenMissingInCycleResponse,
 } from '../../../types/linen'
+
+function assertScanAction(action: string): void {
+  assertScanActionAllowed(getStoredUser<User>(), action, getSupportSession())
+}
 
 async function listLinens(params: LinenListParams = {}): Promise<LinenListResponse> {
   const response = await billsApi.get<LinenListResponse>('/linens', { params })
@@ -52,11 +59,13 @@ async function generateTags(payload: LinenTagGenerate): Promise<{ items: Linen[]
 }
 
 async function scanLinen(docId: string, payload: LinenScanAction): Promise<Linen> {
+  assertScanAction(payload.action)
   const response = await billsApi.post<Linen>(`/linens/${docId}/scan`, payload)
   return response.data
 }
 
 async function bulkScan(codes: string[], action: string, location?: string): Promise<LinenBulkScanResult> {
+  assertScanAction(action)
   const response = await billsApi.post<LinenBulkScanResult>('/linens/bulk-scan', codes, { params: { action, location } })
   return response.data
 }

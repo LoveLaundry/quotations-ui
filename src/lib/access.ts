@@ -29,7 +29,8 @@ export function roleOf(user: User | null | undefined): Role {
  *  kept as a fallback for sessions issued before the flag existed. */
 export function isPlatformAdmin(user: User | null | undefined): boolean {
   if (!user) return false
-  return user.platform_admin === true || roleOf(user) === 'PLATFORM_ADMIN'
+  const role = roleOf(user)
+  return user.platform_admin === true || role === 'PLATFORM_ADMIN' || role === 'SUPER_ADMIN'
 }
 
 /**

@@ -1,6 +1,8 @@
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import jsQR from 'jsqr'
+import { useAuth } from '../../../context/AuthContext'
+import { canPerformScanAction, filterAllowedScanActions, getScanSide } from '../../../lib/scan-access'
 import { useLinenByCode, useScanLinen } from '../hooks/useLinen'
 import { LinenTagCompact } from '../components/linen-tag'
 import { LINEN_STATUS_CONFIG, SCAN_ACTIONS, type LinenStatus } from '../../../types/linen'
@@ -11,6 +13,12 @@ import { Camera, CameraOff, Keyboard, Search, CheckCircle, Loader2, RefreshCw } 
 import { toast } from 'sonner'
 
 export default function LinenScanner() {
+  const { user, support } = useAuth()
+  const scanSide = getScanSide(user, support)
+  const allowedActions = useMemo(
+    () => filterAllowedScanActions(SCAN_ACTIONS, user, support),
+    [user, support],
+  )
   const [mode, setMode] = useState<'camera' | 'manual'>('manual')
   const [cameraActive, setCameraActive] = useState(false)
   const [cameraStarting, setCameraStarting] = useState(false)
@@ -158,6 +166,10 @@ export default function LinenScanner() {
 
   const handleQuickAction = (action: string) => {
     if (!linen?.id) return
+    if (!canPerformScanAction(user, action, support)) {
+      toast.error('You are not allowed to perform this scan action')
+      return
+    }
     const sa = SCAN_ACTIONS.find(a => a.value === action)
     const label = sa?.label ?? action
     scanMutation.mutate(
@@ -184,6 +196,16 @@ export default function LinenScanner() {
         </h1>
         <p className="text-sm text-[var(--text-muted)]">Scan a QR code or enter a linen ID manually</p>
       </div>
+
+      {!allowedActions.length && (
+        <Card className="border border-[var(--border)] shadow-sm">
+          <CardContent className="p-4 text-sm text-[var(--text-muted)]">
+            {scanSide === 'unknown'
+              ? 'Scanning is unavailable for this session.'
+              : 'No scan actions are available for this role.'}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Mode toggle */}
       <div className="flex gap-2">
@@ -353,7 +375,7 @@ export default function LinenScanner() {
               <CardContent className="p-5">
                 <h2 className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-3">Quick Actions</h2>
                 <div className="space-y-1.5">
-                  {SCAN_ACTIONS.map(sa => (
+                  {allowedActions.map(sa => (
                     <Button
                       key={sa.value}
                       variant="outline"

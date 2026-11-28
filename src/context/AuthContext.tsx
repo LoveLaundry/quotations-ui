@@ -18,6 +18,7 @@ import {
     clearStoredSession,
     isTokenExpired,
     resetSessionExpiryGuard,
+    setSupportSession,
     setSupportToken,
 } from '../lib/auth-token'
 import authApi from '../api/auth-api'
@@ -78,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // A lingering support token (memory-only, from an earlier support
         // entry in this tab) would override the freshly issued token on every
         // request and get the new session rejected with 401.
+        setSupportSession(null)
         setSupportToken(null)
         setSupport(null)
         resetSessionExpiryGuard()
@@ -89,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const logout = useCallback(() => {
         const scope = user?.id
+        setSupportSession(null)
         clearStoredSession()
         setSupport(null)
         setToken(null)
@@ -114,6 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
             // This response replaces the active session: no stale support
             // token or expiry flag may survive it.
+            setSupportSession(null)
             setSupportToken(null)
             setSupport(null)
             resetSessionExpiryGuard()
@@ -131,6 +135,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // the platform session instead of stranding anyone in support mode.
     const enterSupport = useCallback((session: SupportSession) => {
         setSupportToken(session.token)
+        setSupportSession({
+            kind: session.kind,
+            laundryId: session.kind === 'laundry' ? session.laundryId : undefined,
+            entityId: session.kind === 'laundry' ? undefined : session.entityId,
+        })
         setSupport(session)
         setToken(session.token)
         setUser(session.user)
@@ -140,6 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Drop the support session's cached data — it must never linger for
         // the next person on this device.
         if (support) void deleteCacheDb(cacheScopeFor(support.user))
+        setSupportSession(null)
         setSupportToken(null)
         resetSessionExpiryGuard()
         setSupport(null)

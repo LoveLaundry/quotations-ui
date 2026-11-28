@@ -231,6 +231,7 @@ export const LINEN_CONDITIONS: { value: string; label: string }[] = [
 
 export const SCAN_ACTIONS: { value: string; label: string; color: string }[] = [
   { value: 'collect', label: 'Collect', color: 'var(--brand-text)' },
+  { value: 'linen_out', label: 'Linen Out', color: 'var(--brand-text)' },
   { value: 'receive', label: 'Receive', color: 'var(--danger-text)' },
   { value: 'start_wash', label: 'Start Wash', color: 'var(--text-primary)' },
   { value: 'complete_wash', label: 'Complete Wash', color: 'var(--danger-text)' },

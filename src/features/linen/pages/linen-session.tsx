@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { companySettingsApi } from '../../management/api/management-api'
 import { useAuth } from '../../../context/AuthContext'
+import { canPerformScanAction, filterAllowedScanActions, getScanSide } from '../../../lib/scan-access'
 import {
   linenKeys,
   useBulkScan,
@@ -117,11 +118,38 @@ function timeOfDay(ms?: number): string {
 }
 
 export default function LinenSession() {
-  const { user } = useAuth()
+  const { user, support } = useAuth()
   const reduceMotion = useReducedMotion()
   const operator = user?.user_name ?? 'unknown'
+  const scanSide = getScanSide(user, support)
   const { data: catalogue, isLoading: catalogueLoading, error: catalogueError, refetch: refetchCatalogue } = useLinenTransitions()
   const bulkMutation = useBulkScan()
+
+  const visibleCatalogue = useMemo(() => {
+    if (!catalogue) return catalogue
+    const groups = catalogue.groups.map((group) => {
+      let transitions = [...group.transitions]
+      const hasCollect = transitions.some((t) => t.action === 'collect')
+      const hasLinenOut = transitions.some((t) => t.action === 'linen_out')
+      if (hasCollect && !hasLinenOut) {
+        const collect = transitions.find((t) => t.action === 'collect')
+        if (collect) {
+          transitions = [
+            ...transitions.slice(0, transitions.indexOf(collect) + 1),
+            {
+              ...collect,
+              action: 'linen_out',
+              label: 'Linen Out',
+            },
+            ...transitions.slice(transitions.indexOf(collect) + 1),
+          ]
+        }
+      }
+      transitions = filterAllowedScanActions(transitions, user, support)
+      return { ...group, transitions }
+    }).filter((group) => group.transitions.length > 0)
+    return { ...catalogue, groups }
+  }, [catalogue, user, support])
 
   const [phase, setPhase] = useState<Phase>('select')
   const [target, setTarget] = useState<LinenTransition | null>(null)
@@ -227,6 +255,10 @@ export default function LinenSession() {
   const camera = useLinenCamera({ onCode: raw => processScan(raw) })
 
   const beginSession = useCallback((transition: LinenTransition) => {
+    if (!canPerformScanAction(user, transition.action, support)) {
+      toast.error('You are not allowed to perform this scan action')
+      return
+    }
     setSession(createSession({
       action: transition.action,
       actionLabel: transition.label,
@@ -239,7 +271,7 @@ export default function LinenSession() {
     setCodeInput('')
     setFilter('')
     setPhase('scanning')
-  }, [operator])
+  }, [operator, user, support])
 
   /**
    * OK is the only write point in the whole flow. Every valid scan has been
@@ -248,6 +280,10 @@ export default function LinenSession() {
    */
   const commitBatch = useCallback(async () => {
     if (!session || !target || phase !== 'scanning' || bulkMutation.isPending) return
+    if (!canPerformScanAction(user, target.action, support)) {
+      toast.error('You are not allowed to perform this scan action')
+      return
+    }
 
     const codes = queuedCodes(session)
     if (!codes.length) {
@@ -272,7 +308,7 @@ export default function LinenSession() {
       setSession(current => (current ? failQueued(current, 'Batch was not submitted') : current))
       focusScanner()
     }
-  }, [bulkMutation, camera, focusScanner, location, phase, session, target])
+  }, [bulkMutation, camera, focusScanner, location, phase, session, target, user, support])
 
   const retryUnresolved = useCallback(() => {
     setSession(current => (current ? requeueUnresolved(current) : current))
@@ -325,7 +361,7 @@ export default function LinenSession() {
           title="Scan Session"
           description="Choose a state, scan continuously, then press OK once to update every linen in the batch."
           note="Nothing is written to linen while you scan — valid tags are held until you press OK."
-          groups={catalogue?.groups ?? []}
+          groups={visibleCatalogue?.groups ?? []}
         />
 
         {catalogueLoading && (
@@ -349,15 +385,17 @@ export default function LinenSession() {
           </Card>
         )}
 
-        {!catalogueLoading && !catalogueError && !catalogue?.groups?.length && (
+        {!catalogueLoading && !catalogueError && !visibleCatalogue?.groups?.length && (
           <Card className="border border-[var(--border)] shadow-sm">
             <CardContent className="p-8 text-center text-sm text-[var(--text-muted)]">
-              No scan actions are available from the linen service.
+              {scanSide === 'unknown'
+                ? 'Scan actions are unavailable for this session.'
+                : 'No scan actions are available for your role.'}
             </CardContent>
           </Card>
         )}
 
-        {catalogue?.groups.map((group, index) => (
+        {visibleCatalogue?.groups.map((group, index) => (
           <CustodyGroupPanel
             key={group.custody}
             group={group}

@@ -26,13 +26,29 @@ export const USER_STORAGE_KEY = 'll_user'
 /** Grace period for clock drift between the browser and the API hosts. */
 const CLOCK_SKEW_MS = 60_000
 
+export interface ActiveSupportSession {
+  kind: 'laundry' | 'hotel' | 'shop'
+  laundryId?: string
+  entityId?: string
+}
+
 let supportToken: string | null = null
+let supportSession: ActiveSupportSession | null = null
 let expiryNotified = false
 
 export function setSupportToken(token: string | null): void {
   supportToken = token
+  if (!token) supportSession = null
   // A brand-new support session is a new authentication attempt.
   if (token) expiryNotified = false
+}
+
+export function setSupportSession(session: ActiveSupportSession | null): void {
+  supportSession = session
+}
+
+export function getSupportSession(): ActiveSupportSession | null {
+  return supportSession
 }
 
 export function getActiveToken(): string | null {
@@ -40,6 +56,15 @@ export function getActiveToken(): string | null {
     supportToken ??
     (typeof localStorage !== 'undefined' ? localStorage.getItem(TOKEN_STORAGE_KEY) : null)
   )
+}
+
+export function getStoredUser<T = unknown>(): T | null {
+  if (typeof localStorage === 'undefined') return null
+  try {
+    return JSON.parse(localStorage.getItem(USER_STORAGE_KEY) ?? 'null') as T | null
+  } catch {
+    return null
+  }
 }
 
 /** Decode a JWT payload without throwing on malformed/base64url input. */

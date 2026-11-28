@@ -32,6 +32,7 @@ const EASE = [0.16, 1, 0.3, 1] as const
  *  so the picker never breaks when the linen service adds an action. */
 const ACTION_ICONS: Record<string, LucideIcon> = {
   collect: PackageOpen,
+  linen_out: PackageOpen,
   receive: PackageCheck,
   start_wash: WashingMachine,
   complete_wash: Droplets,
