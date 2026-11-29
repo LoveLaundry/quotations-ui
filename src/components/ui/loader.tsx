@@ -28,12 +28,9 @@ export function Loader({ size = 'md', text = 'Loading...', subtext, fullScreen =
         className,
       )}
     >
-      <span aria-hidden className={cn(size === 'sm' && 'scale-75', size === 'lg' && 'scale-125')}>
-        <LoadingSpinner size="md" />
-      </span>
+      <LoadingSpinner size={size} compact announce={false} />
       {text && <p className="text-[13px] font-medium text-[var(--text)]">{text}</p>}
       {subtext && <p className="text-[12px] text-[var(--text-muted)]">{subtext}</p>}
-      <span className="sr-only">{text ?? 'Loading'}</span>
     </div>
   )
 }

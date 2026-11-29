@@ -1,12 +1,13 @@
 import { cn } from '../../lib/utils'
+import { Badge, type BadgeTone } from './badge'
 
-const CONFIG: Record<string, { label: string; cls: string; dot: string }> = {
-  PAID: { label: 'Paid', cls: 'bg-[var(--success-soft)] text-[var(--success-text)] border-[var(--success-border)]', dot: 'var(--success-text)' },
-  PARTIALLY_PAID: { label: 'Partial', cls: 'bg-[var(--warning-soft)] text-[var(--warning-text)] border-[var(--warning-border)]', dot: 'var(--warning-text)' },
-  PENDING: { label: 'Pending', cls: 'bg-[var(--danger-soft)] text-[var(--danger-text)] border-[var(--danger-border)]', dot: 'var(--danger-text)' },
-  ISSUED: { label: 'Issued', cls: 'bg-[var(--brand-soft)] text-[var(--brand-text)] border-[var(--brand-border)]', dot: 'var(--warning-text)' },
-  DRAFT: { label: 'Draft', cls: 'bg-[var(--surface-2)] text-[var(--text-secondary)] border-[var(--border)]', dot: 'var(--text-faint)' },
-  CANCELLED: { label: 'Cancelled', cls: 'bg-[var(--surface-3)] text-[var(--text-tertiary)] border-[var(--border)]', dot: 'var(--text-tertiary)' },
+const CONFIG: Record<string, { label: string; tone: BadgeTone }> = {
+  PAID: { label: 'Paid', tone: 'success' },
+  PARTIALLY_PAID: { label: 'Partial', tone: 'warning' },
+  PENDING: { label: 'Pending', tone: 'danger' },
+  ISSUED: { label: 'Issued', tone: 'brand' },
+  DRAFT: { label: 'Draft', tone: 'neutral' },
+  CANCELLED: { label: 'Cancelled', tone: 'neutral' },
 }
 
 /**
@@ -23,23 +24,15 @@ export function BillStatusBadge({
   className?: string
 }) {
   if (!status) return null
-  const cfg = CONFIG[status] ?? { label: status, cls: 'bg-[var(--surface-2)] text-[var(--text-secondary)] border-[var(--border)]', dot: 'var(--text-faint)' }
+  const cfg = CONFIG[status] ?? { label: status, tone: 'neutral' as const }
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
-        cfg.cls,
-        className,
-      )}
+    <Badge
+      tone={cfg.tone}
+      dot={showDot}
+      className={cn('gap-1.5 rounded-full px-2.5 text-[11px] font-semibold', className)}
     >
-      {showDot && (
-        <span
-          className="inline-block h-1.5 w-1.5 rounded-full"
-          style={{ background: cfg.dot }}
-        />
-      )}
       {cfg.label}
-    </span>
+    </Badge>
   )
 }
 

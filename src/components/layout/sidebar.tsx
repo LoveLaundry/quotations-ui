@@ -129,7 +129,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
       <aside
         className={cn(
           'sidebar-dark fixed bottom-0 left-0 z-40 hidden flex-col overflow-hidden lg:flex',
-          'transition-[width] duration-150 ease-out',
+          'transition-[width] duration-300 ease-out',
           support ? 'top-9' : 'top-0',
           collapsed ? 'w-[60px]' : 'w-[236px]',
         )}
@@ -141,7 +141,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
       {mobileOpen && (
         <>
           <div
-            className="overlay-backdrop fixed inset-0 z-40 lg:hidden"
+            className="nav-drawer-backdrop overlay-backdrop fixed inset-0 z-40 lg:hidden"
             onClick={onMobileClose}
             aria-hidden
           />
@@ -153,7 +153,6 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             aria-label="Main navigation"
             tabIndex={-1}
             className="nav-drawer sidebar-dark fixed inset-y-0 left-0 z-50 flex w-[268px] max-w-[85vw] flex-col lg:hidden"
-            style={{ animation: 'slide-in-left 160ms cubic-bezier(0.16, 1, 0.3, 1)' }}
           >
             <SidebarContent
               collapsed={false}
@@ -161,9 +160,6 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
               isMobile
               onMobileClose={onMobileClose}
             />
-            {/* The keyframes follow the animation token (slide-up uses the same
-                curve); injected here because the drawer is the only consumer. */}
-            <style>{`@keyframes slide-in-left{from{transform:translateX(-100%)}to{transform:translateX(0)}}`}</style>
           </aside>
         </>
       )}

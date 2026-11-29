@@ -3189,3 +3189,250 @@ body,
     box-shadow: none !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRODUCT REFRESH 3 — system-wide consistency layer.
+   Screen-only. Every rule below is scoped or guarded so print sheets, shared
+   components and reduced-motion preferences keep their existing contracts.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media screen {
+  /* ── Shell: sustained feedback and navigation depth ───────────────────── */
+  .app-topbar-accent {
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+  }
+
+  .nav-drawer {
+    animation: drawer-in 300ms var(--reveal-ease) both;
+    box-shadow: 12px 0 48px -18px color-mix(in srgb, var(--text-primary) 34%, transparent);
+  }
+  .nav-drawer-backdrop {
+    animation: nav-backdrop-in 200ms ease-out both;
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  @keyframes drawer-in {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes nav-backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .sidebar-dark nav > div + div {
+    border-top: 1px solid color-mix(in srgb, var(--sidebar-border) 55%, transparent);
+    padding-top: 10px;
+  }
+  .sidebar-dark nav a:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  /* Shared status surfaces use the same glass language as dialogs. */
+  :where([role='status'], [role='alert']):not(:where(
+      .sr-only, .app-button, .toast-custom,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    border-radius: var(--radius-md, 10px);
+  }
+
+  .toast-custom[data-sonner-toast] {
+    border: 1px solid var(--ui-hairline, var(--border));
+    border-radius: var(--radius-md, 10px);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-pop);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    font-size: 13px;
+    transition:
+      transform 300ms var(--reveal-ease),
+      opacity 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .toast-custom[data-sonner-toast]:hover {
+    box-shadow: var(--shadow-lg, var(--shadow-pop));
+    transform: translateY(-1px);
+  }
+
+  /* ── Charts: one typography/grid language across all six chart hosts ──── */
+  #main-content :where(.recharts-wrapper, .recharts-responsive-container) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #main-content :where(.recharts-surface, .recharts-wrapper) {
+    overflow: visible;
+  }
+  #main-content :where(.recharts-cartesian-grid line) {
+    stroke: var(--border-2);
+  }
+  #main-content :where(.recharts-cartesian-axis-line,
+                      .recharts-cartesian-axis-tick-line) {
+    stroke: var(--border-2);
+  }
+  #main-content :where(.recharts-cartesian-axis-tick-value,
+                      .recharts-text) {
+    fill: var(--text-muted);
+    font-size: 12px;
+  }
+  #main-content :where(.recharts-legend-item-text) {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  #main-content :where(.recharts-default-tooltip,
+                      .recharts-tooltip-wrapper > div) {
+    background: var(--surface) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md, 10px) !important;
+    box-shadow: var(--shadow-md) !important;
+    font-size: 12.5px;
+  }
+
+  /* ── Loading and state surfaces ───────────────────────────────────────── */
+  .animate-shimmer {
+    animation-delay: var(--skeleton-delay, 0ms);
+  }
+  :root body :where(div, span)[class*='animate-pulse']:not(:has(svg)):not(:where(
+      .app-button, .skeleton,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    background-color: var(--skeleton-from);
+    border-radius: var(--radius-sm, 8px);
+  }
+  :root body :where(div, span).animate-spin:not(:has(svg)):not(:where(
+      .app-button, .loading-spinner,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *
+    )) {
+    border-color: var(--border-2);
+    border-top-color: var(--brand);
+  }
+  #main-content :where(p, div)
+    :is([class*='py-8'], [class*='py-10'], [class*='py-12'])
+    :is([class*='text-center'])
+    :not(:where(td, th, .empty-state *, .sr-only,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *)) {
+    min-height: 56px;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Hand-rolled controls get the shared contract ─────────────────────── */
+  :root body :where(
+      input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='range'])
+            :not([type='button']):not([type='submit']):not([type='reset']):not([type='image']):not([type='file']):not([type='color']),
+      select,
+      textarea
+    ):not(:where(.app-control, .command-input, .sr-only,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *)) {
+    min-height: 36px;
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-sm, 8px);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  :root body :where(input, select, textarea):focus-visible:not(:where(
+      .app-control, .command-input, .sr-only,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *)) {
+    border-color: var(--brand);
+    outline: 2px solid color-mix(in srgb, var(--brand) 24%, transparent);
+    outline-offset: 0;
+  }
+  :root body :where(input, select, textarea):disabled:not(:where(
+      .app-control, .command-input, .sr-only,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *)) {
+    background: var(--surface-2);
+    color: var(--text-placeholder);
+    cursor: not-allowed;
+  }
+
+  /* ── Page rhythm: hand-rolled headers and panels ──────────────────────── */
+  #main-content :where(h1):not(:where(
+      .page-header h1, .page-header-glass h1, .sr-only,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    min-width: 0;
+    max-width: 100%;
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1.2;
+    letter-spacing: -0.024em;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+  #main-content :where(section, div)
+    :is([class~='rounded-xl'], [class~='rounded-lg'])
+    :is([class~='border'], [class*='border-[var'])
+    :not(:where(
+      .panel, .card-surface, .card-interactive, .luxury-card, .stat-card,
+      .registry-panel, .glass-card, .empty-state, .recharts-wrapper,
+      [role='dialog'], [role='alertdialog'], .sr-only,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    min-width: 0;
+    border-color: var(--ui-hairline, var(--border));
+    border-radius: var(--radius-lg, 14px);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* ── Table containment ────────────────────────────────────────────────── */
+  :root :where(div, section):has(> :is(div, section) > table):not(:where(
+      .ledger-wrap, .scroll-fade, [class*='overflow-x-auto'], [class*='overflow-auto'],
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    min-width: 0;
+  }
+  #main-content :where(table):not(:where(
+      .ledger,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+  #main-content :where(.ledger tbody tr[role='button']):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+@media print {
+  .toast-custom[data-sonner-toast],
+  .nav-drawer,
+  .nav-drawer-backdrop {
+    display: none !important;
+  }
+}

@@ -29,7 +29,7 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
           onClick={(e) => {
             if (!parent.href) e.preventDefault()
           }}
-          className="inline-flex min-w-0 items-center gap-1 text-[12.5px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+          className="inline-flex min-w-0 items-center gap-1 rounded-md px-2 py-1 text-[12.5px] font-medium text-[var(--text-muted)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
         >
           <ChevronRight className="size-3.5 shrink-0 rotate-180" aria-hidden />
           <span className="truncate">{parent.label}</span>
@@ -40,7 +40,7 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
 
   return (
     <nav aria-label="Breadcrumb" className={cn('min-w-0', className)}>
-      <ol className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-[12.5px]">
+      <ol className="flex min-w-0 flex-wrap items-center gap-x-0.5 gap-y-0.5 text-[12.5px]">
         {items.map((item, i) => {
           const isLast = i === items.length - 1
           return (
@@ -51,7 +51,7 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
               {item.href && !isLast ? (
                 <Link
                   to={item.href}
-                  className="truncate text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] hover:underline"
+                  className="min-w-0 truncate rounded px-1.5 py-0.5 text-[var(--text-muted)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
                 >
                   {item.label}
                 </Link>
@@ -60,7 +60,9 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
                   aria-current={isLast ? 'page' : undefined}
                   className={cn(
                     'truncate',
-                    isLast ? 'font-medium text-[var(--text-secondary)]' : 'text-[var(--text-muted)]',
+                    isLast
+                      ? 'max-w-[220px] truncate rounded bg-[var(--surface-2)] px-1.5 py-0.5 font-medium text-[var(--text-secondary)]'
+                      : 'text-[var(--text-muted)]',
                   )}
                 >
                   {item.label}

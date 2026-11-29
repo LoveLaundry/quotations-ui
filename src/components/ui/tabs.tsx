@@ -7,6 +7,8 @@ export interface TabItem {
   icon?: React.ReactNode
   count?: number
   disabled?: boolean
+  /** Id of the matching `role="tabpanel"`, when the caller renders one. */
+  panelId?: string
 }
 
 /**
@@ -29,6 +31,7 @@ export function Tabs({
   'aria-label'?: string
 }) {
   const listRef = React.useRef<HTMLDivElement>(null)
+  const baseId = React.useId()
 
   const enabled = items.filter((i) => !i.disabled)
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -66,8 +69,10 @@ export function Tabs({
             key={item.value}
             type="button"
             role="tab"
+            id={`${baseId}-tab-${item.value}`}
             data-value={item.value}
             aria-selected={active}
+            aria-controls={item.panelId}
             disabled={item.disabled}
             tabIndex={active ? 0 : -1}
             onClick={() => onValueChange(item.value)}

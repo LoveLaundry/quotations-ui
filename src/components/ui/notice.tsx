@@ -57,10 +57,13 @@ export function Notice({
 
   return (
     <div
+      data-tone={tone}
       className={cn(
-        'flex items-start gap-2.5 rounded-sm border px-3 py-2.5 text-[12.5px] leading-[1.5]',
-        !flush && 'bg-[var(--surface)]',
+        'flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-[12.5px] leading-[1.5]',
         TONE[tone],
+        // twMerge resolves this after the tone background, so `flush` now
+        // actually drops the tint instead of being overridden by it.
+        flush && 'bg-transparent',
         className,
       )}
     >
@@ -69,7 +72,7 @@ export function Notice({
       </span>
       <div className="min-w-0 flex-1">
         {title && <p className="font-semibold">{title}</p>}
-        <div className={cn(title && 'mt-0.5', 'text-[inherit] opacity-90')}>{children}</div>
+        <div className={cn(title && 'mt-0.5', 'text-[inherit]')}>{children}</div>
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

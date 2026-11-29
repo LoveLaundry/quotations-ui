@@ -43,6 +43,22 @@ export function Field({
   const hintId = `${fieldId}-hint`
 
   const isInvalid = Boolean(error)
+  const describedBy = isInvalid ? errorId : hint ? hintId : undefined
+
+  // Single-control fields get their a11y wiring automatically. Fragments and
+  // multi-control fields are left alone so grouped controls keep their own ids.
+  const control =
+    React.Children.count(children) === 1 && React.isValidElement(children)
+      ? React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
+          id: (children.props as { id?: string }).id ?? fieldId,
+          'aria-describedby': [
+            (children.props as { 'aria-describedby'?: string })['aria-describedby'],
+            describedBy,
+          ].filter(Boolean).join(' ') || undefined,
+          'aria-invalid': (children.props as { 'aria-invalid'?: boolean })['aria-invalid'] ?? isInvalid,
+          'aria-required': (children.props as { 'aria-required'?: boolean })['aria-required'] ?? required,
+        })
+      : children
 
   return (
     <div className={cn('min-w-0', className)}>
@@ -51,6 +67,7 @@ export function Field({
         className="mb-1 flex items-baseline gap-1 text-[12.5px] font-medium text-[var(--text-secondary)]"
       >
         <span className="truncate">{label}</span>
+        {required && <span className="sr-only"> (required)</span>}
         {required && (
           <span className="text-[var(--danger-text)]" aria-hidden>
             *
@@ -58,7 +75,7 @@ export function Field({
         )}
       </label>
 
-      <div className={cn('min-w-0', controlClassName)}>{children}</div>
+      <div className={cn('min-w-0', controlClassName)}>{control}</div>
 
       {isInvalid ? (
         <p

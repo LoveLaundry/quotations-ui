@@ -49,13 +49,13 @@ export function EmptyState({
   bare = false,
 }: EmptyStateProps) {
   const Icon = KIND_ICON[kind]
-  const Wrapper: any = bare ? 'div' : Card
+  const Wrapper: React.ElementType = bare ? 'div' : Card
 
   return (
     <Wrapper
       className={cn(
         'empty-state flex flex-col items-center justify-center px-6 py-10 text-center',
-        !bare && 'rounded-lg border border-dashed border-[var(--border-2)] bg-[var(--surface-2)]',
+        !bare && 'rounded-xl border border-[var(--border)] bg-[var(--surface-2)] shadow-[var(--shadow-xs)]',
         className,
       )}
     >
@@ -102,7 +102,7 @@ export function TableEmptyRow({
     <tr>
       <td colSpan={colSpan} className={cn('px-4 py-10 text-center', className)}>
         <div className="flex flex-col items-center justify-center">
-          <div className="mb-2.5 flex size-9 items-center justify-center rounded-sm border border-[var(--border)] bg-[var(--surface)] text-[var(--text-faint)]">
+          <div className="mb-2.5 flex size-9 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-faint)]">
             {icon ?? <Inbox className="size-[18px]" aria-hidden />}
           </div>
           <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">{title}</p>
@@ -134,7 +134,7 @@ interface ErrorStateProps {
  */
 export function ErrorState({
   title = 'Could not load this data',
-  description = 'The request did not complete. Check the connection and try again.',
+  description = 'The request did not complete. Try again, or continue with the data already on this device.',
   onRetry,
   retryLabel = 'Try again',
   action,
@@ -144,7 +144,7 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        'flex flex-col items-center justify-center rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] px-6 py-8 text-center',
+        'flex flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 py-8 text-center shadow-[var(--shadow-xs)]',
         className,
       )}
     >

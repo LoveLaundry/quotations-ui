@@ -78,7 +78,7 @@ export function Pagination({ total, limit, offset, onChange, className, itemLabe
             navBtn,
             'border-[var(--border-2)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]',
           )}
-          aria-label="Previous page"
+          aria-label={`Previous page, ${Math.max(1, currentPage - 1)} of ${totalPages}`}
         >
           <ChevronLeft className="size-4" aria-hidden />
           <span className="hidden sm:inline">Prev</span>
@@ -96,11 +96,11 @@ export function Pagination({ total, limit, offset, onChange, className, itemLabe
                   type="button"
                   onClick={() => onChange((p - 1) * limitSafe)}
                   aria-current={p === currentPage ? 'page' : undefined}
-                  aria-label={`Page ${p}`}
+                  aria-label={`Go to page ${p} of ${totalPages}`}
                   className={cn(
                     'inline-flex h-8 min-w-8 items-center justify-center rounded border px-2 text-[12.5px] font-medium tabular-nums transition-colors duration-100',
                     p === currentPage
-                      ? 'border-[var(--brand)] bg-[var(--brand)] text-white'
+                      ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--brand-contrast,white)] shadow-[var(--shadow-xs)]'
                       : 'border-[var(--border-2)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]',
                   )}
                 >
@@ -119,7 +119,7 @@ export function Pagination({ total, limit, offset, onChange, className, itemLabe
             navBtn,
             'border-[var(--border-2)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]',
           )}
-          aria-label="Next page"
+          aria-label={`Next page, ${Math.min(totalPages, currentPage + 1)} of ${totalPages}`}
         >
           <span className="hidden sm:inline">Next</span>
           <ChevronRight className="size-4" aria-hidden />

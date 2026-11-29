@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { Fragment, useId, useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Search as MagnifyingGlass,
@@ -80,6 +80,7 @@ function hasRouteAccess(
 type Result =
   | { kind: 'page'; key: string; label: string; path: string }
   | { kind: 'quotation'; key: string; label: string; sub: string; path: string }
+  | { kind: 'recent'; key: string; label: string; sub: string; path: string }
 
 /**
  * CommandSearch — the one search surface for pages and records.
@@ -96,6 +97,7 @@ export function CommandSearch({ open, onClose }: CommandSearchProps) {
   const { canAccess } = usePermissions()
   const { data: quotations = [] } = useQuotations()
   const listRef = useRef<HTMLDivElement>(null)
+  const listId = useId()
 
   const q = query.trim().toLowerCase()
 
@@ -103,12 +105,24 @@ export function CommandSearch({ open, onClose }: CommandSearchProps) {
     const out: Result[] = []
 
     if (!q) {
-      return QUICK_ACTIONS.filter((action) => hasRouteAccess(action.spec, canAccess)).map((a) => ({
-        kind: 'page' as const,
-        key: `quick-${a.path}`,
-        label: a.label,
-        path: a.path,
+      const actions: Result[] = QUICK_ACTIONS
+        .filter((action) => hasRouteAccess(action.spec, canAccess))
+        .map((a) => ({
+          kind: 'page' as const,
+          key: `quick-${a.path}`,
+          label: a.label,
+          path: a.path,
+        }))
+      // Recents join the same list so ArrowUp/Down can reach them. Keeping them
+      // as unindexed options would break the listbox contract for keyboard users.
+      const recents: Result[] = quotations.slice(0, 4).map((quo) => ({
+        kind: 'recent' as const,
+        key: `recent-${quo.id}`,
+        label: quo.client_name,
+        sub: quo.quotation_title || 'Price list',
+        path: `/quotations/${quo.id}`,
       }))
+      return [...actions, ...recents]
     }
 
     for (const item of NAV_ITEMS) {
@@ -175,8 +189,6 @@ export function CommandSearch({ open, onClose }: CommandSearchProps) {
     }
   }
 
-  const recent = !q && quotations.length > 0
-
   return (
     <Dialog
       open={open}
@@ -199,9 +211,10 @@ export function CommandSearch({ open, onClose }: CommandSearchProps) {
           onKeyDown={onKeyDown}
           aria-label="Search pages and quotations"
           aria-autocomplete="list"
+          aria-controls={listId}
           aria-activedescendant={results[active] ? `cmd-${results[active].key}` : undefined}
           placeholder="Search pages, hotels, quotations…"
-          className="min-w-0 flex-1 bg-transparent text-[14px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-faint)]"
+          className="command-input min-w-0 flex-1 bg-transparent text-[14px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-faint)]"
         />
         <kbd className="hidden shrink-0 rounded-xs border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--text-faint)] sm:inline">
           Esc
@@ -218,104 +231,85 @@ export function CommandSearch({ open, onClose }: CommandSearchProps) {
 
       <div
         ref={listRef}
+        id={listId}
         role="listbox"
         aria-label="Search results"
-        className="max-h-[min(380px,55dvh)] overflow-y-auto p-1.5"
+        className="max-h-[min(380px,55dvh)] overflow-y-auto overscroll-contain p-1.5"
       >
         {results.length > 0 ? (
           <>
-            <p className="px-2 pt-1 pb-1.5 text-[10.5px] font-semibold tracking-[0.05em] text-[var(--text-faint)] uppercase">
-              {q
-                ? `${results.length} result${results.length === 1 ? '' : 's'}`
-                : 'Quick actions'}
-            </p>
             {results.map((r, i) => {
               const isActive = i === active
+              const showKind = i === 0 || results[i - 1].kind !== r.kind
+              const groupLabel =
+                r.kind === 'page'
+                  ? q ? 'Pages' : 'Quick actions'
+                  : r.kind === 'recent' ? 'Recent quotations' : 'Quotations'
+              const groupCount = results.filter((x) => x.kind === r.kind).length
               return (
-                <div
-                  key={r.key}
-                  id={`cmd-${r.key}`}
-                  role="option"
-                  aria-selected={isActive}
-                  data-active={isActive}
-                  tabIndex={-1}
-                  onMouseEnter={() => setActive(i)}
-                  onClick={() => go(r.path)}
-                  className={cn(
-                    'flex cursor-pointer items-center gap-2.5 rounded px-2 py-2',
-                    isActive && 'bg-[var(--surface-hover)]',
+                <Fragment key={r.key}>
+                  {showKind && (
+                    <p
+                      role="presentation"
+                      className="px-2 pt-3 pb-1.5 text-[10.5px] font-semibold tracking-[0.05em] text-[var(--text-faint)] uppercase first:pt-1"
+                    >
+                      {groupLabel} · {groupCount}
+                    </p>
                   )}
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'flex size-7 shrink-0 items-center justify-center rounded border text-[11.5px] font-semibold',
-                      isActive
-                        ? 'border-[var(--brand-border)] bg-[var(--brand-soft)] text-[var(--brand-text)]'
-                        : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)]',
-                    )}
-                  >
-                    {r.kind === 'page' && !q ? (
-                      <QuickActionIcon path={r.path} />
-                    ) : (
-                      r.label.slice(0, 1).toUpperCase()
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium text-[var(--text-primary)]">
-                      {r.label}
-                    </span>
-                    {r.kind === 'quotation' && (
-                      <span className="block truncate text-[11.5px] text-[var(--text-muted)]">
-                        {r.sub}
-                      </span>
-                    )}
-                  </span>
-                  <ArrowRight
-                    size={14}
-                    aria-hidden
-                    className={cn(
-                      'shrink-0 transition-opacity',
-                      isActive ? 'text-[var(--text-tertiary)]' : 'text-transparent',
-                    )}
-                  />
-                </div>
-              )
-            })}
-
-            {/* Recent quotations only when the field is empty, below the actions. */}
-            {recent && (
-              <>
-                <p className="px-2 pt-3 pb-1.5 text-[10.5px] font-semibold tracking-[0.05em] text-[var(--text-faint)] uppercase">
-                  Recent quotations
-                </p>
-                {quotations.slice(0, 4).map((quo) => (
                   <div
-                    key={`recent-${quo.id}`}
+                    id={`cmd-${r.key}`}
                     role="option"
-                    aria-selected={false}
+                    aria-selected={isActive}
+                    data-active={isActive}
                     tabIndex={-1}
-                    onClick={() => go(`/quotations/${quo.id}`)}
-                    className="flex cursor-pointer items-center gap-2.5 rounded px-2 py-2 hover:bg-[var(--surface-hover)]"
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => go(r.path)}
+                    className={cn(
+                      'flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-2',
+                      'transition-colors duration-100',
+                      isActive && 'bg-[var(--surface-hover)] shadow-[var(--shadow-xs)]',
+                    )}
                   >
                     <span
                       aria-hidden
-                      className="flex size-7 shrink-0 items-center justify-center rounded border border-[var(--border)] bg-[var(--surface-2)] text-[11.5px] font-semibold text-[var(--text-muted)]"
+                      className={cn(
+                        'flex size-7 shrink-0 items-center justify-center rounded-md border text-[11.5px] font-semibold',
+                        'transition-colors duration-200',
+                        isActive
+                          ? 'border-[var(--brand-border)] bg-[var(--brand-soft)] text-[var(--brand-text)]'
+                          : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)]',
+                      )}
                     >
-                      {quo.client_name.slice(0, 1).toUpperCase()}
+                      {r.kind === 'page' && !q ? (
+                        <QuickActionIcon path={r.path} />
+                      ) : (
+                        r.label.slice(0, 1).toUpperCase()
+                      )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-medium text-[var(--text-primary)]">
-                        {quo.client_name}
+                        {r.label}
                       </span>
-                      <span className="block truncate text-[11.5px] text-[var(--text-muted)]">
-                        {quo.quotation_title || 'Price list'}
-                      </span>
+                      {(r.kind === 'quotation' || r.kind === 'recent') && (
+                        <span className="block truncate text-[11.5px] text-[var(--text-muted)]">
+                          {r.sub}
+                        </span>
+                      )}
                     </span>
+                    <ArrowRight
+                      size={14}
+                      aria-hidden
+                      className={cn(
+                        'shrink-0 transition-[opacity,transform] duration-200',
+                        isActive
+                          ? 'translate-x-0.5 text-[var(--text-tertiary)]'
+                          : 'text-transparent',
+                      )}
+                    />
                   </div>
-                ))}
-              </>
-            )}
+                </Fragment>
+              )
+            })}
           </>
         ) : q ? (
           <div className="px-4 py-10 text-center">

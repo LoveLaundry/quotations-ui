@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { AlertTriangle, Loader2, TriangleAlert } from 'lucide-react'
+import { Info, TriangleAlert } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { Button } from './button'
 import {
@@ -53,7 +53,7 @@ export function ConfirmDialog({
         ? { icon: 'bg-[var(--warning-soft)] text-[var(--warning-text)] border-[var(--warning-border)]' }
         : { icon: 'bg-[var(--info-soft)] text-[var(--info-text)] border-[var(--info-border)]' }
 
-  const Icon = variant === 'danger' ? TriangleAlert : variant === 'warning' ? AlertTriangle : TriangleAlert
+  const Icon = variant === 'primary' ? Info : TriangleAlert
 
   // Escape to cancel, suppressed while the action is in flight so a half
   // committed request cannot be abandoned.
@@ -93,9 +93,7 @@ export function ConfirmDialog({
           </div>
         </DialogHeader>
 
-        <DialogBody>
-          {detail}
-        </DialogBody>
+        {detail !== undefined && <DialogBody>{detail}</DialogBody>}
 
         <DialogFooter>
           <Button ref={cancelRef} variant="secondary" onClick={onCancel} disabled={loading} className="sm:min-w-[84px]">
@@ -104,10 +102,9 @@ export function ConfirmDialog({
           <Button
             variant={variant === 'primary' ? 'primary' : variant === 'warning' ? 'warning' : 'danger'}
             onClick={onConfirm}
-            disabled={loading}
+            loading={loading}
             className="sm:min-w-[84px]"
           >
-            {loading && <Loader2 className="animate-spin" aria-hidden />}
             {loading ? 'Working…' : confirmLabel}
           </Button>
         </DialogFooter>

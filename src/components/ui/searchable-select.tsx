@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Ref } from 'react'
 import { ChevronDown } from 'lucide-react'
 
@@ -29,6 +29,11 @@ export interface SearchableSelectProps {
   closeOnSelect?: boolean
   /** React 19 ref — forwarded to the internal input so grids can register it. */
   ref?: Ref<HTMLInputElement>
+  /** Wired by `Field` when this control is used inside one. */
+  id?: string
+  'aria-describedby'?: string
+  'aria-invalid'?: boolean
+  'aria-required'?: boolean
 }
 
 /**
@@ -62,10 +67,17 @@ export function SearchableSelect({
   maxOptions = 8,
   closeOnSelect = true,
   ref,
+  id,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  'aria-required': requiredA11y,
 }: SearchableSelectProps) {
   const [open, setOpen] = useState(false)
   const [highlight, setHighlight] = useState(-1)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  const listId = `${inputId}-options`
 
   const filtered = useMemo(() => {
     const q = value.trim().toLowerCase()
@@ -147,6 +159,7 @@ export function SearchableSelect({
     <div ref={wrapRef} className="relative w-full">
       <input
         ref={ref}
+        id={inputId}
         type="text"
         value={value}
         onChange={e => { onValueChange(e.target.value); setOpen(true) }}
@@ -160,6 +173,15 @@ export function SearchableSelect({
         className={className}
         role="combobox"
         aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-autocomplete="list"
+        aria-controls={open && filtered.length > 0 ? listId : undefined}
+        aria-activedescendant={
+          open && highlight >= 0 ? `${listId}-option-${highlight}` : undefined
+        }
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
+        aria-required={requiredA11y ?? required}
       />
       <button
         type="button"
@@ -172,24 +194,33 @@ export function SearchableSelect({
       </button>
 
       {open && filtered.length > 0 && (
-        <div className="absolute z-50 mt-1 max-h-64 w-full overflow-hidden overflow-y-auto rounded-sm border border-[var(--border-2)] bg-[var(--surface)] p-1 shadow-[var(--shadow-pop)]">
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={`${placeholder ?? 'Options'} suggestions`}
+          className="absolute z-50 mt-1 max-h-64 w-full min-w-0 overflow-hidden overflow-y-auto overscroll-contain rounded-md border border-[var(--border)] bg-[var(--surface)] p-1 shadow-[var(--shadow-pop)] backdrop-blur-xl"
+        >
           {filtered.map((opt, i) => (
-            <button
+            <div
               key={opt.value}
-              type="button"
+              id={`${listId}-option-${i}`}
+              role="option"
+              aria-selected={i === highlight}
               onMouseDown={e => { e.preventDefault(); commit(opt, false) }}
               onMouseEnter={() => setHighlight(i)}
-              className={`flex w-full cursor-pointer items-center gap-2 rounded px-2.5 py-2 text-left text-[13px] transition-colors duration-75 ${
-                i === highlight ? 'bg-[var(--brand-soft)]' : 'hover:bg-[var(--surface-hover)]'
+              className={`flex w-full cursor-pointer items-center gap-2 rounded-sm px-2.5 py-2 text-left text-[13px] transition-colors duration-100 ${
+                i === highlight
+                  ? 'bg-[var(--brand-soft)] text-[var(--brand-text)]'
+                  : 'text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
               }`}
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium text-[var(--text-primary)]">{opt.label}</span>
                 {(opt.sub || opt.hint) && (
-                  <span className="block truncate text-[11px] text-[var(--text-faint)]">{opt.sub ?? opt.hint}</span>
+                  <span className="block truncate text-[11px] text-[var(--text-muted)]">{opt.sub ?? opt.hint}</span>
                 )}
               </span>
-            </button>
+            </div>
           ))}
         </div>
       )}

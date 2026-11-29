@@ -35,7 +35,7 @@ export function SkipLink() {
   return (
     <a
       href="#main-content"
-      className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:rounded focus:bg-[var(--brand)] focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-white"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:rounded-md focus:bg-[var(--brand)] focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-[var(--brand-contrast,white)] focus:shadow-[var(--shadow-pop)]"
     >
       Skip to content
     </a>
@@ -65,7 +65,10 @@ export function RouteProgress() {
       className="fixed inset-x-0 top-0 z-[70] h-0.5 overflow-hidden bg-transparent"
     >
       <div
-        className={cn('h-full bg-[var(--brand)]', !reduceMotion && 'transition-[width] duration-150 ease-out')}
+        className={cn(
+          'h-full bg-gradient-to-r from-[var(--brand)] to-[var(--accent-text,var(--brand))] shadow-[0_0_12px_color-mix(in_srgb,var(--brand)_45%,transparent)]',
+          !reduceMotion && 'transition-[width] duration-300 ease-out',
+        )}
         style={{ width: `${progress}%` }}
       />
     </div>
@@ -84,8 +87,9 @@ export function BackToTop() {
       title="Back to top"
       className={cn(
         'fixed right-4 bottom-16 z-30 flex size-9 items-center justify-center rounded-full',
-        'border border-[var(--border-2)] bg-[var(--surface)] text-[var(--text-secondary)]',
-        'shadow-[var(--shadow-md)] transition-colors duration-100 hover:text-[var(--brand-text)]',
+        'border border-[var(--border-2)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] text-[var(--text-secondary)]',
+        'shadow-[var(--shadow-md)] backdrop-blur-xl transition-[color,transform,box-shadow] duration-200',
+        'hover:-translate-y-px hover:text-[var(--brand-text)] hover:shadow-[var(--shadow-pop)]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
       )}
     >
@@ -102,7 +106,7 @@ export function FeatureLauncherButton({ onClick }: { onClick: () => void }) {
       aria-label="Open feature manifest (Ctrl Shift F)"
       title="Feature manifest · Ctrl+Shift+F"
       className={cn(
-        'inline-flex size-8 items-center justify-center rounded border border-transparent',
+        'inline-flex size-8 items-center justify-center rounded-md border border-transparent',
         'text-[var(--text-muted)] transition-colors duration-100',
         'hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
@@ -163,8 +167,8 @@ export function HighContrastToggle() {
       aria-label={highContrast ? 'High contrast on — switch to standard' : 'High contrast off — switch to high contrast'}
       title={highContrast ? 'High contrast: on' : 'High contrast: off'}
       className={cn(
-        'inline-flex size-8 items-center justify-center rounded border border-transparent',
-        'text-[var(--text-muted)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
+        'inline-flex size-8 items-center justify-center rounded-md border border-transparent',
+        'text-[var(--text-muted)] transition-[color,background-color,transform] duration-200 hover:-translate-y-px hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
         highContrast && 'border-[var(--brand-border)] bg-[var(--brand-soft)] text-[var(--brand-text)]',
       )}
@@ -188,8 +192,8 @@ export function LargeTextToggle({
       aria-label={pressed ? 'Large text on — tap for normal size' : 'Large text off — tap for largest size'}
       title={pressed ? 'Large text: on' : 'Large text: off'}
       className={cn(
-        'inline-flex size-8 items-center justify-center rounded border border-transparent',
-        'text-[var(--text-muted)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
+        'inline-flex size-8 items-center justify-center rounded-md border border-transparent',
+        'text-[var(--text-muted)] transition-[color,background-color,transform] duration-200 hover:-translate-y-px hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
         pressed && 'border-[var(--brand-border)] bg-[var(--brand-soft)] text-[var(--brand-text)]',
       )}
@@ -238,7 +242,7 @@ export function SessionWarningBanner({
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-center gap-x-3 gap-2 border-t border-[var(--warning-border)] bg-[var(--warning-soft)] px-4 py-2 text-[12.5px] text-[var(--warning-text)]"
+      className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-center gap-x-3 gap-2 border-t border-[var(--warning-border)] bg-[color-mix(in_srgb,var(--warning-soft)_88%,transparent)] px-4 py-2 text-[12.5px] text-[var(--warning-text)] shadow-[var(--shadow-md)] backdrop-blur-xl"
     >
       <Clock3 size={15} aria-hidden />
       <span>Your session expires in about {minutes} minute{minutes === 1 ? '' : 's'}.</span>
@@ -264,7 +268,7 @@ export function OfflineIndicator() {
     <span
       role="status"
       title="You are offline. Changes will be queued."
-      className="inline-flex items-center gap-1 rounded-full border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--warning-text)]"
+      className="inline-flex items-center gap-1 rounded-full border border-[var(--warning-border)] bg-[color-mix(in_srgb,var(--warning-soft)_86%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--warning-text)] backdrop-blur-md"
     >
       <WifiOff size={12} aria-hidden /> Offline
     </span>

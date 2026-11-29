@@ -31,7 +31,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: [
-          'border-[var(--brand)] bg-[var(--brand)] text-white',
+          'border-[var(--brand)] bg-[var(--brand)] text-[var(--brand-contrast,white)]',
           'hover:border-[var(--brand-hover)] hover:bg-[var(--brand-hover)]',
           'active:bg-[var(--brand-active)]',
           'shadow-[var(--shadow-xs)]',
@@ -50,11 +50,11 @@ const buttonVariants = cva(
           'hover:border-[var(--brand)] hover:bg-[color-mix(in_srgb,var(--brand-soft)_70%,var(--brand)_8%)]',
         ].join(' '),
         warning: [
-          'border-[var(--warning-text)] bg-[var(--warning-text)] text-white',
+          'border-[var(--warning-text)] bg-[var(--warning-text)] text-[var(--ll-white,white)]',
           'hover:border-[color-mix(in_srgb,var(--warning-text)_85%,black)] hover:bg-[color-mix(in_srgb,var(--warning-text)_85%,black)]',
         ].join(' '),
         danger: [
-          'border-[var(--danger-text)] bg-[var(--danger-text)] text-white',
+          'border-[var(--danger-text)] bg-[var(--danger-text)] text-[var(--ll-white,white)]',
           'hover:border-[color-mix(in_srgb,var(--danger-text)_85%,black)] hover:bg-[color-mix(in_srgb,var(--danger-text)_85%,black)]',
         ].join(' '),
         'danger-ghost': [

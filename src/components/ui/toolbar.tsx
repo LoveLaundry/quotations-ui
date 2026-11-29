@@ -17,7 +17,7 @@ export function Toolbar({
   return (
     <div
       className={cn(
-        'flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2',
+        'toolbar flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2',
         className,
       )}
       {...props}
@@ -93,7 +93,7 @@ export function SearchInput({
         placeholder={placeholder}
         aria-label={placeholder}
         hasPrefix
-        hasSuffix={Boolean(value)}
+        hasSuffix
         className="[&::-webkit-search-cancel-button]:hidden"
         {...rest}
       />
@@ -102,7 +102,7 @@ export function SearchInput({
           type="button"
           onClick={() => onValueChange('')}
           aria-label="Clear search"
-          className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-xs text-[var(--text-faint)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+          className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-xs text-[var(--text-faint)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
         >
           <X className="size-3.5" aria-hidden />
         </button>

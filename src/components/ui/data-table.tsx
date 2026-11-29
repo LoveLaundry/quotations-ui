@@ -26,6 +26,8 @@ export interface DataTableProps<T> {
   data: T[]
   emptyState?: React.ReactNode
   onRowClick?: (row: T) => void
+  /** Accessible name for a clickable row; defaults to its first cell value. */
+  rowActionLabel?: (row: T) => string
   rowKey?: (row: T) => string | number
   className?: string
   headerClassName?: string
@@ -77,6 +79,7 @@ export function DataTable<T extends Record<string, any>>({
   data,
   emptyState,
   onRowClick,
+  rowActionLabel,
   rowKey,
   className,
   headerClassName,
@@ -144,9 +147,15 @@ export function DataTable<T extends Record<string, any>>({
               ) : (
                 data.map((row, idx) => {
                   const key = rowKey ? rowKey(row) : idx
+                  const label = onRowClick
+                    ? rowActionLabel?.(row) ??
+                      `Open ${formatCell(columns[0] ? row[columns[0].key] : key)}`
+                    : undefined
                   return (
                     <tr
                       key={key}
+                      role={onRowClick ? 'button' : undefined}
+                      aria-label={label}
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
                       onKeyDown={
                         onRowClick
@@ -193,6 +202,10 @@ export function DataTable<T extends Record<string, any>>({
           ) : (
             data.map((row, idx) => {
               const key = rowKey ? rowKey(row) : idx
+              const label = onRowClick
+                ? rowActionLabel?.(row) ??
+                  `Open ${formatCell(columns[0] ? row[columns[0].key] : key)}`
+                : undefined
               const primary = primaryKeys
                 .map((k) => columns.find((c) => c.key === k))
                 .filter(Boolean) as Column<T>[]
@@ -200,6 +213,7 @@ export function DataTable<T extends Record<string, any>>({
                 <div
                   key={key}
                   role={onRowClick ? 'button' : undefined}
+                  aria-label={label}
                   tabIndex={onRowClick ? 0 : undefined}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   onKeyDown={

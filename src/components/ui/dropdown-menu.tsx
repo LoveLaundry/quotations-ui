@@ -28,6 +28,7 @@ export interface DropdownMenuProps {
     onClick: () => void
     'aria-expanded': boolean
     'aria-haspopup': 'menu'
+    'aria-controls'?: string
     id: string
   }) => React.ReactNode
   groups: MenuGroup[]
@@ -150,11 +151,13 @@ export function DropdownMenu({
         break
       case 'Home':
         e.preventDefault()
-        setActiveIndex(0)
+        setActiveIndex(Math.max(0, flat.findIndex((item) => !item.disabled)))
         break
       case 'End':
         e.preventDefault()
-        setActiveIndex(flat.length - 1)
+        for (let i = flat.length - 1; i >= 0; i--) {
+          if (!flat[i].disabled) { setActiveIndex(i); break }
+        }
         break
       case 'Tab':
         setOpen(false)
@@ -177,6 +180,7 @@ export function DropdownMenu({
         onClick: () => setOpen((o) => !o),
         'aria-expanded': open,
         'aria-haspopup': 'menu',
+        'aria-controls': open ? menuId : undefined,
         id: `${menuId}-trigger`,
       })}
 
@@ -194,11 +198,8 @@ export function DropdownMenu({
             flipLeft ? 'right-0 left-auto' : align === 'end' ? 'right-0' : 'left-0',
             menuClassName,
           )}
-          style={{ maxHeight }}
+          style={{ maxHeight, transformOrigin: upward ? 'bottom center' : undefined }}
         >
-          {footer && (
-            <div className="border-t border-[var(--border)] px-2 pt-1 pb-0.5">{footer}</div>
-          )}
           {groups.map((group, gi) => (
             <div key={group.label ?? gi}>
               {group.label && (
@@ -262,6 +263,9 @@ export function DropdownMenu({
               })}
             </div>
           ))}
+          {footer && (
+            <div className="mt-1 border-t border-[var(--border)] px-2 pt-1.5 pb-0.5">{footer}</div>
+          )}
         </div>
       )}
     </div>

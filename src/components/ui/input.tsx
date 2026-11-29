@@ -10,7 +10,7 @@ import { cn } from '../../lib/utils'
  * touch devices and bumps the font to 16px so iOS does not zoom on focus.
  */
 export const controlBase =
-  'w-full rounded border border-[var(--border-2)] bg-[var(--surface)] text-[13px] text-[var(--text-primary)] ' +
+  'app-control w-full rounded-md border border-[var(--border-2)] bg-[var(--surface)] text-[13px] text-[var(--text-primary)] ' +
   'placeholder:text-[var(--text-placeholder)] ' +
   'transition-[border-color,box-shadow] duration-100 ' +
   'hover:border-[var(--border-strong)] ' +
@@ -73,7 +73,7 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   ({ className, invalid, children, ...props }, ref) => (
-    <div className="relative">
+    <div className="relative min-w-0">
       <select
         ref={ref}
         aria-invalid={invalid || undefined}
@@ -114,20 +114,43 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
 const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
   ({ className, label, hideLabel, ...props }, ref) => (
     <label className={cn('inline-flex cursor-pointer items-center gap-2 text-[13px] text-[var(--text-secondary)]', className)}>
-      <input
-        ref={ref}
-        type="checkbox"
-        className={cn(
-          'size-4 shrink-0 cursor-pointer appearance-none rounded-xs border border-[var(--border-2)] bg-[var(--surface)]',
-          'transition-[background-color,border-color] duration-100',
-          'checked:border-[var(--brand)] checked:bg-[var(--brand)]',
-          'indeterminate:border-[var(--brand)] indeterminate:bg-[var(--brand)]',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1',
-          "checked:bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-6'/%3E%3C/svg%3E\")] checked:bg-center checked:bg-no-repeat",
-          'disabled:cursor-not-allowed disabled:opacity-50',
-        )}
-        {...props}
-      />
+      {/* The mark is a sibling overlay rather than a hard-coded white SVG data
+          URL, so it follows `--brand-contrast` across all 20 themes. */}
+      <span className="relative inline-flex size-4 shrink-0">
+        <input
+          ref={ref}
+          type="checkbox"
+          className={cn(
+            'peer size-4 shrink-0 cursor-pointer appearance-none rounded-xs border border-[var(--border-2)] bg-[var(--surface)]',
+            'transition-[background-color,border-color,box-shadow] duration-100',
+            'checked:border-[var(--brand)] checked:bg-[var(--brand)]',
+            'indeterminate:border-[var(--brand)] indeterminate:bg-[var(--brand)]',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1',
+            'disabled:cursor-not-allowed disabled:opacity-50',
+          )}
+          {...props}
+        />
+        <svg
+          aria-hidden
+          viewBox="0 0 16 16"
+          fill="none"
+          className="pointer-events-none absolute inset-0 size-4 text-[var(--brand-contrast,white)] opacity-0 transition-opacity duration-100 peer-checked:opacity-100"
+        >
+          <path
+            d="m3.5 8.5 3 3 6-6"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 hidden items-center justify-center text-[12px] leading-none font-bold text-[var(--brand-contrast,white)] peer-indeterminate:flex"
+        >
+          −
+        </span>
+      </span>
       {label && <span className={cn(hideLabel && 'sr-only')}>{label}</span>}
     </label>
   ),
