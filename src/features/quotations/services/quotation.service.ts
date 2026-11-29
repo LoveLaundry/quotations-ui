@@ -27,6 +27,12 @@ async function guarded<T>(request: Promise<{ data: unknown }>): Promise<T> {
       status === 408 ||
       status === 504
     if (timedOut) throw new Error(timeoutMessage(API_TIMEOUT_MS))
+    if (axios.isAxiosError(error)) {
+      const detail = (error.response?.data as { detail?: unknown } | undefined)?.detail
+      if (typeof detail === 'string' && detail.trim()) {
+        throw new Error(detail)
+      }
+    }
     throw error
   }
 }
