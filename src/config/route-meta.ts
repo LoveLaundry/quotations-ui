@@ -124,6 +124,7 @@ export const ROUTES: RouteMeta[] = [
 
   // ── Platform (registry) ─────────────────────────────────────────────────────
   { path: '/platform', title: 'Platform Overview', navLabel: 'Overview', group: 'Platform', icon: 'ChartLineUp', keywords: 'platform overview dashboard ecosystem', platformOnly: true, guarded: true },
+  { path: '/platform/hierarchy', title: 'Platform Connections', navLabel: 'Connections', group: 'Platform', icon: 'FlowArrow', keywords: 'platform hierarchy tree connections laundries hotels users shops quotations links', platformOnly: true, guarded: true },
   { path: '/laundries', title: 'Laundries', navLabel: 'Laundries', group: 'Platform', icon: 'Buildings', keywords: 'laundries platform tenants registry businesses', platformOnly: true, guarded: true },
   { path: '/users', title: 'Users', navLabel: 'Users', group: 'Platform', icon: 'Users', keywords: 'users staff accounts', platformOnly: true, guarded: true },
   { path: '/shops', title: 'Shops', navLabel: 'Shops', group: 'Platform', icon: 'Buildings', keywords: 'shops stores', platformOnly: true, guarded: true },

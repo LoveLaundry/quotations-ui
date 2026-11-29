@@ -37,6 +37,7 @@ const BillsListPage = lazy(() => import('../features/quotations/pages/bills-list
 const IncomePage = lazy(() => import('../features/quotations/pages/income-page'))
 const LedgerPage = lazy(() => import('../features/quotations/pages/ledger-page'))
 const PlatformOverviewPage = lazy(() => import('../features/platform/pages/platform-overview-page'))
+const PlatformHierarchyPage = lazy(() => import('../features/platform/pages/platform-hierarchy-page'))
 const LaundriesPage = lazy(() => import('../features/platform/pages/laundries-page'))
 const ShopsPage = lazy(() => import('../features/platform/pages/shops-page'))
 const HotelsPage = lazy(() => import('../features/platform/pages/hotels-page'))
@@ -292,6 +293,7 @@ export const router = createBrowserRouter([
             element: <PlatformAdminRoute />,
             children: [
               { path: 'platform', element: <PlatformOverviewPage /> },
+              { path: 'platform/hierarchy', element: <PlatformHierarchyPage /> },
               { path: 'laundries', element: <LaundriesPage /> },
               { path: 'users', element: <UsersPage /> },
               { path: 'shops', element: <ShopsPage /> },

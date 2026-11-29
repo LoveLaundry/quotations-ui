@@ -37,7 +37,7 @@ function bucketFor(bill: Bill): SectionKey {
 
 export default function BillsListPage() {
     const navigate = useNavigate()
-    const { hotel } = useHotelScope()
+    const { hotel, hotelId } = useHotelScope()
 
     const [searchInput, setSearchInput] = useState('')
     const [search, setSearch] = useState('')
@@ -56,13 +56,14 @@ export default function BillsListPage() {
     const { data, isLoading, isError, error } = useBills({
         search: search || undefined,
         client_name: hotel,
+        hotel_id: hotelId,
         date_from: dateFrom || undefined,
         date_to: dateTo || undefined,
         skip: 0,
         limit: 500,
     })
 
-    const { data: unbilled = [] } = useUnbilledGatePasses(hotel)
+    const { data: unbilled = [] } = useUnbilledGatePasses(hotel, true, hotelId)
 
     const bills = data?.items ?? []
     const hasFilters = Boolean(search || dateFrom || dateTo)

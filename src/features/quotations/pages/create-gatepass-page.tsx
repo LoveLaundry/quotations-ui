@@ -351,6 +351,7 @@ export default function CreateGatePassPage() {
                 notes: form.notes.trim() || undefined,
                 items: form.items,
                 ...(selectedQuotation ? { quotation_id: String(selectedQuotation.id) } : {}),
+                ...(selectedQuotation?.hotel_id ? { hotel_id: selectedQuotation.hotel_id } : {}),
             },
             {
                 onSuccess: record => {

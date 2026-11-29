@@ -20,10 +20,12 @@ async function getBill(id: string): Promise<Bill> {
   return response.data
 }
 
-async function getUnbilledGatePasses(client_name?: string): Promise<UnbilledGatePass[]> {
-  const response = await billsApi.get<UnbilledGatePass[]>('/bills/unbilled-gatepasses', {
-    params: client_name ? { client_name } : {},
-  })
+async function getUnbilledGatePasses(client_name?: string, hotel_id?: string): Promise<UnbilledGatePass[]> {
+  const params = {
+    ...(client_name ? { client_name } : {}),
+    ...(hotel_id ? { hotel_id } : {}),
+  }
+  const response = await billsApi.get<UnbilledGatePass[]>('/bills/unbilled-gatepasses', { params })
   return response.data
 }
 

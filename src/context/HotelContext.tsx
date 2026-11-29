@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from './AuthContext'
 import { listAllHotels } from '../lib/hotel-registry'
+import { entityId, type RegistryEntity } from '../features/platform/services/entity-registry.service'
 import { useGatePasses } from '../features/quotations/hooks/useGatePasses'
 import { useDeliveries } from '../features/quotations/hooks/useDeliveries'
 import { useBills } from '../features/quotations/hooks/useBills'
@@ -17,6 +18,8 @@ import { useQuotations } from '../features/quotations/hooks/useQuotations'
 interface HotelContextValue {
     hotels: string[]
     selectedHotel: string
+    /** Stable registry id for the selected hotel, when it is a registered one. */
+    selectedHotelId?: string
     setSelectedHotel: (name: string) => void
     isAdmin: boolean
     showAllHotels: boolean
@@ -67,12 +70,12 @@ function HotelDataProvider({ children }: { children: ReactNode }) {
     // The workspace scope is hotel-first. Start from the authoritative hotels
     // list so quotations always resolve to a registered hotel, then keep any
     // legacy client names still present on older operational records.
-    const [registryHotels, setRegistryHotels] = useState<string[]>([])
+    const [registryHotels, setRegistryHotels] = useState<RegistryEntity[]>([])
     useEffect(() => {
         let active = true
         listAllHotels()
             .then(records => {
-                if (active) setRegistryHotels(records.map(hotel => hotel.name).filter(Boolean))
+                if (active) setRegistryHotels(records.filter(hotel => hotel.name))
             })
             .catch(() => {
                 if (active) setRegistryHotels([])
@@ -81,7 +84,7 @@ function HotelDataProvider({ children }: { children: ReactNode }) {
     }, [])
 
     const hotels = useMemo(() => {
-        const set = new Set<string>(registryHotels)
+        const set = new Set<string>(registryHotels.map(hotel => hotel.name))
         gatePasses.forEach(g => { if (g.client_name) set.add(g.client_name) })
         deliveries.forEach(d => { if (d.client_name) set.add(d.client_name) })
         ;(billsResp?.items ?? []).forEach(b => { if (b.client_name) set.add(b.client_name) })
@@ -114,15 +117,22 @@ function HotelDataProvider({ children }: { children: ReactNode }) {
         }
     }, [hotels, selectedHotel, isAdmin, storedChoice])
 
+    const selectedHotelId = useMemo(() => {
+        if (!selectedHotel) return undefined
+        const match = registryHotels.find(hotel => hotel.name === selectedHotel)
+        return match ? entityId(match) : undefined
+    }, [registryHotels, selectedHotel])
+
     const value = useMemo(
         () => ({
             hotels,
             selectedHotel,
+            selectedHotelId,
             setSelectedHotel,
             isAdmin,
             showAllHotels: isAdmin && selectedHotel === '',
         }),
-        [hotels, selectedHotel, setSelectedHotel, isAdmin],
+        [hotels, selectedHotel, selectedHotelId, setSelectedHotel, isAdmin],
     )
 
     return <HotelContext.Provider value={value}>{children}</HotelContext.Provider>
@@ -131,6 +141,7 @@ function HotelDataProvider({ children }: { children: ReactNode }) {
 const EMPTY_HOTEL_SCOPE: HotelContextValue = {
     hotels: [],
     selectedHotel: '',
+    selectedHotelId: undefined,
     setSelectedHotel: () => {},
     isAdmin: false,
     showAllHotels: false,
@@ -155,9 +166,10 @@ export function useHotel() {
 
 /** Convenience for list pages: active hotel filter (undefined = all) + whether the All Hotels admin view is active. */
 export function useHotelScope() {
-    const { selectedHotel, isAdmin, showAllHotels } = useHotel()
+    const { selectedHotel, selectedHotelId, isAdmin, showAllHotels } = useHotel()
     return {
         hotel: selectedHotel || undefined,
+        hotelId: selectedHotelId,
         isAdmin,
         showAllHotels,
         /** True whenever the scope covers every hotel, for any role. */

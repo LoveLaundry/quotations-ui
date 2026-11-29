@@ -31,8 +31,36 @@ async function guarded<T>(request: Promise<{ data: unknown }>): Promise<T> {
   }
 }
 
+/** Zero-argument form stays the React Query `queryFn` — callers must not have
+ *  to pass a QueryFunctionContext into it by accident. */
 async function getAllQuotations(): Promise<Quotation[]> {
   return guarded<Quotation[]>(api.get('/quotations', { timeout: API_TIMEOUT_MS }))
+}
+
+async function listQuotations(params: {
+  tag?: string
+  hotel_id?: string
+  laundry_id?: string
+} = {}): Promise<Quotation[]> {
+  return guarded<Quotation[]>(api.get('/quotations', { params, timeout: API_TIMEOUT_MS }))
+}
+
+async function getQuotationsByHotel(hotelId: string, laundryId?: string): Promise<Quotation[]> {
+  return listQuotations({ hotel_id: hotelId, laundry_id: laundryId })
+}
+
+async function linkHotel(
+  id: string | number,
+  hotelId: string | null,
+  laundryId?: string,
+): Promise<Quotation> {
+  return guarded<Quotation>(
+    api.patch(
+      `/quotations/${id}/link-hotel`,
+      { hotel_id: hotelId, laundry_id: laundryId },
+      { timeout: API_TIMEOUT_MS },
+    ),
+  )
 }
 
 async function getQuotation(id: string): Promise<Quotation> {
@@ -88,9 +116,12 @@ async function listTags(id: string): Promise<TagsResponse> {
 
 export const quotationService = {
   getAllQuotations,
+  listQuotations,
+  getQuotationsByHotel,
   getQuotation,
   createQuotation,
   updateQuotation,
+  linkHotel,
   deleteQuotation,
   advanceStatus,
   createTags,

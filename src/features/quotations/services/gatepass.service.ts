@@ -19,7 +19,7 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 /** One page fetch with patient retries — a single flap mid-loop must not
  *  discard the pages already collected on a shaky connection. */
 async function fetchGatePassPage(
-    params: { client_name?: string; status?: string; skip?: number; limit?: number },
+    params: { client_name?: string; hotel_id?: string; status?: string; skip?: number; limit?: number },
 ): Promise<GatePass[]> {
     let lastError: unknown = null
     for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -34,7 +34,7 @@ async function fetchGatePassPage(
 }
 
 export const gatepasses = {
-    list: async (params?: { client_name?: string; status?: string; skip?: number; limit?: number }): Promise<GatePass[]> => {
+    list: async (params?: { client_name?: string; hotel_id?: string; status?: string; skip?: number; limit?: number }): Promise<GatePass[]> => {
         // Explicit skip/limit = one page; otherwise page through everything.
         if (params?.skip != null || params?.limit != null) {
             return billsApi.get<GatePass[]>('/gatepasses', { params }).then(r => withItems(r.data))

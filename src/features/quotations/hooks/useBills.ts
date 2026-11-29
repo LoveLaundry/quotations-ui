@@ -24,10 +24,10 @@ export function useBill(id?: string) {
   })
 }
 
-export function useUnbilledGatePasses(client_name?: string, enabled = true) {
+export function useUnbilledGatePasses(client_name?: string, enabled = true, hotel_id?: string) {
   return useQuery({
-    queryKey: [...billKeys.all, 'unbilled-gatepasses', client_name ?? ''] as const,
-    queryFn: () => billService.getUnbilledGatePasses(client_name),
+    queryKey: [...billKeys.all, 'unbilled-gatepasses', client_name ?? '', hotel_id ?? ''] as const,
+    queryFn: () => billService.getUnbilledGatePasses(client_name, hotel_id),
     enabled,
   })
 }

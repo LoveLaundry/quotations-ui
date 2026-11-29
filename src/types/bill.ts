@@ -20,6 +20,7 @@ export interface Verification {
 export interface Bill {
   id: string
   quotation_id: string
+  hotel_id?: string | null
   client_name: string
   quotation_title?: string
   items: BillItem[]
@@ -47,6 +48,7 @@ export interface Bill {
 
 export interface BillPayload {
   quotation_id: string
+  hotel_id?: string
   client_name: string
   quotation_title?: string
   items: Array<{
@@ -70,6 +72,7 @@ export interface BillPayload {
 export interface BillListParams {
   search?: string
   client_name?: string
+  hotel_id?: string
   quotation_id?: string
   payment_status?: string
   date_from?: string
@@ -100,6 +103,7 @@ export interface UnbilledGatePass {
   client_name: string
   receiving_date: string
   quotation_id?: string
+  hotel_id?: string | null
   delivery_ids: string[]
   unbilled_items: UnbilledGatePassItem[]
   total_unbilled_qty: number

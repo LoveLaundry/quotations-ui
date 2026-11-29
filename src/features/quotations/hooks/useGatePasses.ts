@@ -45,7 +45,7 @@ export function invalidateDeliveryData(qc: QueryClient) {
     }
 }
 
-export function useGatePasses(params?: { client_name?: string; status?: string }) {
+export function useGatePasses(params?: { client_name?: string; hotel_id?: string; status?: string }) {
     return useQuery({
         queryKey: gatepassKeys.list(params),
         queryFn: () => gatepasses.list(params),

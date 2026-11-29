@@ -48,6 +48,7 @@ export interface GatePass {
     notes?: string
     adjustments?: object[]
     quotation_id?: string
+    hotel_id?: string | null
     marked_delivered?: MarkedDeliveredInfo | null
     created_at: string
     updated_at: string
@@ -62,6 +63,7 @@ export interface GatePassCreate {
     items: GatePassItem[]
     notes?: string
     quotation_id?: string
+    hotel_id?: string
 }
 
 // ── Delivery ─────────────────────────────────────────────────────────────────

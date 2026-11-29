@@ -51,7 +51,7 @@ function sectionKeyFor(gp: GatePass): SectionKey {
 
 export default function GatePassesPage() {
     const navigate = useNavigate()
-    const { hotel } = useHotelScope()
+    const { hotel, hotelId } = useHotelScope()
 
     const [searchInput, setSearchInput] = useState('')
     const [dateFrom, setDateFrom] = useState('')
@@ -61,7 +61,13 @@ export default function GatePassesPage() {
     // Selection for Quick View
     const [quickView, setQuickView] = useState<GatePass | null>(null)
 
-    const { data: gatePasses, isLoading, isError, error } = useGatePasses(hotel ? { client_name: hotel } : undefined)
+    const { data: gatePasses, isLoading, isError, error } = useGatePasses(
+        hotelId
+            ? { client_name: hotel, hotel_id: hotelId }
+            : hotel
+                ? { client_name: hotel }
+                : undefined,
+    )
     const allGatePasses = gatePasses ?? []
 
     const hasFilters = Boolean(searchInput || dateFrom || dateTo)
