@@ -726,7 +726,7 @@ function HotelTreeCard({ hotel }: { hotel: HotelNode }) {
         {/* Hover card */}
         {hover && hoverPct && (
           <div
-            className={`pointer-events-none absolute z-10 w-[230px] rounded-xl border bg-white/95 p-3 shadow-xl backdrop-blur ${TONE_BG[hover.tone]}`}
+            className={`surface-pop pointer-events-none absolute z-10 w-[230px] rounded-xl border p-3 ${TONE_BG[hover.tone]}`}
             style={{
               left: `${hoverPct.left}%`,
               top: `${hoverPct.top}%`,
@@ -753,7 +753,7 @@ function HotelTreeCard({ hotel }: { hotel: HotelNode }) {
         )}
 
         {excess > 0 && (
-          <div className="absolute right-2 top-2 rounded-full bg-white/80 px-2 py-1 text-[10px] font-semibold text-[var(--text-faint)] backdrop-blur">
+          <div className="surface-chip absolute right-2 top-2 rounded-full px-2 py-1 text-[10px] font-semibold text-[var(--text-muted)]">
             +{excess} older gate pass{excess > 1 ? 'es' : ''} hidden · {totalLeaves} nodes
           </div>
         )}

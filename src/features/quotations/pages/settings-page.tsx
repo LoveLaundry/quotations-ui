@@ -210,7 +210,7 @@ export default function SettingsPage() {
           </div>
         </CardHeader>
         <CardContent className="pt-4">
-          <div className="rounded-xl border p-5 space-y-3" style={{ borderColor: 'var(--border)', background: 'var(--surface-sunken)' }}>
+          <div className="rounded-xl border p-5 space-y-3 surface-nested">
             <h3 className="font-bold" style={{ fontSize: 'calc(var(--body-font-size) + 4px)', color: 'var(--text-primary)' }}>
               Invoice #INV-20260811-0001
             </h3>
@@ -221,15 +221,15 @@ export default function SettingsPage() {
               This is tertiary text — labels, captions, and metadata appear here.
             </p>
             <div className="flex gap-3 pt-1 flex-wrap">
-              <div className="rounded-lg border px-3 py-2" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+              <div className="rounded-lg border px-3 py-2 surface-chip">
                 <p className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>Client Name</p>
                 <p className="font-semibold" style={{ fontSize: 'var(--body-font-size)', color: 'var(--text-primary)' }}>Hilton Colombo</p>
               </div>
-              <div className="rounded-lg border px-3 py-2" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+              <div className="rounded-lg border px-3 py-2 surface-chip">
                 <p className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>Amount</p>
                 <p className="font-semibold" style={{ fontSize: 'var(--body-font-size)', color: 'var(--text-primary)' }}>LKR 84,500</p>
               </div>
-              <div className="rounded-lg border px-3 py-2" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+              <div className="rounded-lg border px-3 py-2 surface-chip">
                 <p className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>Status</p>
                 <p className="font-semibold text-[var(--success-text)]" style={{ fontSize: 'var(--body-font-size)' }}>Paid</p>
               </div>

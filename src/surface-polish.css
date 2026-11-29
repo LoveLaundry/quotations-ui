@@ -1,0 +1,308 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SURFACE POLISH — final screen-only layer
+   ───────────────────────────────────────────────────────────────────────────
+   Loaded after ll-design-tokens.css so the surface ladder cannot be flattened
+   by a later token file. It introduces one deliberate page → surface → nested
+   → overlay ladder, then applies it to every shared and legacy card family.
+
+   The existing `glass-card` / `page-header-glass` effects are kept, but tightened:
+   high-opacity tinted glass, visible edges, soft layered depth. Cards no longer
+   sit on a near-identical canvas. Print sheets and reduced-motion sessions are
+   untouched.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media screen {
+  :root {
+    /* LIGHT — calm graphite canvas, clean white primary surface. */
+    --s-page: color-mix(in srgb, var(--bg) 95%, var(--text-primary));
+    --s-surface: var(--surface);
+    --s-surface-2: color-mix(in srgb, var(--surface) 96%, var(--text-primary));
+    --s-surface-3: color-mix(in srgb, var(--surface-2) 97%, var(--text-primary));
+    --s-nested-2: var(--s-surface);
+    --s-border: color-mix(in srgb, var(--border-2) 82%, var(--border));
+    --s-border-strong: var(--border-strong);
+    --s-edge: color-mix(in srgb, var(--surface) 88%, transparent);
+    --s-glass: color-mix(in srgb, var(--surface) 94%, transparent);
+    --s-glass-2: color-mix(in srgb, var(--s-surface-2) 90%, transparent);
+    --s-page-glow: color-mix(in srgb, var(--brand) 6%, transparent);
+    --s-backdrop: color-mix(in srgb, var(--text-primary) 48%, transparent);
+
+    --s-shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--text-primary) 8%, transparent);
+    --s-shadow:
+      0 1px 2px 0 color-mix(in srgb, var(--text-primary) 7%, transparent),
+      0 10px 26px -16px color-mix(in srgb, var(--text-primary) 26%, transparent);
+    --s-shadow-hover:
+      0 2px 5px 0 color-mix(in srgb, var(--text-primary) 10%, transparent),
+      0 18px 38px -16px color-mix(in srgb, var(--text-primary) 32%, transparent);
+    --s-shadow-float:
+      0 2px 6px 0 color-mix(in srgb, var(--text-primary) 10%, transparent),
+      0 26px 64px -20px color-mix(in srgb, var(--text-primary) 38%, transparent);
+  }
+
+  html:root:is(
+    [data-theme='dark'],
+    [data-theme='nightblue'],
+    [data-theme='contrast-dark'],
+    [data-theme^='dark-']
+  ) {
+    /* DARK — near-black canvas, graphite surface, lifted nested panels. */
+    --s-page: var(--bg);
+    --s-surface: color-mix(in srgb, var(--bg) 91%, var(--text-primary));
+    --s-surface-2: color-mix(in srgb, var(--bg) 85%, var(--text-primary));
+    --s-surface-3: color-mix(in srgb, var(--bg) 79%, var(--text-primary));
+    --s-nested-2: var(--s-surface-3);
+    --s-border: color-mix(in srgb, var(--text-primary) 22%, transparent);
+    --s-border-strong: color-mix(in srgb, var(--text-primary) 40%, transparent);
+    --s-edge: color-mix(in srgb, var(--text-primary) 14%, transparent);
+    --s-glass: color-mix(in srgb, var(--s-surface) 93%, transparent);
+    --s-glass-2: color-mix(in srgb, var(--s-surface-2) 89%, transparent);
+    --s-page-glow: color-mix(in srgb, var(--brand) 9%, transparent);
+    --s-backdrop: color-mix(in srgb, #000000 68%, transparent);
+
+    --s-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.45);
+    --s-shadow:
+      0 1px 2px 0 rgb(0 0 0 / 0.5),
+      0 12px 30px -14px rgb(0 0 0 / 0.85);
+    --s-shadow-hover:
+      0 2px 6px 0 rgb(0 0 0 / 0.55),
+      0 20px 44px -16px rgb(0 0 0 / 0.9);
+    --s-shadow-float:
+      0 2px 8px 0 rgb(0 0 0 / 0.6),
+      0 28px 70px -20px rgb(0 0 0 / 0.92);
+  }
+
+  /* ── Canvas: page is never the same colour as a card ───────────────────── */
+  html body,
+  html body #root,
+  html body .app-shell-canvas,
+  html body #main-content {
+    background-color: var(--s-page);
+  }
+
+  html body #main-content {
+    background-image:
+      radial-gradient(1100px 420px at 82% -12%, var(--s-page-glow), transparent 70%),
+      radial-gradient(760px 360px at 2% 6%, color-mix(in srgb, var(--accent-text) 4%, transparent), transparent 72%);
+  }
+
+  /* Legacy pages still carry `bg-[var(--bg)]`; retint them without touching
+     the utility itself, so every screen uses the same canvas. */
+  html body #root :where([class~='bg-[var(--bg)]']) {
+    background-color: var(--s-page);
+  }
+
+  /* ── Primary surfaces ──────────────────────────────────────────────────── */
+  html body #main-content .panel,
+  html body #main-content .card-surface,
+  html body #main-content .card-interactive,
+  html body #main-content .luxury-card,
+  html body #main-content .stat-card,
+  html body #main-content .registry-panel,
+  html body #main-content .empty-state,
+  html body #main-content .surface-card {
+    border-color: var(--s-border);
+    background-color: var(--s-surface);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--s-surface) 99%, var(--text-primary)) 0%,
+      var(--s-surface) 100%
+    );
+    box-shadow: var(--s-shadow), inset 0 1px 0 var(--s-edge);
+  }
+
+  /* Glass stays glass, but at a contrast-safe opacity with a real edge. */
+  html body #main-content .glass-card {
+    border-color: var(--s-border);
+    background-color: transparent;
+    background-image: linear-gradient(180deg, var(--s-glass) 0%, var(--s-glass-2) 100%);
+    box-shadow: var(--s-shadow), inset 0 1px 0 var(--s-edge);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    backdrop-filter: blur(12px) saturate(120%);
+  }
+
+  html body #main-content .page-header-glass {
+    border-color: var(--s-border);
+    background-color: transparent;
+    background-image: linear-gradient(120deg, var(--s-glass) 0%, var(--s-glass-2) 100%);
+    box-shadow: var(--s-shadow), inset 0 1px 0 var(--s-edge);
+    -webkit-backdrop-filter: blur(14px) saturate(125%);
+    backdrop-filter: blur(14px) saturate(125%);
+  }
+
+  html body #main-content .glass-card:hover,
+  html body #main-content .page-header-glass:hover {
+    border-color: color-mix(in srgb, var(--brand) 28%, var(--s-border));
+  }
+
+  /* ── Raw bordered panels in legacy pages ──────────────────────────────── */
+  html body #main-content :is(section, div, article, aside):is([class~='rounded-lg'], [class~='rounded-xl'], [class~='rounded-2xl'], [class~='rounded-3xl']):is([class~='border'], [class*='border-[var']):not(:where(
+      .panel, .card-surface, .card-interactive, .luxury-card, .stat-card,
+      .registry-panel, .glass-card, .page-header-glass, .empty-state,
+      .recharts-wrapper, [role='dialog'], [role='alertdialog'], .sr-only,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    border-color: var(--s-border);
+    background-color: var(--s-surface);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--s-surface) 99%, var(--text-primary)) 0%,
+      var(--s-surface) 100%
+    );
+    box-shadow: var(--s-shadow), inset 0 1px 0 var(--s-edge);
+  }
+
+  /* ── Nested surfaces: quieter, cooler, never a second glass layer ─────── */
+  html body #main-content :where(.glass-card, .panel, .card-surface, .registry-panel, .surface-card) :is(section, div, article, aside):is([class~='rounded-md'], [class~='rounded-lg'], [class~='rounded-xl'], [class~='rounded-2xl']):is([class~='border'], [class*='border-[var']):not(:where(
+      .glass-card, .page-header-glass, .stat-card, .empty-state, .recharts-wrapper,
+      [role='dialog'], [role='alertdialog'], .sr-only,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    border-color: var(--s-border);
+    background-color: var(--s-surface-2);
+    background-image: none;
+    box-shadow: var(--s-shadow-xs), inset 0 1px 0 var(--s-edge);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* A third layer lifts controls above nested panels instead of flattening
+     into them. */
+  html body #main-content :where(.glass-card, .panel, .card-surface, .registry-panel, .surface-card) :is(section, div, article, aside):is([class~='rounded-md'], [class~='rounded-lg'], [class~='rounded-xl'], [class~='rounded-2xl']):is([class~='border'], [class*='border-[var']) :is(section, div, article, aside):is([class~='rounded-md'], [class~='rounded-lg'], [class~='rounded-xl'], [class~='rounded-2xl']):is([class~='border'], [class*='border-[var']):not(:where(
+      .glass-card, .page-header-glass, .stat-card, .empty-state, .recharts-wrapper,
+      [role='dialog'], [role='alertdialog'], .sr-only,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    border-color: var(--s-border);
+    background-color: var(--s-nested-2);
+    background-image: none;
+    box-shadow: var(--s-shadow-xs), inset 0 1px 0 var(--s-edge);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html body .surface-nested {
+    border-color: var(--s-border) !important;
+    background-color: var(--s-surface-2) !important;
+    background-image: none !important;
+    box-shadow: var(--s-shadow-xs), inset 0 1px 0 var(--s-edge) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html body .surface-chip {
+    border-color: var(--s-border) !important;
+    background-color: var(--s-nested-2) !important;
+    background-image: none !important;
+    box-shadow: var(--s-shadow-xs), inset 0 1px 0 var(--s-edge) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html body .surface-pop {
+    border-color: var(--s-border);
+    background-color: color-mix(in srgb, var(--s-surface) 96%, transparent);
+    box-shadow: var(--s-shadow-float), inset 0 1px 0 var(--s-edge);
+    -webkit-backdrop-filter: blur(16px) saturate(125%);
+    backdrop-filter: blur(16px) saturate(125%);
+  }
+
+  /* ── Data surfaces ─────────────────────────────────────────────────────── */
+  html body #main-content
+    :where(table):not(:where(
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) :where(thead th) {
+    background-color: var(--s-surface-2);
+    border-bottom-color: var(--s-border);
+  }
+
+  html body #main-content
+    :where(.ledger thead th):not(:where(
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    background-color: var(--s-surface-2);
+  }
+
+  /* ── Chrome: top bar, overlays, popovers, dialogs ─────────────────────── */
+  html body .app-topbar-accent {
+    border-color: var(--s-border);
+    background-color: color-mix(in srgb, var(--s-surface) 90%, transparent);
+    background-image: none;
+    box-shadow: 0 1px 0 var(--s-edge), var(--s-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    backdrop-filter: blur(18px) saturate(130%);
+  }
+
+  html body .overlay-backdrop,
+  html body .nav-drawer-backdrop,
+  html body .sync-overlay {
+    background-color: var(--s-backdrop);
+    -webkit-backdrop-filter: blur(6px) saturate(115%);
+    backdrop-filter: blur(6px) saturate(115%);
+  }
+
+  html body .app-dialog-content,
+  html body .sync-panel,
+  html body .menu-pop,
+  html body .toast-custom {
+    border-color: var(--s-border);
+    background-color: color-mix(in srgb, var(--s-surface) 97%, transparent);
+    background-image: none;
+    box-shadow: var(--s-shadow-float), inset 0 1px 0 var(--s-edge);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    backdrop-filter: blur(18px) saturate(130%);
+  }
+
+  html body .sidebar-dark {
+    box-shadow: 1px 0 0 var(--s-edge), 14px 0 40px -26px rgb(0 0 0 / 0.65);
+  }
+
+  /* ── Interactive lift: stronger edge + deeper shadow ─────────────────── */
+  html body #main-content :is(.card-interactive, .stat-card, .platform-link-card, .scan-card, .surface-elevate):hover:not(:where([disabled], [aria-disabled='true'])) {
+    border-color: color-mix(in srgb, var(--brand) 34%, var(--s-border));
+    box-shadow: var(--s-shadow-hover), inset 0 1px 0 var(--s-edge) !important;
+  }
+
+  /* Keyboard focus keeps the existing Tailwind focus ring in front of the
+     lift shadow instead of replacing the ring with elevation alone. */
+  html body #main-content :is(.card-interactive, .stat-card, .platform-link-card, .scan-card, .surface-elevate):focus-visible:not(:where([disabled], [aria-disabled='true'])) {
+    border-color: color-mix(in srgb, var(--brand) 34%, var(--s-border));
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--s-shadow-hover),
+      inset 0 1px 0 var(--s-edge) !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-reduce-motion='true']) body #main-content :is(.card-interactive, .platform-link-card, .scan-card, .surface-elevate):is(:hover, :focus-visible):not(:where([disabled], [aria-disabled='true'])) {
+      transform: translate3d(0, -2px, 0);
+    }
+  }
+
+  /* Mobile: blur is intentionally calmer, separation stays identical. */
+  @media (max-width: 767px) {
+    html body #main-content .glass-card {
+      -webkit-backdrop-filter: blur(10px) saturate(115%);
+      backdrop-filter: blur(10px) saturate(115%);
+    }
+    html body #main-content .page-header-glass {
+      -webkit-backdrop-filter: blur(10px) saturate(120%);
+      backdrop-filter: blur(10px) saturate(120%);
+    }
+  }
+}

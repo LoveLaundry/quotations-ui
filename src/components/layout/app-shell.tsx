@@ -162,7 +162,7 @@ export function AppShell() {
       {redirectTo ? (
         <Navigate to={redirectTo} replace />
       ) : (
-        <div className="min-h-dvh bg-[var(--bg)]">
+        <div className="app-shell-canvas min-h-dvh bg-[var(--bg)]">
           {/* Ambient brand geometry sits behind the shell. It is decorative only
               and disappears entirely for print and reduced-motion sessions. */}
           <div aria-hidden className="app-ambient">

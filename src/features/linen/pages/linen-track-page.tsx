@@ -43,10 +43,11 @@ export default function LinenTrackPage() {
         </div>
 
         <EmptyState
+          bare
           icon={<ScanLine className="size-[18px]" aria-hidden />}
           title="No scan events yet"
           description="Once this item is scanned at a laundry or hotel, its movement history will appear here."
-          className="glass-card rounded-xl border border-[var(--border)] bg-[var(--surface)]"
+          className="surface-nested rounded-xl border border-[var(--border)]"
         />
       </div>
     </main>
