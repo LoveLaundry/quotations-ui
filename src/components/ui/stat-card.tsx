@@ -101,7 +101,7 @@ export function StatCard({
           : undefined
       }
       className={cn(
-        'stat-card min-w-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-xs)]',
+        'stat-card glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-xs)] sm:px-4 sm:py-3.5',
         clickable &&
           'card-interactive pressable lift cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1',
         className,

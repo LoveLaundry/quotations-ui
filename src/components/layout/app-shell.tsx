@@ -6,6 +6,7 @@ import { CommandSearch } from '../ui/command-search'
 import { OfflineSyncBar } from '../ui/offline-sync-bar'
 import { SyncFab } from '../../features/sync/components/global-sync-panel'
 import { PageLoader } from '../ui/loader'
+import { useScrollReveal } from '../ui/use-scroll-reveal'
 import { supportSessionLabel, useAuth } from '../../context/AuthContext'
 import { entitySupportPath } from '../../lib/access'
 import { PLATFORM_LANDING, PLATFORM_PATHS, isPlatformOnly } from '../../lib/session-scope'
@@ -112,6 +113,7 @@ export function AppShell() {
   const { user, support, token, logout, exitSupport } = useAuth()
   const session = useSessionWarning(token)
   const title = getPageTitle(location.pathname)
+  useScrollReveal()
 
   // Session expiry is handled centrally by AuthProvider (it listens for the
   // API layer's expiry event), so even a 401 that arrives before this shell's
@@ -121,7 +123,9 @@ export function AppShell() {
   // A new route should start at the top. Without this, a scrolled list keeps its
   // scroll offset and the next page appears to open halfway down.
   useEffect(() => {
-    window.scrollTo(0, 0)
+    // `html` opts into smooth scrolling for in-page anchors; a route change must
+    // still land at the top instantly, not animate from the previous page.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [location.pathname])
 
   // The collapsed rail is a desktop-only affordance; reset it when the viewport
@@ -159,6 +163,14 @@ export function AppShell() {
         <Navigate to={redirectTo} replace />
       ) : (
         <div className="min-h-dvh bg-[var(--bg)]">
+          {/* Ambient brand geometry sits behind the shell. It is decorative only
+              and disappears entirely for print and reduced-motion sessions. */}
+          <div aria-hidden className="app-ambient">
+            <span className="app-ambient-orb app-ambient-orb-a" />
+            <span className="app-ambient-orb app-ambient-orb-b" />
+            <span className="app-ambient-grid" />
+          </div>
+
           <Sidebar
             collapsed={collapsed}
             onToggle={() => setCollapsed((c) => !c)}
@@ -206,13 +218,13 @@ export function AppShell() {
           <main
             id="main-content"
             aria-label="Page content"
-            className={`min-h-dvh transition-[padding-left] duration-150 ease-out ${
+            className={`relative z-10 min-h-dvh transition-[padding-left] duration-300 ease-out ${
               collapsed ? 'lg:pl-[60px]' : 'lg:pl-[236px]'
             } ${support ? 'pt-22' : 'pt-13'}`}
           >
-            {/* Wide cap with a tighter margin on small screens: a 320px viewport
-                gets 16px of gutter, a desktop gets a comfortable measure. */}
-            <div className="mx-auto w-full max-w-[1480px] px-4 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6">
+            {/* One responsive measure for every route: 12px gutters on the
+                smallest phone, a calm 1480px cap on wide displays. */}
+            <div className="app-canvas mx-auto w-full min-w-0 max-w-[1480px] px-3 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6">
               <Suspense fallback={<PageLoader />}>
                 {/* Keyed by route so each page arrival plays the enter motion once. */}
                 <div key={location.pathname} className="route-enter">

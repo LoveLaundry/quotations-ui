@@ -19,7 +19,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        'rounded-md border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-xs)]',
+        'glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-xs)]',
         hover && 'card-interactive cursor-pointer',
         className,
       )}
@@ -40,7 +40,7 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
   return (
     <div
       className={cn(
-        'flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-t-md border-b border-[var(--border)] px-4 py-2.5',
+        'flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-[var(--border)] px-4 py-2.5',
         className,
       )}
       {...props}
@@ -57,14 +57,14 @@ export function CardContent({
   flush = false,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { flush?: boolean }) {
-  return <div className={cn(flush ? '' : 'p-4', className)} {...props} />
+  return <div className={cn(flush ? '' : 'p-4 sm:p-5', className)} {...props} />
 }
 
 export function CardFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-end gap-2 rounded-b-md border-t border-[var(--border)] bg-[var(--surface-2)] px-4 py-3',
+        'flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-[var(--border)] bg-[var(--surface-2)] px-4 py-3',
         className,
       )}
       {...props}

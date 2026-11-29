@@ -344,8 +344,8 @@ export function TopBar({
     <>
       <header
         className={cn(
-          'app-topbar app-topbar-accent fixed right-0 z-30 flex h-13 items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)]',
-          'px-3 transition-[left,box-shadow] duration-150 ease-out sm:px-4',
+          'app-topbar app-topbar-accent fixed right-0 z-30 flex h-13 items-center gap-2 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_84%,transparent)] backdrop-blur-xl',
+          'px-3 transition-[left,box-shadow,background-color] duration-300 ease-out sm:px-4',
           scrolled && 'shadow-[var(--shadow-sm)]',
           support ? 'top-9' : 'top-0',
           sidebarCollapsed ? 'left-0 lg:left-[60px]' : 'left-0 lg:left-[236px]',

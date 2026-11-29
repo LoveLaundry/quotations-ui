@@ -32,8 +32,8 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'overlay-root overlay-backdrop fixed inset-0 z-50',
-      'data-[state=open]:animate-[fade-in_120ms_ease-out] data-[state=closed]:animate-[fade-in_120ms_ease-out_reverse]',
+      'overlay-root overlay-backdrop fixed inset-0 z-50 backdrop-blur-[6px]',
+      'data-[state=open]:animate-[fade-in_200ms_ease-out] data-[state=closed]:animate-[fade-in_100ms_ease-out_reverse]',
       className,
     )}
     {...props}
@@ -59,11 +59,11 @@ const DialogContent = React.forwardRef<
       id={id}
       className={cn(
         // Mobile: bottom sheet. Desktop: centred dialog.
-        'app-dialog-content fixed z-50 flex flex-col bg-[var(--surface)] shadow-[var(--shadow-pop)]',
+        'app-dialog-content fixed z-50 flex min-w-0 flex-col bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] shadow-[var(--shadow-pop)] backdrop-blur-xl',
         'inset-x-0 bottom-0 max-h-[92dvh] w-full rounded-t-md border-t border-[var(--border)]',
         'sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[calc(100dvh-48px)] sm:w-[calc(100vw-48px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded sm:border',
         'outline-none',
-        'data-[state=open]:animate-[slide-up_160ms_cubic-bezier(0.16,1,0.3,1)]',
+        'data-[state=open]:animate-[slide-up_300ms_cubic-bezier(0.16,1,0.3,1)]',
         'data-[state=closed]:animate-[fade-in_100ms_ease-out_reverse]',
         SIZES[size],
         className,

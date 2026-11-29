@@ -20,8 +20,9 @@ import { cn } from '../../lib/utils'
 const buttonVariants = cva(
   [
     'app-button relative inline-flex shrink-0 select-none items-center justify-center gap-1.5',
-    'whitespace-nowrap rounded font-medium',
-    'border transition-[background-color,border-color,color,box-shadow] duration-100',
+    'whitespace-nowrap rounded-md font-medium',
+    'border transition-[background-color,border-color,color,box-shadow,transform] duration-100',
+    'hover:-translate-y-px active:translate-y-0',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ring-offset)]',
     'disabled:pointer-events-none disabled:opacity-45',
     "[&_svg]:shrink-0 [&_svg]:pointer-events-none",
