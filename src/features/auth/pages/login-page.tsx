@@ -135,7 +135,12 @@ export default function LoginPage() {
             'radial-gradient(58% 100% at 50% 0%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 72%)',
         }}
       />
-      <main className="relative flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        aria-label="Sign in"
+        className="relative flex flex-1 items-center justify-center px-4 py-10 sm:px-6"
+      >
         <div className="w-full max-w-[400px]">
           <div className="mb-7 flex justify-center">
             <Logo size="lg" />

@@ -24,10 +24,19 @@ export function Table({ className, ...props }: React.TableHTMLAttributes<HTMLTab
 export function TableFrame({
   className,
   children,
+  role = 'region',
+  tabIndex = 0,
+  'aria-label': ariaLabel = 'Scrollable table',
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('scroll-fade ledger-wrap', className)} {...props}>
+    <div
+      className={cn('scroll-fade ledger-wrap', className)}
+      role={role}
+      tabIndex={tabIndex}
+      aria-label={ariaLabel}
+      {...props}
+    >
       {children}
     </div>
   )

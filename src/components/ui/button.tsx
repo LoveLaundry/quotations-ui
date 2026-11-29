@@ -14,15 +14,16 @@ import { cn } from '../../lib/utils'
  *   danger     destructive; `danger` = filled, `danger-ghost` = in-row delete
  *   link       text-only, for "read more" / inline navigation
  *
- * There is no scale, bounce or shadow on press: a business tool should feel
- * immediate, not animated.
+ * Press feedback is deliberately tiny — a one-pixel hover lift and a subtle
+ * active compression — so a business tool feels tactile without becoming
+ * playful. Reduced-motion sessions drop the transform entirely.
  */
 const buttonVariants = cva(
   [
     'app-button relative inline-flex shrink-0 select-none items-center justify-center gap-1.5',
     'whitespace-nowrap rounded-md font-medium',
     'border transition-[background-color,border-color,color,box-shadow,transform] duration-100',
-    'hover:-translate-y-px active:translate-y-0',
+    'hover:-translate-y-px active:translate-y-0 active:scale-[0.985] motion-reduce:active:scale-100',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ring-offset)]',
     'disabled:pointer-events-none disabled:opacity-45',
     "[&_svg]:shrink-0 [&_svg]:pointer-events-none",

@@ -122,7 +122,7 @@ function NotificationMenu() {
           {totalCount > 0 && !isLoading && (
             <span
               aria-hidden
-              className="absolute -top-0.5 -right-0.5 inline-flex min-w-4 items-center justify-center rounded-full border-2 border-[var(--surface)] bg-[var(--brand)] px-0.5 text-[9.5px] leading-[14px] font-bold text-white tabular-nums"
+              className="absolute -top-0.5 -right-0.5 inline-flex min-w-4 items-center justify-center rounded-full border-2 border-[var(--surface)] bg-[var(--brand)] px-0.5 text-[9.5px] leading-[14px] font-bold text-[var(--brand-contrast,white)] tabular-nums"
             >
               {totalCount > 99 ? '99+' : totalCount}
             </span>
@@ -132,7 +132,7 @@ function NotificationMenu() {
         {open && (
           <div
             id={panelId}
-            className="absolute right-0 z-50 mt-1.5 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-md border border-[var(--border-2)] bg-[var(--surface)] shadow-[var(--shadow-pop)]"
+            className="menu-pop absolute right-0 z-50 mt-1.5 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-md border border-[var(--border-2)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] shadow-[var(--shadow-pop)] backdrop-blur-md"
           >
             <div className="flex min-h-11 items-center justify-between gap-2 border-b border-[var(--border)] px-3.5 py-2">
               <h2 className="text-[13px] font-semibold text-[var(--text-primary)]">Notifications</h2>
@@ -167,19 +167,12 @@ function NotificationMenu() {
                     ) as Array<Quotation | GatePassPendingEntry>
                     return (
                       <li key={notification.id}>
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={goToInbox}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault()
-                              goToInbox()
-                            }
-                          }}
-                          className="cursor-pointer px-3.5 py-2.5 transition-colors hover:bg-[var(--surface-hover)]"
-                        >
-                          <div className="flex items-start gap-2.5">
+                        <div className="px-3.5 py-2.5 transition-colors hover:bg-[var(--surface-hover)] focus-within:bg-[var(--surface-hover)]">
+                          <button
+                            type="button"
+                            onClick={goToInbox}
+                            className="flex w-full items-start gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
+                          >
                             <span
                               aria-hidden
                               className={cn(
@@ -195,37 +188,34 @@ function NotificationMenu() {
                                 <FileText size={15} />
                               )}
                             </span>
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-[12.5px] font-semibold text-[var(--text-primary)]">
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[12px] font-semibold text-[var(--text-primary)]">
                                 {notification.title}
-                              </p>
-                              <p className="mt-0.5 line-clamp-2 text-[11.5px] text-[var(--text-muted)]">
+                              </span>
+                              <span className="mt-0.5 block line-clamp-2 text-[11px] text-[var(--text-muted)]">
                                 {notification.message}
-                              </p>
-                              {entries.length > 0 && (
-                                <div className="mt-1.5 flex flex-wrap gap-1">
-                                  {entries.slice(0, 3).map((item, idx) => (
-                                    <button
-                                      key={idx}
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        setSelected({ item, type: notification.type })
-                                      }}
-                                      className="max-w-[9rem] truncate rounded-xs border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--text-tertiary)] transition-colors hover:bg-[var(--surface-hover)]"
-                                    >
-                                      {item.client_name}
-                                    </button>
-                                  ))}
-                                  {entries.length > 3 && (
-                                    <span className="px-1 text-[10.5px] text-[var(--text-faint)]">
-                                      +{entries.length - 3} more
-                                    </span>
-                                  )}
-                                </div>
+                              </span>
+                            </span>
+                          </button>
+                          {entries.length > 0 && (
+                            <div className="mt-1.5 flex flex-wrap gap-1 pl-[38px]">
+                              {entries.slice(0, 3).map((item, idx) => (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onClick={() => setSelected({ item, type: notification.type })}
+                                  className="max-w-[9rem] truncate rounded-xs border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-tertiary)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)]"
+                                >
+                                  {item.client_name}
+                                </button>
+                              ))}
+                              {entries.length > 3 && (
+                                <span className="px-1 text-[10px] text-[var(--text-faint)]">
+                                  +{entries.length - 3} more
+                                </span>
                               )}
                             </div>
-                          </div>
+                          )}
                         </div>
                       </li>
                     )

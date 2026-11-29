@@ -145,8 +145,10 @@ export function FeatureProvider({ children }: { children: ReactNode }) {
 
   return (
     <FeatureContext.Provider value={value}>
-      {children}
+      {/* First focusable element in the document: keyboard users can bypass the
+          shell before reaching any navigation or form control. */}
       <SkipLink />
+      {children}
       <RouteProgress />
       <LiveAnnouncer />
       <BackToTop />

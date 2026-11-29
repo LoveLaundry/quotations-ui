@@ -98,7 +98,7 @@ function KpiCards({ data }: { data: DashboardOverviewData }) {
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="motion-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {kpis.map((k) => (
         <StatCard key={k.label} label={k.label} value={k.value} trend={k.trend} to={k.to} />
       ))}
@@ -113,7 +113,7 @@ function ChartsRow({ data }: { data: DashboardOverviewData }) {
   const pieData = (data.current.paymentStatus || []).filter(s => s.value > 0)
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+    <div className="motion-stagger grid gap-4 lg:grid-cols-[2fr_1fr]">
       {/* Revenue vs Collection */}
       <Card>
         <CardHeader className="border-b border-[var(--border)] pb-3">
@@ -225,7 +225,7 @@ function TablesRow({ data }: { data: DashboardOverviewData }) {
     .sort((a, b) => b[1].total - a[1].total)
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="motion-stagger grid gap-4 lg:grid-cols-2">
       {/* Top Clients */}
       <Card>
         <CardHeader className="border-b border-[var(--border)] pb-3">
@@ -443,7 +443,7 @@ function BalancesOverview({ data, onShowDetails }: { data: DashboardOverviewData
               {totalOutstanding.toLocaleString('en', { maximumFractionDigits: 0 })}
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+          <div className="motion-stagger grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
             {[
               { label: 'Collected', value: `LKR ${fmt(totalCollected)}`, sub: `${collectedPct.toFixed(0)}%` },
               { label: 'Pending', value: `LKR ${fmt(totalOutstanding)}`, sub: `${outstandingPct.toFixed(0)}%` },
@@ -1038,14 +1038,14 @@ export default function DashboardPage() {
       {/* Content */}
       {isLoading ? (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="motion-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[1, 2, 3, 4, 5, 6].map(i => <Skeleton key={i} className="h-[110px]" />)}
           </div>
-          <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+          <div className="motion-stagger grid gap-4 lg:grid-cols-[2fr_1fr]">
             <Skeleton className="h-[300px]" />
             <Skeleton className="h-[300px]" />
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="motion-stagger grid gap-4 lg:grid-cols-2">
             <Skeleton className="h-[250px]" />
             <Skeleton className="h-[250px]" />
           </div>
@@ -1059,11 +1059,11 @@ export default function DashboardPage() {
           <PeriodComparison data={data} />
           <ChartsRow data={data} />
           <TablesRow data={data} />
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="motion-stagger grid gap-4 lg:grid-cols-2">
             <ItemAnalytics data={data} />
             <OutstandingAgingChart data={data} />
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="motion-stagger grid gap-4 lg:grid-cols-2">
             <QuotationFunnel data={data} />
             <YearlyTrendChart data={data} />
           </div>

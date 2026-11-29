@@ -88,7 +88,7 @@ export default function PlatformOverviewPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="motion-stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Laundries" value={data?.laundryTotal ?? '—'} icon={<Buildings />} tone="brand" description="Registered tenants" />
         <StatCard label="Users" value={data?.userTotal ?? '—'} icon={<Users />} tone="info" description="Platform identities" />
         <StatCard label="Hotels" value={data?.hotelTotal ?? '—'} icon={<Hotel />} tone="success" description="Hotel accounts" />

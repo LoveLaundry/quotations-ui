@@ -147,7 +147,7 @@ function QuickActions() {
 
   return (
     <nav aria-label="Quick actions">
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      <ul className="motion-stagger grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {actions.map((a) => (
           <li key={a.to}>
             <Link
@@ -974,7 +974,7 @@ function CloseDayCard({ date }: { date: string }) {
           </div>
         ) : (
           <>
-            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            <dl className="motion-stagger grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {summaryRows.map((row) => (
                 <div key={row.key} className="rounded border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
                   <dt className="text-[11px] text-[var(--text-muted)]">{row.label}</dt>
@@ -1120,7 +1120,7 @@ export default function TodayPage() {
 
       <QuickActions />
 
-      <section aria-label="Volume for the day" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      <section aria-label="Volume for the day" className="motion-stagger grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         <StatCard label="Gate passes in" value={kpis.gatePasses} to="/gate-passes" />
         <StatCard label="Items received" value={kpis.itemsReceived} to="/gate-passes" />
         <StatCard label="Deliveries out" value={kpis.deliveries} to="/deliveries" />
@@ -1141,7 +1141,7 @@ export default function TodayPage() {
 
       <ReturnsOwedCard />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="motion-stagger grid gap-4 lg:grid-cols-2">
         <AttentionQueue />
         <PendingDeliveries />
       </div>

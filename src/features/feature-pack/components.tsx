@@ -347,7 +347,7 @@ export function HelpTooltip({ text, label = 'More information' }: { text: string
         <span
           id={id}
           role="tooltip"
-          className="absolute bottom-full left-1/2 z-30 mb-1 w-max max-w-56 -translate-x-1/2 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] leading-snug text-[var(--text-secondary)] shadow-[var(--shadow-md)]"
+          className="menu-pop pointer-events-none absolute bottom-full left-1/2 z-30 mb-1 w-max max-w-56 -translate-x-1/2 rounded border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] px-2 py-1 text-[11px] leading-snug text-[var(--text-secondary)] shadow-[var(--shadow-md)] backdrop-blur-sm"
         >
           {text}
         </span>
@@ -453,7 +453,11 @@ export function CollapsibleSection({
         </span>
         <ChevronDown size={14} aria-hidden className={cn('transition-transform', open && 'rotate-180')} />
       </button>
-      {open && <div id={id} className="border-t border-[var(--border)] px-3 py-2.5">{children}</div>}
+      {open && (
+        <div id={id} className="ll-collapse-in">
+          <div className="border-t border-[var(--border)] px-3 py-2.5">{children}</div>
+        </div>
+      )}
     </section>
   )
 }
@@ -552,7 +556,11 @@ export function InlineRetry({
         disabled={pending || retry.pending}
         onClick={() => void retry.run()}
       >
-        <RefreshCw size={14} aria-hidden className={retry.pending ? 'animate-spin' : undefined} />
+        <RefreshCw
+          size={14}
+          aria-hidden
+          className={retry.pending ? 'animate-spin motion-reduce:animate-none' : undefined}
+        />
         Retry
       </Button>
     </div>

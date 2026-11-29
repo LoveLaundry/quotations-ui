@@ -26,6 +26,7 @@ export interface DropdownMenuProps {
   trigger: (props: {
     ref: React.Ref<HTMLButtonElement>
     onClick: () => void
+    onKeyDown: React.KeyboardEventHandler<HTMLButtonElement>
     'aria-expanded': boolean
     'aria-haspopup': 'menu'
     'aria-controls'?: string
@@ -70,6 +71,10 @@ export function DropdownMenu({
   const menuId = React.useId()
 
   const flat = React.useMemo(() => groups.flatMap((g) => g.items), [groups])
+  const firstEnabled = React.useMemo(
+    () => flat.findIndex((item) => !item.disabled),
+    [flat],
+  )
 
   const close = React.useCallback((restoreFocus = true) => {
     setOpen(false)
@@ -118,16 +123,28 @@ export function DropdownMenu({
     const vh = window.innerHeight
     const margin = 8
 
-    setFlipLeft(align === 'end' && tRect.right - mRect.width < margin)
-    setUpward(tRect.bottom + mRect.height + margin > vh && tRect.top - mRect.height - margin > 0)
-    // A menu taller than the space on either side of the trigger is capped and
-    // scrolled. Without this a long menu on a short viewport (a phone with the
-    // keyboard up, or a laptop in a split screen) simply runs off the top and
-    // its first items become unreachable.
     const spaceBelow = vh - tRect.bottom - margin
     const spaceAbove = tRect.top - margin
-    setMaxHeight(Math.max(120, Math.min(spaceBelow, spaceAbove)))
+    const openUpward =
+      tRect.bottom + mRect.height + margin > vh && spaceAbove > spaceBelow
+    setFlipLeft(align === 'end' && tRect.right - mRect.width < margin)
+    setUpward(openUpward)
+    // A menu taller than the space on its chosen side is capped and scrolled.
+    // Without this a long menu on a short viewport (a phone with the keyboard
+    // up, or a laptop in a split screen) runs off-screen and loses its first
+    // items.
+    const available = openUpward ? spaceAbove : spaceBelow
+    setMaxHeight(Math.max(120, Math.min(available, vh - margin * 2)))
   }, [open, align])
+
+  // Once a row is highlighted, move DOM focus onto it so Arrow/Enter/Space are
+  // handled by the focused menuitem rather than the trigger.
+  React.useEffect(() => {
+    if (!open || activeIndex < 0) return
+    menuRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-menu-index="${activeIndex}"]`)
+      ?.focus()
+  }, [open, activeIndex])
 
   const move = (dir: 1 | -1) => {
     if (!flat.length) return
@@ -169,6 +186,11 @@ export function DropdownMenu({
     if (item.disabled) return
     close(false)
     item.onSelect?.()
+    // If the item unmounted its own focus target, put focus back on the
+    // trigger; otherwise leave it wherever the caller moved it (e.g. a dialog).
+    queueMicrotask(() => {
+      if (document.activeElement === document.body) triggerRef.current?.focus()
+    })
   }
 
   let cursor = -1
@@ -177,7 +199,20 @@ export function DropdownMenu({
     <div className={cn('relative', className)}>
       {trigger({
         ref: triggerRef,
-        onClick: () => setOpen((o) => !o),
+        onClick: () => {
+          if (open) close()
+          else {
+            setActiveIndex(firstEnabled)
+            setOpen(true)
+          }
+        },
+        onKeyDown: (e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault()
+            setActiveIndex(firstEnabled)
+            setOpen(true)
+          }
+        },
         'aria-expanded': open,
         'aria-haspopup': 'menu',
         'aria-controls': open ? menuId : undefined,
@@ -216,12 +251,14 @@ export function DropdownMenu({
                     key={item.id}
                     type="button"
                     role="menuitem"
+                    data-menu-index={index}
                     disabled={item.disabled}
                     tabIndex={isActive ? 0 : -1}
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => commit(item)}
                     className={cn(
                       'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] transition-colors duration-75',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)]',
                       'disabled:pointer-events-none disabled:opacity-45',
                       item.destructive
                         ? 'text-[var(--danger-text)] hover:bg-[var(--danger-soft)]'
@@ -297,9 +334,9 @@ export function RowActions({
           title={label}
           aria-label={label}
           className={cn(
-            'inline-flex size-7 items-center justify-center rounded text-[var(--text-faint)]',
+            'inline-flex size-8 items-center justify-center rounded text-[var(--text-faint)]',
             'transition-colors duration-100 hover:bg-[var(--surface-3)] hover:text-[var(--text-primary)]',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]',
           )}
         >
           <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden>

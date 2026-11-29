@@ -114,7 +114,7 @@ export function DataTable<T extends Record<string, any>>({
   return (
     <>
       {/* ── Desktop / tablet ─────────────────────────────────────────────── */}
-      <div className={cn('data-table-desktop hidden md:block', className)}>
+      <div className={cn('data-table-desktop', mobile === 'cards' ? 'hidden md:block' : 'block', className)}>
         <TableFrame>
           <table className={cn('ledger', dense && 'ledger-dense')}>
             {caption && <caption className="sr-only">{caption}</caption>}
@@ -169,7 +169,8 @@ export function DataTable<T extends Record<string, any>>({
                       }
                       tabIndex={onRowClick ? 0 : undefined}
                       className={cn(
-                        interactive && 'cursor-pointer',
+                        interactive &&
+                          'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)]',
                         typeof rowClassName === 'function' ? rowClassName(row, idx) : rowClassName,
                       )}
                     >
@@ -228,7 +229,8 @@ export function DataTable<T extends Record<string, any>>({
                   }
                   className={cn(
                     'rounded border border-[var(--border)] bg-[var(--surface)] p-3',
-                    onRowClick && 'active:bg-[var(--surface-hover)]',
+                    onRowClick &&
+                      'cursor-pointer active:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)]',
                     typeof rowClassName === 'function' ? rowClassName(row, idx) : rowClassName,
                   )}
                 >

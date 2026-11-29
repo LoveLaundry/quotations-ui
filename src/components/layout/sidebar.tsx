@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import type { LucideIcon as Icon } from 'lucide-react'
 import {
@@ -308,10 +308,16 @@ function SidebarNavItem({
   const { to, label, icon: Icon, end, children } = item
   const hasChildren = Boolean(children?.length)
   const [expanded, setExpanded] = useState(false)
+  const submenuId = useId()
   const location = useLocation()
 
   // A parent is "open" when it, or any descendant, is the current route.
-  const childActive = hasChildren && children!.some((c) => location.pathname.startsWith(c.to))
+  // Match on a path boundary so `/reports-backup` never opens `/reports`.
+  const childActive =
+    hasChildren &&
+    children!.some(
+      (c) => location.pathname === c.to || location.pathname.startsWith(`${c.to}/`),
+    )
   const open = expanded || childActive
 
   return (
@@ -329,6 +335,8 @@ function SidebarNavItem({
             }
           }}
           title={collapsed ? label : undefined}
+          aria-expanded={hasChildren ? open : undefined}
+          aria-controls={hasChildren && !collapsed && open ? submenuId : undefined}
           className={({ isActive }) =>
             cn(
               'group relative flex items-center gap-2.5 rounded-md py-2 pr-2.5 pl-2.5',
@@ -374,7 +382,10 @@ function SidebarNavItem({
       {/* Sub-items. Indented with a rail rather than a filled block, so the
           parent stays readable as the section heading. */}
       {hasChildren && !collapsed && open && (
-        <ul className="relative mt-0.5 ml-[18px] space-y-0.5 border-l border-[var(--sidebar-border)] pl-2.5">
+        <ul
+          id={submenuId}
+          className="ll-collapse-in relative mt-0.5 ml-[18px] space-y-0.5 border-l border-[var(--sidebar-border)] pl-2.5"
+        >
           {children!.map((child) => (
             <li key={child.to}>
               <NavLink

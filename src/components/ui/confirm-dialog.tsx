@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { Info, TriangleAlert } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { Button } from './button'
@@ -55,21 +55,18 @@ export function ConfirmDialog({
 
   const Icon = variant === 'primary' ? Info : TriangleAlert
 
-  // Escape to cancel, suppressed while the action is in flight so a half
-  // committed request cannot be abandoned.
-  useEffect(() => {
-    if (!open || loading) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, loading, onCancel])
-
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && !loading) onCancel() }}>
       <DialogContent
         size="sm"
+        // Radix already owns Escape; suppress its default close while the
+        // action is in flight so a half-committed request cannot be abandoned.
+        onEscapeKeyDown={(e) => {
+          // Handle Escape once here; preventing Radix's own close stops the
+          // onOpenChange path from cancelling a second time.
+          e.preventDefault()
+          if (!loading) onCancel()
+        }}
         onOpenAutoFocus={(e) => {
           if (variant === 'danger') {
             e.preventDefault()

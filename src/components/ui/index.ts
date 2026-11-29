@@ -1,3 +1,4 @@
+export { AnimatedNumber, type AnimatedNumberProps } from './animated-number'
 export { Button, buttonVariants, type ButtonProps } from './button'
 export { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from './card'
 export { Avatar } from './avatar'

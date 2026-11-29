@@ -2,6 +2,7 @@ import * as React from 'react'
 import { TrendingDown, TrendingUp } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '../../lib/utils'
+import { AnimatedNumber } from './animated-number'
 import { Skeleton } from './skeleton'
 
 type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info'
@@ -125,7 +126,11 @@ export function StatCard({
       </div>
 
       <p className="mt-1 truncate text-[21px] leading-[1.15] font-semibold tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
-        {value}
+        {typeof value === 'number' && Number.isFinite(value) ? (
+          <AnimatedNumber value={value} />
+        ) : (
+          value
+        )}
       </p>
 
       {(trendNum !== undefined || trendStr || note) && (
@@ -146,8 +151,12 @@ export function StatCard({
               ) : isNegative ? (
                 <TrendingDown className="size-3" aria-hidden />
               ) : null}
-              {isPositive ? '+' : ''}
-              {trendNum.toFixed(1)}%
+              <AnimatedNumber
+                value={trendNum}
+                decimals={1}
+                prefix={isPositive ? '+' : ''}
+                suffix="%"
+              />
             </span>
           )}
           {trendStr && (

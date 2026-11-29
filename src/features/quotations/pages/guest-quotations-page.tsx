@@ -78,7 +78,12 @@ export default function GuestQuotationsPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        aria-label="Shop services and pricing"
+        className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8"
+      >
         <div className="mb-5">
           <p className="text-[11px] font-semibold tracking-[0.06em] text-[var(--text-faint)] uppercase">
             Love Laundry · Reg. No. 40-3064

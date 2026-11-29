@@ -126,14 +126,16 @@
      nesting (card > inner panel > chip) always steps up by a fixed amount.
      `--radius` is the bare `rounded` utility's target so the unqualified class
      follows the scale rather than Tailwind's 4px built-in. */
-  --radius: 10px;
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-DEFAULT: 10px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
+  /* Aligned with ll-design-tokens.css so the screen layer and canonical token
+     layer describe the same ramp even when one is read in isolation. */
+  --radius: 8px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-DEFAULT: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 999px;
 
   /* Softer, more diffuse depth. Shadows stay low-opacity and wide so surfaces
      lift without the hard edge that read as "boxy". */
@@ -861,8 +863,8 @@
   background:
     linear-gradient(to right, var(--surface) 30%, transparent) left / 32px 100% no-repeat,
     linear-gradient(to left, var(--surface) 30%, transparent) right / 32px 100% no-repeat,
-    linear-gradient(to right, rgba(0, 0, 0, 0.07), transparent) left / 12px 100% no-repeat,
-    linear-gradient(to left, rgba(0, 0, 0, 0.07), transparent) right / 12px 100% no-repeat;
+    linear-gradient(to right, color-mix(in srgb, var(--text-primary) 8%, transparent), transparent) left / 12px 100% no-repeat,
+    linear-gradient(to left, color-mix(in srgb, var(--text-primary) 8%, transparent), transparent) right / 12px 100% no-repeat;
   background-attachment: local, local, scroll, scroll;
 }
 
@@ -1218,7 +1220,7 @@ body:has(.fixed.inset-0) { overflow: hidden; }
   height: 36px;
   border-radius: 10px;
   background: linear-gradient(135deg, var(--brand) 0%, var(--brand-hover) 100%);
-  color: white;
+  color: var(--brand-contrast, var(--on-brand, white));
   flex-shrink: 0;
 }
 
@@ -1482,7 +1484,7 @@ body:has(.fixed.inset-0) { overflow: hidden; }
   border-radius: 16px;
   border: none;
   background: linear-gradient(135deg, var(--brand) 0%, var(--brand-hover) 100%);
-  color: white;
+  color: var(--brand-contrast, var(--on-brand, white));
   cursor: pointer;
   box-shadow:
     0 8px 24px -6px rgba(0, 0, 0, 0.28),
@@ -3434,5 +3436,218 @@ body,
   .nav-drawer,
   .nav-drawer-backdrop {
     display: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PHASE 2 — cohesive premium layer.
+   Screen-only. Everything here is low-specificity, opt-in or scoped to the
+   shell, and every motion rule has explicit OS + in-app reduced-motion and
+   print guards. Print templates keep the white A4 contracts above untouched.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes ll-enter-rise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes ll-dialog-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes ll-dialog-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to   { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.99); }
+}
+@keyframes ll-collapse-in {
+  from { opacity: 0; transform: translate3d(0, -4px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media screen {
+  /* ── Dialogs: animate the inner surface, never the centred shell ───────── */
+  .app-dialog-content[data-state='open'] > .dialog-surface-motion {
+    animation: ll-dialog-in 260ms var(--reveal-ease) both;
+  }
+  .app-dialog-content[data-state='closed'] > .dialog-surface-motion {
+    animation: ll-dialog-out 120ms ease-out both;
+  }
+  .dialog-surface-motion {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* ── Expanders: sidebar sub-nav and CollapsibleSection ────────────────── */
+  .ll-collapse-in {
+    animation: ll-collapse-in 200ms var(--reveal-ease) both;
+    transform-origin: top center;
+  }
+
+  /* ── Data surfaces: one quiet language for every table, shared or raw ─── */
+  .ledger-wrap,
+  #main-content :where([class*='overflow-x-auto']) {
+    scrollbar-gutter: stable;
+  }
+  .ledger-wrap:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    border-radius: var(--radius-md, 10px);
+  }
+
+  #main-content :where(table):not(:where(
+      .ledger,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) :where(thead th) {
+    background: var(--surface-2);
+    border-bottom-color: var(--border);
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  #main-content :where(table):not(:where(
+      .ledger,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) :where(tbody td) {
+    border-bottom-color: var(--border);
+  }
+  #main-content :where(table):not(:where(
+      .ledger,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) :where(tbody tr) {
+    transition: background-color 120ms ease;
+  }
+  #main-content :where(table):not(:where(
+      .ledger,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) :where(tbody tr:hover) {
+    background: var(--surface-hover);
+  }
+
+  /* ── Forms: a soft focus halo without losing the existing ring ────────── */
+  :root body :where(input, select, textarea):focus-visible:not(:where(
+      .app-control, .command-input, .sr-only,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent);
+  }
+
+  /* ── Empty / loading surfaces read as deliberate, not missing content ─── */
+  #main-content :where(.empty-state):not(:where(
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) {
+    background-image: radial-gradient(
+      420px 120px at 50% 0%,
+      color-mix(in srgb, var(--brand) 6%, transparent),
+      transparent 72%
+    );
+  }
+
+  /* ── Layout hardening for grids that host cards and charts ───────────── */
+  #main-content :where(.grid):not(:where(
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )),
+  #main-content :where(.grid):not(:where(
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *
+    )) > :where(:not(table, thead, tbody, tr, td, th)) {
+    min-width: 0;
+  }
+
+  /* ── Small screens: calm scroll affordances, no doubled gutters ───────── */
+  #main-content :where(.toolbar, .filter-bar) {
+    scrollbar-width: none;
+  }
+  #main-content :where(.toolbar, .filter-bar)::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ── Opt-in motion utilities. Use on card grids / lists that do not already
+      carry .stagger, .scroll-reveal or a route animation of their own. ───── */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce-motion='true'])
+    :where(#main-content .motion-stagger)
+    > :where(:not(.scroll-reveal, .stagger, .no-motion, .route-enter, [aria-hidden='true'])) {
+    animation: ll-enter-rise var(--dur-3) var(--ease-travel) both;
+    animation-delay: var(--motion-enter-delay, 0ms);
+  }
+  :where(#main-content .motion-stagger) > :nth-child(1) { --motion-enter-delay: 20ms; }
+  :where(#main-content .motion-stagger) > :nth-child(2) { --motion-enter-delay: 60ms; }
+  :where(#main-content .motion-stagger) > :nth-child(3) { --motion-enter-delay: 100ms; }
+  :where(#main-content .motion-stagger) > :nth-child(4) { --motion-enter-delay: 140ms; }
+  :where(#main-content .motion-stagger) > :nth-child(5) { --motion-enter-delay: 180ms; }
+  :where(#main-content .motion-stagger) > :nth-child(n+6) { --motion-enter-delay: 220ms; }
+
+  :where(#main-content .surface-elevate) {
+    transition:
+      transform var(--reveal-fast) var(--reveal-ease),
+      box-shadow var(--reveal-fast) var(--reveal-ease),
+      border-color 120ms ease;
+  }
+  :root:not([data-reduce-motion='true'])
+    :where(#main-content .surface-elevate):where(:hover, :focus-visible)
+    :not(:where(
+      .lift, .card-interactive, .glass-card, .stat-card, .toast-custom,
+      .quotation-print-page *, .bill-print-page *, .dls-page *,
+      .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *,
+      .page-sheet *, .inv-root *, .li-print-sheet *, .reports-print-root *,
+      .mor-root *, .bp-sheet *, .dls-sheet *, .gps-sheet *, .gp-sheet *,
+      [disabled], [aria-disabled='true']
+    )) {
+    transform: translate3d(0, -2px, 0);
+    border-color: color-mix(in srgb, var(--brand) 24%, var(--border));
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* ── Explicit reduced-motion guards for every new animation ─────────────── */
+@media screen and (prefers-reduced-motion: reduce) {
+  :where(.dialog-surface-motion, .ll-collapse-in, .motion-stagger > *, .surface-elevate) {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+:root[data-reduce-motion='true']
+  :where(.dialog-surface-motion, .ll-collapse-in, .motion-stagger > *, .surface-elevate) {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+@media print {
+  [data-print-hide],
+  .no-print {
+    display: none !important;
+  }
+  :where(.dialog-surface-motion, .ll-collapse-in, .motion-stagger > *, .surface-elevate) {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    box-shadow: none !important;
   }
 }

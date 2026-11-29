@@ -64,7 +64,7 @@ export function Field({
     <div className={cn('min-w-0', className)}>
       <label
         htmlFor={fieldId}
-        className="mb-1 flex items-baseline gap-1 text-[12.5px] font-medium text-[var(--text-secondary)]"
+        className="mb-1 flex items-baseline gap-1 text-[12px] font-medium text-[var(--text-secondary)]"
       >
         <span className="truncate">{label}</span>
         {required && <span className="sr-only"> (required)</span>}
@@ -87,7 +87,7 @@ export function Field({
           <span>{error}</span>
         </p>
       ) : hint ? (
-        <p id={hintId} className="mt-1 text-[12px] leading-[1.4] text-[var(--text-faint)]">
+        <p id={hintId} className="mt-1 text-[12px] leading-[1.4] text-[var(--text-muted)]">
           {hint}
         </p>
       ) : null}

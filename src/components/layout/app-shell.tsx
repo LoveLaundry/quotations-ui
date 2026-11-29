@@ -199,7 +199,8 @@ export function AppShell() {
           {support && (
             <div
               role="status"
-              className="fixed inset-x-0 top-0 z-50 flex h-9 items-center justify-center gap-x-3 gap-2 overflow-hidden bg-red-500 px-4 text-[12.5px] font-semibold whitespace-nowrap text-red-950 shadow-md"
+              data-print-hide
+              className="no-print fixed inset-x-0 top-0 z-50 flex h-9 items-center justify-center gap-x-3 gap-2 overflow-hidden bg-[var(--danger)] px-4 text-[12px] font-semibold whitespace-nowrap text-[var(--danger-contrast,white)] shadow-md"
             >
               <span className="min-w-0 truncate">
                 {support.kind === 'laundry' ? 'Support session in' : 'Support session for'} {supportSessionLabel(support)} — audited.
@@ -208,7 +209,7 @@ export function AppShell() {
                 type="button"
                 onClick={exitSupport}
                 aria-label="Exit support session"
-                className="shrink-0 cursor-pointer rounded bg-red-950/90 px-2.5 py-1 text-[12px] font-bold text-red-50 transition-colors hover:bg-red-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="shrink-0 cursor-pointer rounded bg-[color-mix(in_srgb,var(--danger-contrast,white)_88%,transparent)] px-2.5 py-1 text-[12px] font-bold text-[var(--danger)] transition-colors hover:bg-[var(--danger-contrast,white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
               >
                 Exit support
               </button>
@@ -218,6 +219,7 @@ export function AppShell() {
           <main
             id="main-content"
             aria-label="Page content"
+            tabIndex={-1}
             className={`relative z-10 min-h-dvh transition-[padding-left] duration-300 ease-out ${
               collapsed ? 'lg:pl-[60px]' : 'lg:pl-[236px]'
             } ${support ? 'pt-22' : 'pt-13'}`}

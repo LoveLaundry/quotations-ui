@@ -172,7 +172,7 @@ export function SearchableSelect({
         autoComplete="off"
         className={className}
         role="combobox"
-        aria-expanded={open}
+        aria-expanded={open && filtered.length > 0}
         aria-haspopup="listbox"
         aria-autocomplete="list"
         aria-controls={open && filtered.length > 0 ? listId : undefined}
@@ -198,7 +198,7 @@ export function SearchableSelect({
           id={listId}
           role="listbox"
           aria-label={`${placeholder ?? 'Options'} suggestions`}
-          className="absolute z-50 mt-1 max-h-64 w-full min-w-0 overflow-hidden overflow-y-auto overscroll-contain rounded-md border border-[var(--border)] bg-[var(--surface)] p-1 shadow-[var(--shadow-pop)] backdrop-blur-xl"
+          className="menu-pop absolute z-50 mt-1 max-h-64 w-full min-w-0 overflow-hidden overflow-y-auto overscroll-contain rounded-md border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] p-1 shadow-[var(--shadow-pop)] backdrop-blur-xl"
         >
           {filtered.map((opt, i) => (
             <div

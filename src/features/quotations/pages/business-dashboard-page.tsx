@@ -140,12 +140,12 @@ export default function BusinessDashboardPage() {
           <Skeleton className="h-10 w-64" />
           <Skeleton className="h-9 w-56" />
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="motion-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <Skeleton key={i} className="h-28" />
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="motion-stagger grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Skeleton className="h-72" />
           <Skeleton className="h-72" />
         </div>
@@ -338,7 +338,7 @@ export default function BusinessDashboardPage() {
       )}
 
       {/* Financial KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="motion-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {fin.map((k) => {
           const d = cmp(k.cur, k.prev, k.better)
           return (
@@ -356,7 +356,7 @@ export default function BusinessDashboardPage() {
       </div>
 
       {/* Operational KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="motion-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {ops.map((k) => {
           const d = cmp(k.cur, k.prev, k.better)
           return (
@@ -374,7 +374,7 @@ export default function BusinessDashboardPage() {
       </div>
 
       {/* Charts row 1 */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="motion-stagger grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="border-b border-[var(--border)] pb-3">
             <CardTitle>Revenue vs Collection</CardTitle>
@@ -470,7 +470,7 @@ export default function BusinessDashboardPage() {
       </div>
 
       {/* Charts row 2 */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="motion-stagger grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="border-b border-[var(--border)] pb-3">
             <CardTitle>Top Clients by Revenue</CardTitle>
@@ -547,7 +547,7 @@ export default function BusinessDashboardPage() {
       </div>
 
       {/* Tables row */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="motion-stagger grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="border-b border-[var(--border)] pb-3 flex items-center justify-between">
             <CardTitle>Top Clients</CardTitle>

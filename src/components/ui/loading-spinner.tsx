@@ -33,7 +33,7 @@ export function LoadingSpinner({
         )}
       />
       {label && <p className="text-[12.5px] text-[var(--text-muted)]">{label}</p>}
-      {!label && <span className="sr-only">Loading</span>}
+      {!label && announce && <span className="sr-only">Loading</span>}
     </div>
   )
 }

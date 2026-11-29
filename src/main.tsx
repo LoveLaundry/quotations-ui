@@ -53,14 +53,18 @@ window.addEventListener('unhandledrejection', (event) => {
 })
 
 // ---------------------------------------------------------------------------
-// Scroll-lock fallback: the body:has(.fixed.inset-0) CSS rule needs :has().
-// On browsers without support, watch the DOM and lock scrolling while any
-// overlay (fixed inset-0) is mounted, and unlock as soon as it is removed.
+// Scroll-lock fallback: the body:has(...) CSS rule needs :has(). On browsers
+// without support, watch the DOM and lock scrolling while any dialog overlay,
+// backdrop or fixed full-screen layer is mounted, then unlock on removal.
 // ---------------------------------------------------------------------------
 if (typeof CSS !== 'undefined' && CSS.supports && !CSS.supports('selector(:has(*))')) {
   const applyLock = () => {
     try {
-      document.body.style.overflow = document.querySelector('.fixed.inset-0') ? 'hidden' : ''
+      document.body.style.overflow = document.querySelector(
+        '.overlay-root, .overlay-backdrop, .fixed.inset-0',
+      )
+        ? 'hidden'
+        : ''
     } catch {
       document.body.style.overflow = ''
     }
