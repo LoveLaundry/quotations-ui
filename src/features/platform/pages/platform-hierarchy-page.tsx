@@ -149,9 +149,41 @@ export default function PlatformHierarchyPage() {
   const openLinkDialog = (quoteId?: string | number, hotelId?: string, laundryId?: string) => {
     if (quoteId) setSelectedQuotationId(String(quoteId))
     if (hotelId) setSelectedHotelId(hotelId)
-    if (laundryId) setTargetLaundryId(laundryId)
+
+    // The tenant context comes from the tree node, never from a laundry login.
+    // When a link is opened from a generic action, infer it from the selected
+    // contract or hotel so a platform admin cannot accidentally cross tenants.
+    if (laundryId) {
+      setTargetLaundryId(laundryId)
+    } else if (hierarchy) {
+      const owner = quoteId
+        ? hierarchy.laundries.find((l) =>
+            l.quotations.some((q) => String(q.id) === String(quoteId)),
+          )
+        : hotelId
+          ? hierarchy.laundries.find((l) =>
+              l.hotels.some((h) => h.hotel_id === hotelId),
+            )
+          : undefined
+      if (owner) setTargetLaundryId(owner.laundry_id)
+    }
     setLinkModalOpen(true)
   }
+
+  // Query-param links can arrive before the hierarchy finishes loading.
+  useEffect(() => {
+    if (!linkModalOpen || targetLaundryId || !hierarchy) return
+    const owner = selectedQuotationId
+      ? hierarchy.laundries.find((l) =>
+          l.quotations.some((q) => String(q.id) === String(selectedQuotationId)),
+        )
+      : selectedHotelId
+        ? hierarchy.laundries.find((l) =>
+            l.hotels.some((h) => h.hotel_id === selectedHotelId),
+          )
+        : undefined
+    if (owner) setTargetLaundryId(owner.laundry_id)
+  }, [hierarchy, linkModalOpen, selectedHotelId, selectedQuotationId, targetLaundryId])
 
   // Filtered Laundries and children based on search and filters
   const filteredData = useMemo(() => {
@@ -276,13 +308,33 @@ export default function PlatformHierarchyPage() {
     return list
   }, [hierarchy])
 
+  // Linking stays inside one tenant. The platform admin selects (or inherits)
+  // the owning laundry, then only that tenant's contracts and hotels are
+  // offered — no laundry login or support-entry switch is needed.
+  const linkQuotations = useMemo(
+    () =>
+      targetLaundryId
+        ? allQuotationsList.filter((q) => q.laundry_id === targetLaundryId)
+        : allQuotationsList,
+    [allQuotationsList, targetLaundryId],
+  )
+  const linkHotels = useMemo(
+    () =>
+      targetLaundryId
+        ? allHotelsList.filter((h) => h.laundry_id === targetLaundryId)
+        : allHotelsList,
+    [allHotelsList, targetLaundryId],
+  )
+  const selectedLinkQuotation = linkQuotations.find((q) => String(q.id) === selectedQuotationId)
+  const selectedLinkHotel = linkHotels.find((h) => h.hotel_id === selectedHotelId)
+
   return (
     <div className="platform-page hierarchy-page space-y-6 pb-16">
       {/* ── Page Header ────────────────────────────────────────────────────────── */}
       <PageHeader
         eyebrow="Network Topology & Live Hierarchy"
         title="Platform Connections & Hierarchy"
-        subtitle="Complete interactive tree structure: Platform Admin → Laundries → Connected Hotels, Assigned Users, Shops & Quotation Contracts."
+        subtitle="Platform Admin → Laundries → Hotels, Shops, Users & Quotation Contracts. Link rate cards directly from the tree — no tenant login required."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -543,10 +595,22 @@ export default function PlatformHierarchyPage() {
               const areQuotesExpanded = !!expandedNodes[quotesKey]
 
               return (
-                <div
-                  key={laundry.id}
-                  className="relative rounded-2xl border border-[var(--border)] bg-[var(--surface-1)] p-4.5 shadow-sm transition-all hover:border-[var(--brand-muted,var(--border))]"
-                >
+                <div key={laundry.id} className="relative pl-5 md:pl-7">
+                  {/* Tree rail: root → tenant */}
+                  <span
+                    aria-hidden
+                    className="absolute left-2 top-0 h-full w-px bg-[var(--border)]"
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute left-2 top-8 h-px w-5 bg-[var(--border)]"
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute left-1 top-7 h-2.5 w-2.5 rounded-full border-2 border-[var(--brand)] bg-[var(--surface-1)]"
+                  />
+
+                  <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-1)] p-4.5 shadow-sm transition-all hover:border-[var(--brand-muted,var(--border))]">
                   {/* Laundry Header Row */}
                   <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div className="flex items-center gap-3">
@@ -629,19 +693,31 @@ export default function PlatformHierarchyPage() {
                             role: 'ADMIN',
                           } as any)
                         }
-                        title="Open support session for this tenant"
+                        title="Optional support session — linking does not require this"
                         className="gap-1 text-[11.5px]"
                       >
-                        <ArrowUpRight size={12} /> Enter
+                        <ArrowUpRight size={12} /> Support Entry
                       </Button>
                     </div>
                   </div>
 
                   {/* Laundry Expanded Branches */}
                   {isLaundryExpanded && (
-                    <div className="mt-4 space-y-4 border-t border-[var(--border)] pt-4">
+                    <div className="relative mt-4 space-y-4 border-t border-[var(--border)] pl-4 pt-4">
+                      <span
+                        aria-hidden
+                        className="absolute left-0 top-0 h-full w-px bg-[var(--border)]"
+                      />
                       {/* ── Sub-Branch 1: Connected Hotels ────────────────── */}
-                      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                      <div className="relative rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                        <span
+                          aria-hidden
+                          className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
+                        />
+                        <span
+                          aria-hidden
+                          className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
+                        />
                         <div className="flex items-center justify-between pb-2">
                           <button
                             type="button"
@@ -711,7 +787,7 @@ export default function PlatformHierarchyPage() {
                                     </div>
 
                                     {/* Linked Quotations Section */}
-                                    <div className="mt-2.5 space-y-1.5 border-t border-[var(--border)] pt-2">
+                                    <div className="mt-2.5 space-y-1.5 border-l border-[var(--border)] pl-2.5">
                                       <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
                                         <span className="font-semibold text-[var(--text-primary)]">
                                           Contract Price List:
@@ -814,7 +890,15 @@ export default function PlatformHierarchyPage() {
                       </div>
 
                       {/* ── Sub-Branch 2: Quotations & Contracts ──────────── */}
-                      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                      <div className="relative rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                        <span
+                          aria-hidden
+                          className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
+                        />
+                        <span
+                          aria-hidden
+                          className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
+                        />
                         <div className="flex items-center justify-between pb-2">
                           <button
                             type="button"
@@ -917,7 +1001,15 @@ export default function PlatformHierarchyPage() {
                       </div>
 
                       {/* ── Sub-Branch 3: Connected Shops ─────────────────── */}
-                      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                      <div className="relative rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                        <span
+                          aria-hidden
+                          className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
+                        />
+                        <span
+                          aria-hidden
+                          className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
+                        />
                         <div className="flex items-center justify-between pb-1">
                           <button
                             type="button"
@@ -990,7 +1082,15 @@ export default function PlatformHierarchyPage() {
                       </div>
 
                       {/* ── Sub-Branch 4: Assigned Users ──────────────────── */}
-                      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                      <div className="relative rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                        <span
+                          aria-hidden
+                          className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
+                        />
+                        <span
+                          aria-hidden
+                          className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
+                        />
                         <div className="flex items-center justify-between pb-1">
                           <button
                             type="button"
@@ -1055,6 +1155,7 @@ export default function PlatformHierarchyPage() {
                       </div>
                     </div>
                   )}
+                  </div>
                 </div>
               )
             })}
@@ -1073,24 +1174,55 @@ export default function PlatformHierarchyPage() {
           </DialogHeader>
 
           <DialogBody className="space-y-4">
-            <p className="text-[12.5px] text-[var(--text-muted)]">
-              Linking a quotation to a hotel binds its rate card and line items to all hotel gatepasses, linen receipts, and monthly billing automatically.
-            </p>
+            <div className="flex items-start gap-2.5 rounded-lg border border-[var(--brand)]/25 bg-[var(--brand)]/5 p-3">
+              <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[var(--brand)]" />
+              <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
+                Platform-admin action. The tenant is named explicitly and the link is audited — <strong className="font-semibold text-[var(--text-primary)]">no laundry login or support-entry switch is required</strong>. Existing contract details are never rewritten.
+              </p>
+            </div>
+
+            {/* Tenant context */}
+            <div className="space-y-1.5">
+              <label className="text-[12px] font-medium text-[var(--text-primary)]">
+                Owning Laundry <span className="text-[var(--danger-text)]">*</span>
+              </label>
+              <select
+                value={targetLaundryId}
+                onChange={(e) => {
+                  setTargetLaundryId(e.target.value)
+                  setSelectedQuotationId('')
+                  setSelectedHotelId('')
+                }}
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-hidden"
+              >
+                <option value="">-- Choose Laundry Tenant --</option>
+                {hierarchy?.laundries.map((l) => (
+                  <option key={l.id} value={l.laundry_id}>
+                    {l.name} ({l.laundry_id})
+                  </option>
+                ))}
+              </select>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Only contracts and hotels from this tenant can be linked together.
+              </p>
+            </div>
 
             {/* Select Quotation */}
             <div className="space-y-1.5">
               <label className="text-[12px] font-medium text-[var(--text-primary)]">
-                Select Quotation Contract <span className="text-[var(--danger-text)]">*</span>
+                Quotation Contract <span className="text-[var(--danger-text)]">*</span>
               </label>
               <select
                 value={selectedQuotationId}
+                disabled={!targetLaundryId}
                 onChange={(e) => setSelectedQuotationId(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-hidden"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-hidden disabled:opacity-50"
               >
                 <option value="">-- Choose Quotation Contract --</option>
-                {allQuotationsList.map((q) => (
+                {linkQuotations.map((q) => (
                   <option key={q.id} value={String(q.id)}>
-                    {q.client_name} - {q.quotation_title || 'Rate Agreement'} ({q.line_items?.length ?? 0} items) {q.hotel_id ? `[Already linked: ${q.hotel_id}]` : '[Unlinked]'}
+                    {q.client_name} — {q.quotation_title || 'Rate Agreement'} ({q.line_items?.length ?? 0} items){' '}
+                    {q.hotel_id ? '[Linked]' : '[Unlinked]'}
                   </option>
                 ))}
               </select>
@@ -1099,26 +1231,41 @@ export default function PlatformHierarchyPage() {
             {/* Select Target Hotel */}
             <div className="space-y-1.5">
               <label className="text-[12px] font-medium text-[var(--text-primary)]">
-                Select Destination Hotel <span className="text-[var(--danger-text)]">*</span>
+                Destination Hotel <span className="text-[var(--danger-text)]">*</span>
               </label>
               <select
                 value={selectedHotelId}
+                disabled={!targetLaundryId}
                 onChange={(e) => setSelectedHotelId(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-hidden"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-hidden disabled:opacity-50"
               >
                 <option value="">-- Choose Hotel Entity --</option>
-                {allHotelsList.map((h) => (
+                {linkHotels.map((h) => (
                   <option key={h.id} value={h.hotel_id}>
-                    {h.name} ({h.hotel_code || h.hotel_id}) — {h.laundry_name}
+                    {h.name} ({h.hotel_code || h.hotel_id})
                   </option>
                 ))}
               </select>
+              {targetLaundryId && linkHotels.length === 0 && (
+                <p className="text-[11px] text-[var(--warning-text)]">
+                  This tenant has no registered hotels yet. Register one from the Hotels page first.
+                </p>
+              )}
             </div>
 
-            {selectedHotelId && selectedQuotationId && (
+            {selectedLinkQuotation && selectedLinkHotel && (
               <div className="rounded-lg border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-3 text-[12px] text-[var(--brand-text)]">
-                <span className="font-semibold block mb-0.5">Proposed Link:</span>
-                Quotation will be bound to hotel <strong>{allHotelsList.find((h) => h.hotel_id === selectedHotelId)?.name}</strong>. Existing quotation details are preserved.
+                <span className="font-semibold mb-1 block">Proposed connection</span>
+                <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+                  <FileText size={13} />
+                  <span className="truncate">{selectedLinkQuotation.client_name}</span>
+                  <Link2 size={13} className="text-[var(--brand)]" />
+                  <Hotel size={13} />
+                  <span className="truncate">{selectedLinkHotel.name}</span>
+                </div>
+                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                  Tenant: {selectedLinkHotel.laundry_name} · Rate cards, gatepasses and bills will follow this link.
+                </p>
               </div>
             )}
           </DialogBody>
@@ -1129,7 +1276,12 @@ export default function PlatformHierarchyPage() {
             </Button>
             <Button
               variant="primary"
-              disabled={!selectedQuotationId || !selectedHotelId || linkMutation.isPending}
+              disabled={
+                !targetLaundryId ||
+                !selectedQuotationId ||
+                !selectedHotelId ||
+                linkMutation.isPending
+              }
               onClick={() => {
                 linkMutation.mutate({
                   quotationId: selectedQuotationId,
