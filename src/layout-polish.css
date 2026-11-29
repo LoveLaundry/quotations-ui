@@ -1,0 +1,92 @@
+/* Screen-only layout hardening.
+ *
+ * The glass surface layer in surface-polish.css handles depth; this layer
+ * handles geometry. It is intentionally loaded last so later utility classes
+ * cannot flatten the containment rules. Print templates are untouched.
+ */
+@media screen {
+  html,
+  body,
+  #root,
+  #main-content {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Flex and grid children default to min-content width. In a dense business
+     UI that makes long names, badges and controls push parents wider than the
+     viewport. Zero the floor everywhere except real table content, which is
+     allowed to scroll inside its own ledger wrapper. */
+  #main-content :is(.flex, .grid) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #main-content :is(.flex, .grid) > :where(:not(table, thead, tbody, tr, td, th, .sr-only)) {
+    min-width: 0;
+  }
+  #main-content :where(input, select, textarea, button, a, [role='button']) {
+    max-width: 100%;
+  }
+
+  /* ── Fixed top bar ───────────────────────────────────────────────────────── */
+  .app-topbar {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-topbar h1 {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+  .app-topbar .topbar-controls {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-topbar .topbar-controls > * {
+    flex-shrink: 0;
+  }
+  .topbar-more-theme select,
+  .topbar-more-scope button {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* ── Shared platform grids ───────────────────────────────────────────────── */
+  .platform-link-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+  .platform-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .platform-section-head {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .platform-hero-mark {
+    max-width: min(168px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .platform-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media screen {
+  /* The hierarchy tree uses raw rows for section headers, nested price lists
+     and card footers. Wrap those rows instead of allowing inline links and
+     badges to overlap when a card gets narrow. */
+  .hierarchy-page :where(.justify-between):not(:where(table, thead, tbody, tr, td, th)) {
+    min-width: 0;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 6px;
+  }
+}

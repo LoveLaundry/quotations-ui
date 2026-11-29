@@ -2387,18 +2387,22 @@ button:not(:disabled):active,
     font-size: 12px !important;
   }
 
-  /* 10.2 · Shell header. The page title is a text flex child: it must be able
-     to shrink and wrap, never to disappear behind an ellipsis. */
+  /* 10.2 · Shell header. The title is a single-line flex child: it shrinks to
+     an ellipsis instead of wrapping one character per line when the control
+     row is dense. Narrow viewports move the extra controls to the More tray. */
   .app-topbar h1 {
     min-width: 0;
     max-width: 100%;
-    overflow: visible;
-    text-overflow: clip;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    word-break: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
   }
   .app-topbar :is(.min-w-0, h1, [class*='truncate']) { min-width: 0; }
+  .app-topbar button,
+  .app-topbar select,
+  .app-topbar [role='button'] { flex-shrink: 0; }
 
   /* Long identifiers / names wrap everywhere in the shell, not only in tables. */
   :root body :where(td, th, dd, dt, p, span, div, a, code, kbd, h1, h2, h3, h4)
@@ -2415,7 +2419,7 @@ button:not(:disabled):active,
   /* Ellipsis/clamping is a desktop density tool. On a phone the same copy is
      allowed to take another line. Table cells are left alone: their table is a
      horizontal scroll region, so wrapping there would widen the ledger. */
-  :root body :where(.truncate, .text-truncate):not(:is(td, th)):not(.sr-only):not(.sr-only *) {
+  :root body :where(.truncate, .text-truncate):not(:is(td, th)):not(.sr-only):not(.sr-only *):not(.app-topbar h1) {
     overflow: visible !important;
     text-overflow: clip !important;
     white-space: normal !important;

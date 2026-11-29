@@ -329,7 +329,7 @@ export default function PlatformHierarchyPage() {
   const selectedLinkHotel = linkHotels.find((h) => h.hotel_id === selectedHotelId)
 
   return (
-    <div className="platform-page hierarchy-page space-y-6 pb-16">
+    <div className="platform-page hierarchy-page min-w-0 max-w-full space-y-6 pb-16">
       {/* ── Page Header ────────────────────────────────────────────────────────── */}
       <PageHeader
         eyebrow="Network Topology & Live Hierarchy"
@@ -427,7 +427,7 @@ export default function PlatformHierarchyPage() {
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-1)] p-3.5 shadow-xs">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           {/* Search Input */}
-          <div className="relative min-w-[260px] flex-1">
+          <div className="relative min-w-0 w-full flex-1 md:min-w-[220px]">
             <Search
               size={15}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
@@ -467,7 +467,7 @@ export default function PlatformHierarchyPage() {
                 key={chip.id}
                 type="button"
                 onClick={() => setFilterType(chip.id)}
-                className={`rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors ${
                   filterType === chip.id
                     ? 'bg-[var(--brand)] text-white shadow-xs'
                     : 'bg-[var(--surface-2)] text-[var(--text-muted)] hover:bg-[var(--surface-3)] hover:text-[var(--text-primary)]'
@@ -479,7 +479,7 @@ export default function PlatformHierarchyPage() {
           </div>
 
           {/* View Mode Switcher */}
-          <div className="flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-0.5">
+          <div className="flex shrink-0 items-center whitespace-nowrap rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('tree')}
@@ -554,13 +554,13 @@ export default function PlatformHierarchyPage() {
                   data: filteredData.platform_admin,
                 })
               }
-              className="group relative flex cursor-pointer items-center gap-3.5 rounded-2xl border-2 border-[var(--brand)] bg-[var(--surface-1)] px-5 py-3.5 shadow-md transition-all hover:scale-[1.02] hover:shadow-lg"
+              className="group relative flex min-w-0 max-w-full cursor-pointer flex-wrap items-center gap-3.5 rounded-2xl border-2 border-[var(--brand)] bg-[var(--surface-1)] px-5 py-3.5 shadow-md transition-all hover:shadow-lg"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--brand)] text-white shadow-xs">
                 <ShieldCheck size={22} />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <span className="text-[14px] font-bold text-[var(--text-primary)]">
                     LoveLaundry Platform SuperAdmin
                   </span>
@@ -595,7 +595,7 @@ export default function PlatformHierarchyPage() {
               const areQuotesExpanded = !!expandedNodes[quotesKey]
 
               return (
-                <div key={laundry.id} className="relative pl-5 md:pl-7">
+                <div key={laundry.id} className="relative min-w-0 max-w-full pl-5 md:pl-7">
                   {/* Tree rail: root → tenant */}
                   <span
                     aria-hidden
@@ -610,24 +610,24 @@ export default function PlatformHierarchyPage() {
                     className="absolute left-1 top-7 h-2.5 w-2.5 rounded-full border-2 border-[var(--brand)] bg-[var(--surface-1)]"
                   />
 
-                  <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-1)] p-4.5 shadow-sm transition-all hover:border-[var(--brand-muted,var(--border))]">
+                  <div className="min-w-0 max-w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-1)] p-4.5 shadow-sm transition-all hover:border-[var(--brand-muted,var(--border))]">
                   {/* Laundry Header Row */}
-                  <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                    <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <button
                         type="button"
                         onClick={() => toggleNode(laundryKey)}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--text-primary)] hover:bg-[var(--surface-3)]"
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--text-primary)] hover:bg-[var(--surface-3)]"
                       >
                         {isLaundryExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                       </button>
 
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface-2)] text-xl shadow-2xs">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-xl shadow-2xs">
                         {laundry.icon || '🏭'}
                       </div>
 
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
                           <h3
                             onClick={() =>
                               setInspectedNode({
@@ -709,7 +709,7 @@ export default function PlatformHierarchyPage() {
                         className="absolute left-0 top-0 h-full w-px bg-[var(--border)]"
                       />
                       {/* ── Sub-Branch 1: Connected Hotels ────────────────── */}
-                      <div className="relative rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                      <div className="relative min-w-0 max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
                         <span
                           aria-hidden
                           className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
@@ -718,7 +718,7 @@ export default function PlatformHierarchyPage() {
                           aria-hidden
                           className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
                         />
-                        <div className="flex items-center justify-between pb-2">
+                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-2">
                           <button
                             type="button"
                             onClick={() => toggleNode(hotelsKey)}
@@ -745,7 +745,7 @@ export default function PlatformHierarchyPage() {
                         </div>
 
                         {areHotelsExpanded && (
-                          <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+                          <div className="mt-2 grid min-w-0 max-w-full grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
                             {laundry.hotels.length === 0 ? (
                               <p className="col-span-full py-2 text-[12px] text-[var(--text-muted)] italic">
                                 No hotels connected to this laundry tenant yet.
@@ -754,12 +754,12 @@ export default function PlatformHierarchyPage() {
                               laundry.hotels.map((hotel) => (
                                 <div
                                   key={hotel.id}
-                                  className="group relative flex flex-col justify-between rounded-lg border border-[var(--border)] bg-[var(--surface-1)] p-3 shadow-2xs transition-all hover:border-[var(--brand)] hover:shadow-xs"
+                                  className="group relative flex min-w-0 max-w-full flex-col justify-between rounded-lg border border-[var(--border)] bg-[var(--surface-1)] p-3 shadow-2xs transition-all hover:border-[var(--brand)] hover:shadow-xs"
                                 >
-                                  <div>
-                                    <div className="flex items-start justify-between gap-2">
+                                  <div className="w-full min-w-0 max-w-full">
+                                    <div className="flex w-full min-w-0 flex-wrap items-start justify-between gap-2">
                                       <div className="flex items-center gap-2 min-w-0">
-                                        <span className="text-base">{hotel.icon || '🏨'}</span>
+                                        <span className="shrink-0 text-base">{hotel.icon || '🏨'}</span>
                                         <div className="min-w-0">
                                           <h4
                                             onClick={() =>
@@ -781,14 +781,15 @@ export default function PlatformHierarchyPage() {
                                       <Badge
                                         tone={hotel.status === 'ACTIVE' ? 'success' : 'neutral'}
                                         size="xs"
+                                        className="shrink-0"
                                       >
                                         {hotel.status}
                                       </Badge>
                                     </div>
 
                                     {/* Linked Quotations Section */}
-                                    <div className="mt-2.5 space-y-1.5 border-l border-[var(--border)] pl-2.5">
-                                      <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                                    <div className="mt-2.5 min-w-0 max-w-full space-y-1.5 border-l border-[var(--border)] pl-2.5">
+                                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--text-muted)]">
                                         <span className="font-semibold text-[var(--text-primary)]">
                                           Contract Price List:
                                         </span>
@@ -804,7 +805,7 @@ export default function PlatformHierarchyPage() {
                                       </div>
 
                                       {hotel.linked_quotations.length === 0 ? (
-                                        <div className="flex items-center justify-between rounded-md bg-[var(--warning-soft)]/50 px-2 py-1 text-[11px] text-[var(--warning-text)]">
+                                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-1 rounded-md bg-[var(--warning-soft)]/50 px-2 py-1 text-[11px] text-[var(--warning-text)]">
                                           <span className="flex items-center gap-1">
                                             <AlertCircle size={11} /> No quotation linked
                                           </span>
@@ -822,7 +823,7 @@ export default function PlatformHierarchyPage() {
                                         hotel.linked_quotations.map((lq) => (
                                           <div
                                             key={lq.id}
-                                            className="flex items-center justify-between rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1 text-[11.5px]"
+                                            className="flex min-w-0 flex-wrap items-center justify-between gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1 text-[11.5px]"
                                           >
                                             <div className="min-w-0 flex-1 truncate pr-2">
                                               <span className="font-medium text-[var(--text-primary)] truncate block">
@@ -832,7 +833,7 @@ export default function PlatformHierarchyPage() {
                                                 {lq.line_items?.length ?? 0} items · {lq.status}
                                               </span>
                                             </div>
-                                            <div className="flex items-center gap-1">
+                                            <div className="flex shrink-0 items-center gap-1">
                                               <Link
                                                 to={`/quotations/${lq.id}`}
                                                 className="text-[var(--text-muted)] hover:text-[var(--brand)] p-0.5"
@@ -862,7 +863,7 @@ export default function PlatformHierarchyPage() {
                                   </div>
 
                                   {/* Hotel Quick Links Footer */}
-                                  <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border)] pt-2 text-[11px]">
+                                  <div className="mt-2.5 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-2 text-[11px]">
                                     <Link
                                       to={`/gate-passes?search=${encodeURIComponent(hotel.name)}`}
                                       className="text-[var(--text-muted)] hover:text-[var(--brand)]"
@@ -890,7 +891,7 @@ export default function PlatformHierarchyPage() {
                       </div>
 
                       {/* ── Sub-Branch 2: Quotations & Contracts ──────────── */}
-                      <div className="relative rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                      <div className="relative min-w-0 max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
                         <span
                           aria-hidden
                           className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
@@ -899,7 +900,7 @@ export default function PlatformHierarchyPage() {
                           aria-hidden
                           className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
                         />
-                        <div className="flex items-center justify-between pb-2">
+                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-2">
                           <button
                             type="button"
                             onClick={() => toggleNode(quotesKey)}
@@ -926,7 +927,7 @@ export default function PlatformHierarchyPage() {
                         </div>
 
                         {areQuotesExpanded && (
-                          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                          <div className="mt-2 grid min-w-0 max-w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                             {laundry.quotations.length === 0 ? (
                               <p className="col-span-full py-2 text-[12px] text-[var(--text-muted)] italic">
                                 No quotations created under this laundry yet.
@@ -937,14 +938,14 @@ export default function PlatformHierarchyPage() {
                                 return (
                                   <div
                                     key={q.id}
-                                    className={`flex flex-col justify-between rounded-lg border p-2.5 transition-all ${
+                                    className={`flex min-w-0 max-w-full flex-col justify-between rounded-lg border p-2.5 transition-all ${
                                       isLinked
                                         ? 'border-[var(--border)] bg-[var(--surface-1)]'
                                         : 'border-[var(--warning-border)] bg-[var(--warning-soft)]/20'
                                     }`}
                                   >
                                     <div>
-                                      <div className="flex items-start justify-between gap-1">
+                                      <div className="flex min-w-0 flex-wrap items-start justify-between gap-1">
                                         <h5
                                           onClick={() =>
                                             setInspectedNode({
@@ -960,6 +961,7 @@ export default function PlatformHierarchyPage() {
                                         <Badge
                                           tone={isLinked ? 'success' : 'warning'}
                                           size="xs"
+                                          className="shrink-0"
                                         >
                                           {isLinked ? 'Linked' : 'Unlinked'}
                                         </Badge>
@@ -974,7 +976,7 @@ export default function PlatformHierarchyPage() {
                                       </p>
                                     </div>
 
-                                    <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] pt-1.5 text-[11px]">
+                                    <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-1.5 text-[11px]">
                                       <Link
                                         to={`/quotations/${q.id}`}
                                         className="text-[var(--brand)] hover:underline"
@@ -1001,7 +1003,7 @@ export default function PlatformHierarchyPage() {
                       </div>
 
                       {/* ── Sub-Branch 3: Connected Shops ─────────────────── */}
-                      <div className="relative rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                      <div className="relative min-w-0 max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
                         <span
                           aria-hidden
                           className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
@@ -1010,7 +1012,7 @@ export default function PlatformHierarchyPage() {
                           aria-hidden
                           className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
                         />
-                        <div className="flex items-center justify-between pb-1">
+                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-1">
                           <button
                             type="button"
                             onClick={() => toggleNode(shopsKey)}
@@ -1037,7 +1039,7 @@ export default function PlatformHierarchyPage() {
                         </div>
 
                         {areShopsExpanded && (
-                          <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+                          <div className="mt-2 grid min-w-0 max-w-full grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
                             {laundry.shops.length === 0 ? (
                               <p className="col-span-full py-2 text-[12px] text-[var(--text-muted)] italic">
                                 No retail shops configured for this tenant.
@@ -1046,10 +1048,10 @@ export default function PlatformHierarchyPage() {
                               laundry.shops.map((shop) => (
                                 <div
                                   key={shop.id}
-                                  className="flex items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface-1)] p-2.5"
+                                  className="flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-1)] p-2.5"
                                 >
                                   <div className="flex items-center gap-2.5 min-w-0">
-                                    <span className="text-base">{shop.icon || '🏪'}</span>
+                                    <span className="shrink-0 text-base">{shop.icon || '🏪'}</span>
                                     <div className="min-w-0">
                                       <h5
                                         onClick={() =>
@@ -1070,7 +1072,7 @@ export default function PlatformHierarchyPage() {
                                   </div>
                                   <Link
                                     to={`/support/shops/${shop.shop_id}`}
-                                    className="text-[11px] font-medium text-[var(--brand)] hover:underline"
+                                    className="shrink-0 whitespace-nowrap text-[11px] font-medium text-[var(--brand)] hover:underline"
                                   >
                                     Support Entry
                                   </Link>
@@ -1082,7 +1084,7 @@ export default function PlatformHierarchyPage() {
                       </div>
 
                       {/* ── Sub-Branch 4: Assigned Users ──────────────────── */}
-                      <div className="relative rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
+                      <div className="relative min-w-0 max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
                         <span
                           aria-hidden
                           className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
@@ -1091,7 +1093,7 @@ export default function PlatformHierarchyPage() {
                           aria-hidden
                           className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
                         />
-                        <div className="flex items-center justify-between pb-1">
+                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-1">
                           <button
                             type="button"
                             onClick={() => toggleNode(usersKey)}
@@ -1118,7 +1120,7 @@ export default function PlatformHierarchyPage() {
                         </div>
 
                         {areUsersExpanded && (
-                          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                          <div className="mt-2 grid min-w-0 max-w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                             {laundry.assigned_users.length === 0 ? (
                               <p className="col-span-full py-2 text-[12px] text-[var(--text-muted)] italic">
                                 No staff accounts assigned to this laundry yet.
@@ -1134,9 +1136,9 @@ export default function PlatformHierarchyPage() {
                                       laundryId: laundry.laundry_id,
                                     })
                                   }
-                                  className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-1)] p-2 hover:border-[var(--brand)]"
+                                  className="flex min-w-0 max-w-full cursor-pointer flex-wrap items-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-1)] p-2 hover:border-[var(--brand)]"
                                 >
-                                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--brand)]/10 text-[11px] font-bold text-[var(--brand)]">
+                                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--brand)]/10 text-[11px] font-bold text-[var(--brand)]">
                                     {u.user_name.slice(0, 2).toUpperCase()}
                                   </div>
                                   <div className="min-w-0 flex-1">
@@ -1256,12 +1258,12 @@ export default function PlatformHierarchyPage() {
             {selectedLinkQuotation && selectedLinkHotel && (
               <div className="rounded-lg border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-3 text-[12px] text-[var(--brand-text)]">
                 <span className="font-semibold mb-1 block">Proposed connection</span>
-                <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
-                  <FileText size={13} />
-                  <span className="truncate">{selectedLinkQuotation.client_name}</span>
-                  <Link2 size={13} className="text-[var(--brand)]" />
-                  <Hotel size={13} />
-                  <span className="truncate">{selectedLinkHotel.name}</span>
+                <div className="flex min-w-0 flex-wrap items-center gap-2 font-medium text-[var(--text-primary)]">
+                  <FileText size={13} className="shrink-0" />
+                  <span className="min-w-0 truncate">{selectedLinkQuotation.client_name}</span>
+                  <Link2 size={13} className="shrink-0 text-[var(--brand)]" />
+                  <Hotel size={13} className="shrink-0" />
+                  <span className="min-w-0 truncate">{selectedLinkHotel.name}</span>
                 </div>
                 <p className="mt-1 text-[11px] text-[var(--text-muted)]">
                   Tenant: {selectedLinkHotel.laundry_name} · Rate cards, gatepasses and bills will follow this link.
@@ -1318,9 +1320,9 @@ export default function PlatformHierarchyPage() {
                 {Object.entries(inspectedNode.data || {}).map(([key, value]) => {
                   if (typeof value === 'object' || key.startsWith('_')) return null
                   return (
-                    <div key={key} className="flex justify-between border-b border-[var(--border)]/50 pb-1 last:border-0">
-                      <span className="text-[var(--text-muted)] font-medium capitalize">{key.replace(/_/g, ' ')}:</span>
-                      <span className="font-semibold text-[var(--text-primary)]">{String(value)}</span>
+                    <div key={key} className="flex min-w-0 flex-wrap justify-between gap-x-2 gap-y-0.5 border-b border-[var(--border)]/50 pb-1 last:border-0">
+                      <span className="min-w-0 text-[var(--text-muted)] font-medium capitalize">{key.replace(/_/g, ' ')}:</span>
+                      <span className="min-w-0 font-semibold break-words text-[var(--text-primary)]">{String(value)}</span>
                     </div>
                   )
                 })}

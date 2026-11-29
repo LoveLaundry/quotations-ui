@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Moon,
   Sun,
+  MoreHorizontal,
 } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useAuth } from '../../context/AuthContext'
@@ -65,6 +66,114 @@ function AppearanceToggle() {
 }
 
 /**
+ * Compact control tray for narrow viewports.
+ *
+ * The topbar is a fixed-height row: forcing every selector, toggle and account
+ * control onto that row made the right cluster wider than the header itself.
+ * Below `xl` those controls live here instead, so the page title keeps a real
+ * width and no button is squeezed out of shape.
+ */
+function TopbarMoreMenu({
+  refreshing,
+  onRefresh,
+  platformOnly,
+}: {
+  refreshing: boolean
+  onRefresh: () => void
+  platformOnly: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const panelId = useId()
+  const { largeText, toggleLargeText, setPanelOpen } = useFeatures()
+  const { isDark: dark, toggleAppearance } = useAppearance()
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className="shrink-0 xl:hidden" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="More top bar controls"
+        aria-expanded={open}
+        aria-controls={panelId}
+        className={cn(iconBtn, 'border-[var(--border-2)]')}
+      >
+        <MoreHorizontal size={17} aria-hidden />
+      </button>
+
+      {open && (
+        <div
+          id={panelId}
+          className="menu-pop absolute right-3 top-full z-50 mt-2 w-[min(280px,calc(100vw-24px))] overflow-hidden rounded-md border border-[var(--border-2)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] shadow-[var(--shadow-pop)] backdrop-blur-md"
+        >
+          <div className="flex min-h-11 items-center border-b border-[var(--border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--text-primary)]">
+            More controls
+          </div>
+          <div className="grid gap-3 p-3">
+            <button
+              type="button"
+              disabled={refreshing}
+              onClick={() => { setOpen(false); onRefresh() }}
+              className="flex min-h-10 w-full items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-3 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60"
+            >
+              <RefreshCw size={15} aria-hidden className={refreshing ? 'animate-spin' : undefined} />
+              {refreshing ? 'Refreshing…' : 'Refresh page data'}
+            </button>
+
+            {!platformOnly && (
+              <div className="topbar-more-scope grid min-w-0 gap-2 border-b border-[var(--border)] pb-3">
+                <span className="text-[12px] font-semibold text-[var(--text-muted)]">Data scope</span>
+                <HotelSelector />
+                <LaundrySwitcher />
+              </div>
+            )}
+
+            <div className="topbar-more-theme grid min-w-0 gap-1.5">
+              <span className="text-[12px] font-semibold text-[var(--text-muted)]">Theme</span>
+              <ThemeSwitcher />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--border)] pt-3">
+              <button
+                type="button"
+                onClick={() => toggleAppearance()}
+                aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-pressed={dark}
+                title={dark ? 'Light mode' : 'Dark mode'}
+                className={cn(iconBtn, 'border-[var(--border-2)]')}
+              >
+                {dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
+              </button>
+              <HighContrastToggle />
+              <LargeTextToggle pressed={largeText} onToggle={toggleLargeText} />
+              <FeatureLauncherButton
+                onClick={() => { setOpen(false); setPanelOpen(true) }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
  * Tenant notifications are mounted only when a laundry scope exists. Keeping
  * the hook in its own component means a platform operator never fires the
  * gate-pass/quotation queries that have no meaning for their session.
@@ -103,7 +212,7 @@ function NotificationMenu() {
 
   return (
     <>
-      <div className="relative" ref={ref}>
+      <div ref={ref}>
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
@@ -132,7 +241,7 @@ function NotificationMenu() {
         {open && (
           <div
             id={panelId}
-            className="menu-pop absolute right-0 z-50 mt-1.5 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-md border border-[var(--border-2)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] shadow-[var(--shadow-pop)] backdrop-blur-md"
+            className="menu-pop absolute top-full right-3 z-50 mt-1.5 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-md border border-[var(--border-2)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] shadow-[var(--shadow-pop)] backdrop-blur-md"
           >
             <div className="flex min-h-11 items-center justify-between gap-2 border-b border-[var(--border)] px-3.5 py-2">
               <h2 className="text-[13px] font-semibold text-[var(--text-primary)]">Notifications</h2>
@@ -346,7 +455,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onMobileMenuToggle}
-            className={cn(iconBtn, '-ml-1 lg:hidden')}
+            className={cn(iconBtn, '-ml-1 shrink-0 lg:hidden')}
             aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-drawer"
@@ -356,7 +465,7 @@ export function TopBar({
 
           {title && (
             <h1
-              className="min-w-0 max-w-full text-[14px] leading-tight font-semibold tracking-[-0.012em] text-[var(--text-primary)]"
+              className="min-w-0 max-w-full truncate text-[14px] leading-tight font-semibold tracking-[-0.012em] text-[var(--text-primary)]"
               title={title}
             >
               {title}
@@ -373,15 +482,17 @@ export function TopBar({
           </span>
         </div>
 
-        {/* Right: refresh, tenant scope, search, comfort, notifications, account */}
-        <div className="flex shrink-0 items-center gap-1.5">
+        {/* Right: only dimension-stable controls stay on this row. Everything
+            else moves into the compact tray below `xl`, so the row cannot grow
+            wider than the fixed header and squeeze the title to zero width. */}
+        <div className="topbar-controls flex min-w-0 items-center gap-1.5">
           <button
             type="button"
             onClick={() => void refreshPage()}
             disabled={refreshing}
             aria-label={refreshing ? 'Refreshing page data' : 'Refresh page data'}
             title={lastUpdated ? `Last refreshed at ${lastUpdated}` : 'Refresh page data'}
-            className={cn(iconBtn, 'sm:h-8 sm:w-auto sm:gap-1.5 sm:border-[var(--border-2)] sm:px-2.5')}
+            className={cn(iconBtn, 'max-sm:hidden sm:h-8 sm:w-auto sm:gap-1.5 sm:border-[var(--border-2)] sm:px-2.5')}
           >
             <RefreshCw size={16} aria-hidden className={refreshing ? 'animate-spin' : undefined} />
             <span className="hidden text-[12.5px] font-medium lg:inline">
@@ -395,14 +506,6 @@ export function TopBar({
             >
               {lastUpdated}
             </span>
-          )}
-
-          {!platformOnly && (
-            <>
-              <span className="topbar-divider" aria-hidden />
-              <HotelSelector />
-              <LaundrySwitcher />
-            </>
           )}
 
           <button
@@ -426,14 +529,30 @@ export function TopBar({
           <OfflineIndicator />
           <QueuedActionsBadge />
 
-          {/* Accessibility and discoverability controls stay in one cluster. */}
-          <ThemeSwitcher compact />
-          <AppearanceToggle />
-          <HighContrastToggle />
-          <LargeTextToggle pressed={largeText} onToggle={toggleLargeText} />
-          <FeatureLauncherButton onClick={() => setPanelOpen(true)} />
+          {/* Wide comfort/scope controls only fit the full row on large screens. */}
+          <div className="hidden min-w-0 items-center gap-1.5 xl:flex">
+            {!platformOnly && (
+              <>
+                <span className="topbar-divider shrink-0" aria-hidden />
+                <HotelSelector />
+                <LaundrySwitcher />
+              </>
+            )}
+
+            <ThemeSwitcher compact />
+            <AppearanceToggle />
+            <HighContrastToggle />
+            <LargeTextToggle pressed={largeText} onToggle={toggleLargeText} />
+            <FeatureLauncherButton onClick={() => setPanelOpen(true)} />
+          </div>
 
           {!platformOnly && <NotificationMenu />}
+
+          <TopbarMoreMenu
+            refreshing={refreshing}
+            onRefresh={() => void refreshPage()}
+            platformOnly={platformOnly}
+          />
 
           {/* Account */}
           <DropdownMenu
@@ -446,7 +565,7 @@ export function TopBar({
                 type="button"
                 aria-label={`Account menu for ${user?.user_name ?? 'user'}`}
                 className={cn(
-                  'flex max-w-[168px] items-center gap-2 rounded-md border border-transparent py-1 pr-1 pl-1',
+                  'flex max-w-[168px] shrink-0 items-center gap-2 rounded-md border border-transparent py-1 pr-1 pl-1',
                   'transition-colors duration-100 hover:bg-[var(--surface-hover)]',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
                 )}
