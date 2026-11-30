@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useReactToPrint } from 'react-to-print'
-import { ArrowLeft, Printer, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Keyboard, Printer, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '../../../components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../../../components/ui/dialog'
 import { useAuth } from '../../../context/AuthContext'
 import { usePersistentState } from '../../feature-pack'
 import type { Quotation } from '../../../types/quotation'
@@ -68,12 +69,14 @@ export default function PosPage() {
   const [customerSearch, setCustomerSearch] = useState('')
   const [lastSaved, setLastSaved] = useState<ShopBill | null>(null)
   const [printRequested, setPrintRequested] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
   const saveKeyRef = useRef<string | null>(null)
   const paymentKeyRef = useRef<string | null>(null)
   const savingRef = useRef(false)
   const payingRef = useRef(false)
   const printRef = useRef<HTMLDivElement>(null)
+  const productGridRef = useRef<HTMLDivElement | null>(null)
 
   const { data: customers = [] } = usePosCustomers(customerSearch)
   const { data: items = [], isLoading: catalogLoading } = usePosItems()
@@ -442,7 +445,22 @@ export default function PosPage() {
       }
       if (event.key === 'F2') {
         event.preventDefault()
+        if (tab === 'order') productGridRef.current?.focus()
+        return
+      }
+      if (event.key === 'F4') {
+        event.preventDefault()
         focusField({ kind: 'amountPaid' }, draft.amountPaid)
+        return
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        const key = keypadKey(field)
+        setEntry((current) => {
+          const next = { ...current }
+          delete next[key]
+          return next
+        })
         return
       }
       if (event.altKey && ['1', '2', '3'].includes(event.key)) {
@@ -484,6 +502,9 @@ export default function PosPage() {
         </nav>
 
         <div className="pos-page__actions">
+          <Button type="button" size="xs" variant="ghost" onClick={() => setShortcutsOpen(true)} aria-label="Open keyboard shortcuts">
+            <Keyboard size={14} aria-hidden="true" /> Shortcuts
+          </Button>
           <Button type="button" size="xs" variant="ghost" onClick={resetOrder}>
             <RotateCcw size={14} aria-hidden="true" /> Reset
           </Button>
@@ -507,6 +528,7 @@ export default function PosPage() {
               setDraft={setDraft}
               field={field}
               entry={entry}
+              productGridRef={productGridRef}
               focusField={focusField}
               customerSearch={customerSearch}
               setCustomerSearch={setCustomerSearch}
@@ -565,6 +587,35 @@ export default function PosPage() {
           onRecordPayment={() => void recordCurrentPayment()}
         />
       </div>
+
+      <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader className="text-left">
+            <DialogTitle>Keyboard shortcuts</DialogTitle>
+            <DialogDescription>Laundry POS checkout shortcuts.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            {[
+              ['F2', 'Focus the product grid (new order)'],
+              ['F4', 'Jump to the payment amount field'],
+              ['Esc', 'Clear the current keypad entry'],
+              ['Ctrl / ⌘ + S', 'Save order'],
+            ].map(([key, label]) => (
+              <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] px-3 py-2">
+                <span className="text-[13px] text-[var(--text-secondary)]">{label}</span>
+                <kbd className="rounded-md border border-[var(--border-2)] bg-[var(--surface-2)] px-2 py-1 font-mono text-[12px] font-semibold text-[var(--text-primary)]">
+                  {key}
+                </kbd>
+              </div>
+            ))}
+          </div>
+          <DialogFooter className="gap-2">
+            <Button type="button" size="sm" variant="secondary" onClick={() => setShortcutsOpen(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <div ref={printRef} className="pos-print-root">
         <PosReceipt draft={draft} totals={totals} />

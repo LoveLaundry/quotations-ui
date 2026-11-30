@@ -1,4 +1,4 @@
-import { useMemo, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react'
+import { useMemo, useState, type Dispatch, type FormEvent, type Ref, type SetStateAction } from 'react'
 import {
   AlertTriangle, Check, Clock, FileText, Minus, Plus, Search, Shirt, Trash2, UserPlus, Users,
 } from 'lucide-react'
@@ -31,6 +31,8 @@ interface PosOrderWorkspaceProps {
   setDraft: Dispatch<SetStateAction<PosDraft>>
   field: KeypadField
   entry: Record<string, string>
+  /** Ref used to move keyboard focus to the product grid (F2). */
+  productGridRef?: Ref<HTMLDivElement>
   focusField: (field: KeypadField, value: number) => void
   customerSearch: string
   setCustomerSearch: (value: string) => void
@@ -60,6 +62,7 @@ export function PosOrderWorkspace({
   setDraft,
   field,
   entry,
+  productGridRef,
   focusField,
   customerSearch,
   setCustomerSearch,
@@ -310,7 +313,7 @@ export function PosOrderWorkspace({
               <p>Add a manual item below, or configure items in Items &amp; Categories.</p>
             </FormMessage>
           ) : (
-            <div className="pos-item-grid" aria-label="Clothing items">
+            <div className="pos-item-grid" aria-label="Clothing items" ref={productGridRef} tabIndex={-1}>
               {items.map((item) => {
                 const rate = rateMap.get(item.id)
                 return (

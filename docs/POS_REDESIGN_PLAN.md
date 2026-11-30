@@ -52,9 +52,10 @@ DataTable.
 
 ## Phase 4 — POS quick wins
 
-Status: **IN PROGRESS**. Canonical `formatRs` (`LKR 5,255.00`) + quick-cash
-buttons (1000/2000/5000) shipped; cash change due + pay-in-full already in
-billing panel. Remaining: F2/F4/F8/Esc shortcuts + help overlay.
+Status: **IN PROGRESS → shortcut slice DONE**. Canonical `formatRs` (`LKR 5,255.00`)
++ quick-cash buttons (1000/2000/5000) shipped; cash change due + pay-in-full already
+in billing panel. Shortcuts done: F2 → product grid, F4 → payment amount, Esc → clear
+entry, Ctrl/Cmd+S → save; help overlay added. Remaining: F8 hold/resume.
 
 1. Canonical money format + quick-cash buttons (1000/2000/5000) + change due.
 2. Shortcuts: F2 search, F4 pay, F8 hold, Esc cancel, help overlay.
