@@ -81,7 +81,7 @@ export function Field({
         <p
           id={errorId}
           role="alert"
-          className="mt-1 flex items-start gap-1 text-[12px] leading-[1.4] text-[var(--danger-text)]"
+          className="mt-1 flex items-start gap-1 text-[13px] leading-[1.45] text-[var(--danger-text)]"
         >
           <AlertCircle className="mt-px size-3.5 shrink-0" aria-hidden />
           <span>{error}</span>

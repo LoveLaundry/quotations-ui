@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -13,8 +14,9 @@ describe('FormErrorSummary', () => {
       createElement(FormErrorSummary, { errors: ['Display name is required.'] }),
     )
 
-    expect(html).toContain('class="form-message form-message--danger"')
+    expect(html.match(/class="form-message form-message--danger"/g)).toHaveLength(1)
     expect(html).toContain('role="alert"')
+    expect(html).toContain('aria-live="assertive"')
     expect(html).toContain('ERROR SUMMARY')
     expect(html).toContain('Fix 1 field before saving:')
     expect(html).toContain('Display name is required.')
@@ -64,5 +66,19 @@ describe('FormMessage', () => {
       expect(html).toContain('role="status"')
       expect(html).toContain('Saved.')
     }
+  })
+})
+
+describe('form message styling contract', () => {
+  const css = readFileSync(new URL('../../index.css', import.meta.url), 'utf8')
+
+  it('keeps the shared surface outside layered resets that repaint border and radius', () => {
+    expect(css).toMatch(/\n\.form-message \{\n/)
+    expect(css).toContain('.toast-custom, .form-message,')
+  })
+
+  it('uses one small radius and no nested painted children', () => {
+    expect(css).toMatch(/\.form-message \{[^}]*border-radius: var\(--radius-xs\)/)
+    expect(css).toMatch(/\.form-message__main,[^}]*background: transparent;/)
   })
 })
