@@ -1,4 +1,5 @@
 import type { ShopBill } from '../../../types/shop-bill'
+import { roundMoney } from './money'
 import type {
   AttentionBucket,
   CollectionStatus,
@@ -86,7 +87,7 @@ const moneyNumberFormatter = new Intl.NumberFormat('en-LK', {
  * string in the app (POS totals, receipts, bills, dashboards).
  */
 export function formatRs(value: number): string {
-  const safe = Number.isFinite(value) ? value : 0
+  const safe = Number.isFinite(value) ? roundMoney(value) : 0
   return `LKR ${moneyNumberFormatter.format(safe)}`
 }
 
@@ -135,7 +136,7 @@ function nonNegative(value: unknown): number {
 }
 
 export function lineGross(line: PosLine): number {
-  return nonNegative(line.quantity) * nonNegative(line.unitPrice)
+  return roundMoney(nonNegative(line.quantity) * nonNegative(line.unitPrice))
 }
 
 export function lineDiscountAmount(line: PosLine): number {
@@ -145,31 +146,31 @@ export function lineDiscountAmount(line: PosLine): number {
   const amount = line.discountType === 'PERCENT'
     ? gross * Math.min(discount, 100) / 100
     : discount
-  return Math.min(gross, amount)
+  return roundMoney(Math.min(gross, amount))
 }
 
 export function lineTotal(line: PosLine): number {
-  return Math.max(0, lineGross(line) - lineDiscountAmount(line))
+  return Math.max(0, roundMoney(lineGross(line) - lineDiscountAmount(line)))
 }
 
 export function sumLines(lines: PosLine[]): number {
-  return lines.reduce((sum, line) => sum + lineTotal(line), 0)
+  return roundMoney(lines.reduce((sum, line) => sum + lineTotal(line), 0))
 }
 
 export function computeTotals(draft: PosDraft, lifetimePaid = 0): PosTotals {
   const subtotal = sumLines(draft.lines)
-  const discount = Math.min(subtotal, nonNegative(draft.discount))
-  const extraCharges = nonNegative(draft.extraCharges)
-  const total = Math.max(0, subtotal - discount + extraCharges)
-  const paid = nonNegative(lifetimePaid) + nonNegative(draft.amountPaid)
+  const discount = roundMoney(Math.min(subtotal, nonNegative(draft.discount)))
+  const extraCharges = roundMoney(nonNegative(draft.extraCharges))
+  const total = roundMoney(Math.max(0, subtotal - discount + extraCharges))
+  const paid = roundMoney(lifetimePaid + nonNegative(draft.amountPaid))
   return {
     subtotal,
     discount,
     extraCharges,
     total,
     paid,
-    balance: Math.max(0, total - paid),
-    change: Math.max(0, paid - total),
+    balance: roundMoney(Math.max(0, total - paid)),
+    change: roundMoney(Math.max(0, paid - total)),
   }
 }
 

@@ -62,9 +62,10 @@ entry, Ctrl/Cmd+S → save; help overlay added. Remaining: F8 hold/resume.
 
 ## Phase 5 — Money + calculation layer
 
-Status: **IN PROGRESS**. Canonical formatter shipped; integer-paisa/decimal
-shared money module + rounding rule + server-side single source of truth still
-pending.
+Status: **IN PROGRESS → shared money module DONE**. `roundMoney` / `toPaisa` /
+`fromPaisa` + `money.test.ts` shipped; POS calculations now round through the
+single rule; canonical formatter done. Remaining: migrate persistence/store to
+integer paisa end-to-end and server-side single source of truth.
 
 1. Shared money module (integer paisa or Decimal), one rounding rule, single totals source used by
    UI + API + reports; server recomputes and validates.
