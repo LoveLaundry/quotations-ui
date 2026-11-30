@@ -1,0 +1,623 @@
+/* Platform connection tree — presentation only.
+ *
+ * Connectors are real DOM geometry, not background art. Each parent renders a
+ * horizontal link into a child rail; the rail is measured to the centres of its
+ * first and last child so every elbow terminates on the node it belongs to.
+ */
+
+.hierarchy-page .tree-canvas {
+  --tree-gap: 34px;
+  --tree-line: color-mix(in srgb, var(--border-strong, var(--border-2)) 75%, var(--brand));
+  --tree-line-active: var(--brand);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-lg, 14px);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-sm, var(--shadow-xs));
+}
+
+.hierarchy-page .tree-canvas-toolbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.hierarchy-page .tree-canvas-caption {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.hierarchy-page .tree-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.hierarchy-page .tree-zoom-value {
+  min-width: 42px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.hierarchy-page .tree-toolbar-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--border-2);
+}
+
+.hierarchy-page .tree-viewport {
+  position: relative;
+  height: min(70vh, 760px);
+  min-height: 540px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  background-color: color-mix(in srgb, var(--surface-2) 72%, var(--surface-1));
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--brand) 13%, var(--border-2)) 1px,
+    transparent 0
+  );
+  background-size: 24px 24px;
+}
+
+.hierarchy-page .tree-viewport.is-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.hierarchy-page .hierarchy-tree {
+  position: relative;
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  padding: 46px 84px 96px 34px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.hierarchy-page .tree-branch {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.hierarchy-page .tree-branch-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.hierarchy-page .tree-branch-node {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+}
+
+.hierarchy-page .tree-connector {
+  position: relative;
+  flex: 0 0 var(--tree-gap);
+  align-self: stretch;
+}
+
+.hierarchy-page .tree-connector::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--tree-line);
+}
+
+.hierarchy-page .tree-children {
+  --tree-rail-start: 24px;
+  --tree-rail-end: 24px;
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hierarchy-page .tree-children::before {
+  content: '';
+  position: absolute;
+  top: var(--tree-rail-start);
+  left: 0;
+  width: 1px;
+  height: calc(var(--tree-rail-end) - var(--tree-rail-start));
+  background: var(--tree-line);
+}
+
+.hierarchy-page .tree-children > [data-tree-branch] {
+  position: relative;
+  padding-left: var(--tree-gap);
+}
+
+.hierarchy-page .tree-children > [data-tree-branch]::before {
+  content: '';
+  position: absolute;
+  top: var(--branch-anchor, 24px);
+  left: 0;
+  width: var(--tree-gap);
+  height: 1px;
+  background: var(--tree-line);
+}
+
+.hierarchy-page .tree-children > [data-tree-branch]::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--branch-anchor, 24px) - 3.5px);
+  left: -3.5px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--brand);
+  border-radius: 50%;
+  background: var(--surface-1);
+}
+
+/* Relationship highlighting follows the same connectors. */
+.hierarchy-page .tree-children.is-active::before,
+.hierarchy-page .tree-children.is-active > [data-tree-branch]::before,
+.hierarchy-page .tree-children > [data-tree-branch].is-selected::before,
+.hierarchy-page .tree-children > [data-tree-branch].is-ancestor::before,
+.hierarchy-page .tree-children > [data-tree-branch].is-descendant::before,
+.hierarchy-page .tree-branch.is-selected > .tree-branch-row > .tree-connector::after,
+.hierarchy-page .tree-branch.is-ancestor > .tree-branch-row > .tree-connector::after {
+  height: 2px;
+  background: var(--tree-line-active);
+}
+
+.hierarchy-page .tree-children.is-active > [data-tree-branch]::after,
+.hierarchy-page .tree-children > [data-tree-branch].is-selected::after {
+  background: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent);
+}
+
+/* Node cards */
+.hierarchy-page .tree-node {
+  width: 300px;
+  overflow: hidden;
+  border: 1px solid var(--border-2);
+  border-radius: 11px;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-xs);
+  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.hierarchy-page .tree-node:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--border-2));
+}
+
+.hierarchy-page .tree-node.is-selected {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 18%, transparent), var(--shadow-sm, var(--shadow-xs));
+}
+
+.hierarchy-page .tree-node.is-ancestor {
+  border-color: color-mix(in srgb, var(--brand) 65%, var(--border-2));
+  background: color-mix(in srgb, var(--brand-soft) 35%, var(--surface-1));
+}
+
+.hierarchy-page .tree-node.is-descendant {
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--border-2));
+}
+
+.hierarchy-page .tree-node--root {
+  width: 306px;
+  border-color: var(--brand-border);
+  background: linear-gradient(135deg, var(--brand-soft), var(--surface-1) 72%);
+}
+
+.hierarchy-page .tree-node--laundry {
+  width: 334px;
+}
+
+.hierarchy-page .tree-node--hotels,
+.hierarchy-page .tree-node--quotations,
+.hierarchy-page .tree-node--shops,
+.hierarchy-page .tree-node--users {
+  width: 260px;
+  background: var(--surface-2);
+}
+
+.hierarchy-page .tree-node--hotel,
+.hierarchy-page .tree-node--quotation,
+.hierarchy-page .tree-node--shop,
+.hierarchy-page .tree-node--user {
+  width: 330px;
+}
+
+.hierarchy-page .tree-node-head {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 9px 9px 7px;
+}
+
+.hierarchy-page .tree-node-select {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hierarchy-page .tree-node-icon {
+  display: grid;
+  flex: 0 0 32px;
+  height: 32px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.hierarchy-page .tree-node--root .tree-node-icon {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-contrast, white);
+}
+
+.hierarchy-page .tree-node--hotels .tree-node-icon {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.hierarchy-page .tree-node--shops .tree-node-icon {
+  border-color: var(--warning-border);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.hierarchy-page .tree-node--users .tree-node-icon {
+  border-color: var(--info-border);
+  background: var(--info-soft);
+  color: var(--info-text);
+}
+
+.hierarchy-page .tree-node-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hierarchy-page .tree-emoji,
+.hierarchy-page .tree-initials {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.hierarchy-page .tree-initials {
+  font-size: 10.5px;
+  font-weight: 750;
+}
+
+.hierarchy-page .tree-node-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hierarchy-page .tree-node-eyebrow {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hierarchy-page .tree-node-title {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 720;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hierarchy-page .tree-node--root .tree-node-title {
+  font-size: 13.5px;
+  font-weight: 780;
+}
+
+.hierarchy-page .tree-node-subtitle {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hierarchy-page .tree-node-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 1px;
+}
+
+.hierarchy-page .tree-node-link {
+  padding: 0 4px;
+  color: var(--brand-text);
+  font-size: 10.5px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.hierarchy-page .tree-node-link:hover {
+  text-decoration: underline;
+}
+
+.hierarchy-page .tree-node-meta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px 8px 50px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.hierarchy-page .tree-node-detail {
+  padding: 8px 9px 9px 50px;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+
+.hierarchy-page .tree-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border: 1px solid var(--border-2);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.hierarchy-page .tree-truncate {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Entity detail blocks */
+.hierarchy-page .tree-admin-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.hierarchy-page .tree-linked-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-1);
+}
+
+.hierarchy-page .tree-linked-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-primary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.hierarchy-page .tree-linked-head button,
+.hierarchy-page .tree-linked-row button,
+.hierarchy-page .tree-warning-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand-text);
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.hierarchy-page .tree-linked-head button:hover,
+.hierarchy-page .tree-linked-row button:hover,
+.hierarchy-page .tree-warning-row button:hover {
+  text-decoration: underline;
+}
+
+.hierarchy-page .tree-linked-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.hierarchy-page .tree-linked-row a {
+  color: var(--text-muted);
+}
+
+.hierarchy-page .tree-linked-row a:hover {
+  color: var(--brand-text);
+}
+
+.hierarchy-page .tree-linked-title,
+.hierarchy-page .tree-linked-sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hierarchy-page .tree-linked-title {
+  color: var(--text-primary);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.hierarchy-page .tree-linked-sub {
+  font-size: 9.5px;
+}
+
+.hierarchy-page .tree-warning-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-size: 10px;
+}
+
+.hierarchy-page .tree-warning-row button {
+  margin-left: auto;
+  color: inherit;
+}
+
+.hierarchy-page .tree-node-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+}
+
+.hierarchy-page .tree-node-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.hierarchy-page .tree-node-links a:hover {
+  color: var(--brand-text);
+  text-decoration: underline;
+}
+
+.hierarchy-page .tree-empty-leaf {
+  padding: 10px 12px;
+  border: 1px dashed var(--border-2);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-style: italic;
+  width: 240px;
+}
+
+.hierarchy-page .tree-leaf-branch {
+  position: relative;
+}
+
+/* Compact mode keeps the same topology for the Clusters toggle. */
+.hierarchy-page .hierarchy-tree.is-compact {
+  --tree-gap: 28px;
+}
+
+.hierarchy-page .hierarchy-tree.is-compact .tree-node {
+  width: 250px;
+}
+
+.hierarchy-page .hierarchy-tree.is-compact .tree-node--laundry {
+  width: 270px;
+}
+
+.hierarchy-page .hierarchy-tree.is-compact .tree-node-detail,
+.hierarchy-page .hierarchy-tree.is-compact .tree-node-meta span:not(.app-badge) {
+  display: none;
+}
+
+.hierarchy-page .hierarchy-tree.is-compact .tree-node-head,
+.hierarchy-page .hierarchy-tree.is-compact .tree-node-meta {
+  padding-left: 8px;
+}
+
+@media (max-width: 720px) {
+  .hierarchy-page .tree-canvas-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hierarchy-page .tree-viewport {
+    height: 68vh;
+    min-height: 480px;
+  }
+
+  .hierarchy-page .hierarchy-tree {
+    --tree-gap: 28px;
+    padding: 30px 56px 72px 24px;
+  }
+
+  .hierarchy-page .tree-node,
+  .hierarchy-page .tree-node--root,
+  .hierarchy-page .tree-node--laundry,
+  .hierarchy-page .tree-node--hotel,
+  .hierarchy-page .tree-node--quotation,
+  .hierarchy-page .tree-node--shop,
+  .hierarchy-page .tree-node--user {
+    width: 270px;
+  }
+
+  .hierarchy-page .tree-node-meta,
+  .hierarchy-page .tree-node-detail {
+    padding-left: 9px;
+  }
+}

@@ -1,16 +1,14 @@
 import { useState, useMemo, useEffect } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
   ShieldCheck, Building2 as Buildings, Hotel, Store, Users, FileText,
-  Search, X, ChevronRight, ChevronDown, Link2, Unlink,
-  ArrowUpRight, CheckCircle2, AlertCircle, RefreshCw,
-  Layers, Network, LayoutGrid, Plus, Eye,
+  Search, X, Link2, CheckCircle2, AlertCircle, RefreshCw,
+  Layers, Network, LayoutGrid,
 } from 'lucide-react'
 import { PageHeader } from '../../../components/ui/page-header'
 import { StatCard } from '../../../components/ui/stat-card'
-import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
 import {
   Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle,
@@ -23,6 +21,13 @@ import {
 import { quotationService } from '../../quotations/services/quotation.service'
 import { useAuth } from '../../../context/AuthContext'
 import type { Quotation } from '../../../types/quotation'
+import HierarchyTree, { type HierarchyInspectPayload } from '../components/hierarchy-tree'
+import {
+  CATEGORY_ORDER,
+  ROOT_NODE_KEY,
+  categoryNodeKey,
+  laundryNodeKey,
+} from '../lib/platform-tree'
 
 type ViewMode = 'tree' | 'cluster' | 'matrix'
 type FilterType = 'all' | 'laundries' | 'hotels' | 'shops' | 'users' | 'quotations' | 'unlinked'
@@ -40,15 +45,12 @@ export default function PlatformHierarchyPage() {
   
   // Expanded/collapsed branches tracking
   const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({
-    root: true,
+    [ROOT_NODE_KEY]: true,
   })
+  const [selectedKey, setSelectedKey] = useState<string | null>(ROOT_NODE_KEY)
 
   // Inspector slide-over state
-  const [inspectedNode, setInspectedNode] = useState<{
-    type: 'platform' | 'laundry' | 'hotel' | 'shop' | 'user' | 'quotation'
-    data: any
-    laundryId?: string
-  } | null>(null)
+  const [inspectedNode, setInspectedNode] = useState<HierarchyInspectPayload | null>(null)
 
   // Link Quotation Modal state
   const [linkModalOpen, setLinkModalOpen] = useState(false)
@@ -71,13 +73,12 @@ export default function PlatformHierarchyPage() {
   // Auto-expand all laundries by default once loaded
   useEffect(() => {
     if (hierarchy?.laundries) {
-      const initial: Record<string, boolean> = { root: true }
+      const initial: Record<string, boolean> = { [ROOT_NODE_KEY]: true }
       hierarchy.laundries.forEach((l) => {
-        initial[`laundry_${l.laundry_id}`] = true
-        initial[`hotels_${l.laundry_id}`] = true
-        initial[`shops_${l.laundry_id}`] = true
-        initial[`users_${l.laundry_id}`] = false
-        initial[`quotes_${l.laundry_id}`] = true
+        initial[laundryNodeKey(l.laundry_id)] = true
+        CATEGORY_ORDER.forEach((category) => {
+          initial[categoryNodeKey(l.laundry_id, category)] = category !== 'users'
+        })
       })
       setExpandedNodes((prev) => ({ ...initial, ...prev }))
     }
@@ -100,19 +101,19 @@ export default function PlatformHierarchyPage() {
 
   const expandAll = () => {
     if (!hierarchy?.laundries) return
-    const all: Record<string, boolean> = { root: true }
+    const all: Record<string, boolean> = { [ROOT_NODE_KEY]: true }
     hierarchy.laundries.forEach((l) => {
-      all[`laundry_${l.laundry_id}`] = true
-      all[`hotels_${l.laundry_id}`] = true
-      all[`shops_${l.laundry_id}`] = true
-      all[`users_${l.laundry_id}`] = true
-      all[`quotes_${l.laundry_id}`] = true
+      all[laundryNodeKey(l.laundry_id)] = true
+      CATEGORY_ORDER.forEach((category) => {
+        all[categoryNodeKey(l.laundry_id, category)] = true
+      })
     })
     setExpandedNodes(all)
   }
 
   const collapseAll = () => {
-    setExpandedNodes({ root: true })
+    setExpandedNodes({ [ROOT_NODE_KEY]: true })
+    setSelectedKey(ROOT_NODE_KEY)
   }
 
   // Mutation to link / unlink a quotation
@@ -284,6 +285,30 @@ export default function PlatformHierarchyPage() {
     }
   }, [hierarchy, search, filterType, selectedLaundryFilter])
 
+  // Search and filtering should never hide a match behind a collapsed branch.
+  useEffect(() => {
+    if (!filteredData) return
+    if (!search.trim() && filterType === 'all' && selectedLaundryFilter === 'all') return
+    setExpandedNodes((prev) => {
+      const next: Record<string, boolean> = { ...prev, [ROOT_NODE_KEY]: true }
+      filteredData.laundries.forEach((l) => {
+        next[laundryNodeKey(l.laundry_id)] = true
+        CATEGORY_ORDER.forEach((category) => {
+          const count =
+            category === 'hotels'
+              ? l.hotels.length
+              : category === 'quotations'
+                ? l.quotations.length
+                : category === 'shops'
+                  ? l.shops.length
+                  : l.assigned_users.length
+          if (count > 0) next[categoryNodeKey(l.laundry_id, category)] = true
+        })
+      })
+      return next
+    })
+  }, [filteredData, search, filterType, selectedLaundryFilter])
+
   // All available hotels for linking dropdown
   const allHotelsList = useMemo(() => {
     if (!hierarchy?.laundries) return []
@@ -450,6 +475,21 @@ export default function PlatformHierarchyPage() {
             )}
           </div>
 
+          {/* Tenant filter — the same state the tree already honoured. */}
+          <select
+            aria-label="Filter by laundry tenant"
+            value={selectedLaundryFilter}
+            onChange={(e) => setSelectedLaundryFilter(e.target.value)}
+            className="w-full shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 text-[12px] text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-hidden md:w-auto"
+          >
+            <option value="all">All laundry tenants</option>
+            {hierarchy?.laundries.map((l) => (
+              <option key={l.id} value={l.laundry_id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+
           {/* Type Filter Chips */}
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -508,7 +548,7 @@ export default function PlatformHierarchyPage() {
         </div>
       </div>
 
-      {/* ── Main Tree / Cluster Canvas ────────────────────────────────────────── */}
+      {/* ── Main Tree Canvas ───────────────────────────────────────────────────── */}
       {isLoading ? (
         <div className="flex min-h-[340px] items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface-1)] p-12 text-center">
           <div className="space-y-3">
@@ -537,6 +577,7 @@ export default function PlatformHierarchyPage() {
               setSearch('')
               setFilterType('all')
               setSelectedLaundryFilter('all')
+              setSelectedKey(ROOT_NODE_KEY)
             }}
             className="mt-4"
           >
@@ -544,625 +585,27 @@ export default function PlatformHierarchyPage() {
           </Button>
         </div>
       ) : (
-        <div className="relative space-y-6">
-          {/* ── Level 0: Platform Root Node ──────────────────────────────────── */}
-          <div className="flex flex-col items-center">
-            <div
-              onClick={() =>
-                setInspectedNode({
-                  type: 'platform',
-                  data: filteredData.platform_admin,
-                })
-              }
-              className="group relative flex min-w-0 max-w-full cursor-pointer flex-wrap items-center gap-3.5 rounded-2xl border-2 border-[var(--brand)] bg-[var(--surface-1)] px-5 py-3.5 shadow-md transition-all hover:shadow-lg"
-            >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--brand)] text-white shadow-xs">
-                <ShieldCheck size={22} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <span className="text-[14px] font-bold text-[var(--text-primary)]">
-                    LoveLaundry Platform SuperAdmin
-                  </span>
-                  <Badge tone="brand" size="xs">Root Authority</Badge>
-                </div>
-                <p className="text-[12px] text-[var(--text-muted)]">
-                  {filteredData.laundries.length} Tenants · {filteredData.stats.total_hotels} Connected Hotels · {filteredData.stats.total_quotations} Contracts
-                </p>
-              </div>
-              <ChevronRight
-                size={16}
-                className="text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100"
-              />
-            </div>
-
-            {/* Vertical connector down from Root */}
-            <div className="h-8 w-0.5 bg-[var(--brand)] opacity-60" />
-          </div>
-
-          {/* ── Level 1: Laundries List ──────────────────────────────────────── */}
-          <div className="space-y-6">
-            {filteredData.laundries.map((laundry) => {
-              const laundryKey = `laundry_${laundry.laundry_id}`
-              const isLaundryExpanded = !!expandedNodes[laundryKey]
-              const hotelsKey = `hotels_${laundry.laundry_id}`
-              const areHotelsExpanded = !!expandedNodes[hotelsKey]
-              const shopsKey = `shops_${laundry.laundry_id}`
-              const areShopsExpanded = !!expandedNodes[shopsKey]
-              const usersKey = `users_${laundry.laundry_id}`
-              const areUsersExpanded = !!expandedNodes[usersKey]
-              const quotesKey = `quotes_${laundry.laundry_id}`
-              const areQuotesExpanded = !!expandedNodes[quotesKey]
-
-              return (
-                <div key={laundry.id} className="relative min-w-0 max-w-full pl-5 md:pl-7">
-                  {/* Tree rail: root → tenant */}
-                  <span
-                    aria-hidden
-                    className="absolute left-2 top-0 h-full w-px bg-[var(--border)]"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute left-2 top-8 h-px w-5 bg-[var(--border)]"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute left-1 top-7 h-2.5 w-2.5 rounded-full border-2 border-[var(--brand)] bg-[var(--surface-1)]"
-                  />
-
-                  <div className="min-w-0 max-w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-1)] p-4.5 shadow-sm transition-all hover:border-[var(--brand-muted,var(--border))]">
-                  {/* Laundry Header Row */}
-                  <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleNode(laundryKey)}
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--text-primary)] hover:bg-[var(--surface-3)]"
-                      >
-                        {isLaundryExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-                      </button>
-
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-xl shadow-2xs">
-                        {laundry.icon || '🏭'}
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex min-w-0 flex-wrap items-center gap-2">
-                          <h3
-                            onClick={() =>
-                              setInspectedNode({
-                                type: 'laundry',
-                                data: laundry,
-                                laundryId: laundry.laundry_id,
-                              })
-                            }
-                            className="cursor-pointer text-[14.5px] font-bold text-[var(--text-primary)] hover:text-[var(--brand)] hover:underline"
-                          >
-                            {laundry.name}
-                          </h3>
-                          <Badge
-                            tone={
-                              laundry.status === 'ACTIVE'
-                                ? 'success'
-                                : laundry.status === 'SUSPENDED'
-                                ? 'warning'
-                                : 'neutral'
-                            }
-                            dot
-                            size="xs"
-                          >
-                            {laundry.status}
-                          </Badge>
-                          <span className="text-[11.5px] text-[var(--text-muted)]">
-                            ID: <code className="font-mono text-[11px]">{laundry.laundry_id}</code>
-                          </span>
-                        </div>
-
-                        <p className="text-[12px] text-[var(--text-muted)]">
-                          {laundry.location || 'Central Facility'} · {laundry.br_number ? `BR: ${laundry.br_number}` : ''} · Plan: {laundry.subscription_plan || 'Standard'}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Stats & Actions */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="flex items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-primary)]">
-                        <Hotel size={13} className="text-[var(--success-text)]" />
-                        <span>{laundry.stats.hotels_count} Hotels</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-primary)]">
-                        <FileText size={13} className="text-[var(--brand)]" />
-                        <span>{laundry.stats.quotations_count} Quotes</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-primary)]">
-                        <Store size={13} className="text-[var(--warning-text)]" />
-                        <span>{laundry.stats.shops_count} Shops</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-primary)]">
-                        <Users size={13} className="text-[var(--info-text)]" />
-                        <span>{laundry.stats.users_count} Staff</span>
-                      </div>
-
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={() =>
-                          enterSupport({
-                            token: '',
-                            laundry_id: laundry.laundry_id,
-                            role: 'ADMIN',
-                          } as any)
-                        }
-                        title="Optional support session — linking does not require this"
-                        className="gap-1 text-[11.5px]"
-                      >
-                        <ArrowUpRight size={12} /> Support Entry
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Laundry Expanded Branches */}
-                  {isLaundryExpanded && (
-                    <div className="relative mt-4 space-y-4 border-t border-[var(--border)] pl-4 pt-4">
-                      <span
-                        aria-hidden
-                        className="absolute left-0 top-0 h-full w-px bg-[var(--border)]"
-                      />
-                      {/* ── Sub-Branch 1: Connected Hotels ────────────────── */}
-                      <div className="relative min-w-0 max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
-                        <span
-                          aria-hidden
-                          className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
-                        />
-                        <span
-                          aria-hidden
-                          className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
-                        />
-                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-2">
-                          <button
-                            type="button"
-                            onClick={() => toggleNode(hotelsKey)}
-                            className="flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)] hover:text-[var(--brand)]"
-                          >
-                            {areHotelsExpanded ? (
-                              <ChevronDown size={14} />
-                            ) : (
-                              <ChevronRight size={14} />
-                            )}
-                            <Hotel size={15} className="text-[var(--success-text)]" />
-                            <span>Connected Hotels</span>
-                            <Badge tone="success" size="xs">
-                              {laundry.hotels.length}
-                            </Badge>
-                          </button>
-
-                          <Link
-                            to="/hotels"
-                            className="text-[11.5px] font-medium text-[var(--brand)] hover:underline"
-                          >
-                            Manage Hotels →
-                          </Link>
-                        </div>
-
-                        {areHotelsExpanded && (
-                          <div className="mt-2 grid min-w-0 max-w-full grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
-                            {laundry.hotels.length === 0 ? (
-                              <p className="col-span-full py-2 text-[12px] text-[var(--text-muted)] italic">
-                                No hotels connected to this laundry tenant yet.
-                              </p>
-                            ) : (
-                              laundry.hotels.map((hotel) => (
-                                <div
-                                  key={hotel.id}
-                                  className="group relative flex min-w-0 max-w-full flex-col justify-between rounded-lg border border-[var(--border)] bg-[var(--surface-1)] p-3 shadow-2xs transition-all hover:border-[var(--brand)] hover:shadow-xs"
-                                >
-                                  <div className="w-full min-w-0 max-w-full">
-                                    <div className="flex w-full min-w-0 flex-wrap items-start justify-between gap-2">
-                                      <div className="flex items-center gap-2 min-w-0">
-                                        <span className="shrink-0 text-base">{hotel.icon || '🏨'}</span>
-                                        <div className="min-w-0">
-                                          <h4
-                                            onClick={() =>
-                                              setInspectedNode({
-                                                type: 'hotel',
-                                                data: hotel,
-                                                laundryId: laundry.laundry_id,
-                                              })
-                                            }
-                                            className="truncate text-[13px] font-bold text-[var(--text-primary)] cursor-pointer hover:text-[var(--brand)] hover:underline"
-                                          >
-                                            {hotel.name}
-                                          </h4>
-                                          <p className="text-[11px] text-[var(--text-muted)] truncate">
-                                            Code: {hotel.hotel_code || hotel.hotel_id} · {hotel.location || 'Colombo'}
-                                          </p>
-                                        </div>
-                                      </div>
-                                      <Badge
-                                        tone={hotel.status === 'ACTIVE' ? 'success' : 'neutral'}
-                                        size="xs"
-                                        className="shrink-0"
-                                      >
-                                        {hotel.status}
-                                      </Badge>
-                                    </div>
-
-                                    {/* Linked Quotations Section */}
-                                    <div className="mt-2.5 min-w-0 max-w-full space-y-1.5 border-l border-[var(--border)] pl-2.5">
-                                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--text-muted)]">
-                                        <span className="font-semibold text-[var(--text-primary)]">
-                                          Contract Price List:
-                                        </span>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            openLinkDialog(undefined, hotel.hotel_id, laundry.laundry_id)
-                                          }
-                                          className="text-[11px] font-medium text-[var(--brand)] hover:underline flex items-center gap-0.5"
-                                        >
-                                          <Plus size={11} /> Link Quote
-                                        </button>
-                                      </div>
-
-                                      {hotel.linked_quotations.length === 0 ? (
-                                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-1 rounded-md bg-[var(--warning-soft)]/50 px-2 py-1 text-[11px] text-[var(--warning-text)]">
-                                          <span className="flex items-center gap-1">
-                                            <AlertCircle size={11} /> No quotation linked
-                                          </span>
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              openLinkDialog(undefined, hotel.hotel_id, laundry.laundry_id)
-                                            }
-                                            className="font-semibold underline hover:text-[var(--brand)]"
-                                          >
-                                            Link Now
-                                          </button>
-                                        </div>
-                                      ) : (
-                                        hotel.linked_quotations.map((lq) => (
-                                          <div
-                                            key={lq.id}
-                                            className="flex min-w-0 flex-wrap items-center justify-between gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1 text-[11.5px]"
-                                          >
-                                            <div className="min-w-0 flex-1 truncate pr-2">
-                                              <span className="font-medium text-[var(--text-primary)] truncate block">
-                                                {lq.quotation_title || lq.client_name}
-                                              </span>
-                                              <span className="text-[10px] text-[var(--text-muted)]">
-                                                {lq.line_items?.length ?? 0} items · {lq.status}
-                                              </span>
-                                            </div>
-                                            <div className="flex shrink-0 items-center gap-1">
-                                              <Link
-                                                to={`/quotations/${lq.id}`}
-                                                className="text-[var(--text-muted)] hover:text-[var(--brand)] p-0.5"
-                                                title="View Quotation"
-                                              >
-                                                <Eye size={12} />
-                                              </Link>
-                                              <button
-                                                type="button"
-                                                onClick={() =>
-                                                  linkMutation.mutate({
-                                                    quotationId: lq.id,
-                                                    hotelId: null,
-                                                    laundryId: laundry.laundry_id,
-                                                  })
-                                                }
-                                                className="text-[var(--text-muted)] hover:text-[var(--danger-text)] p-0.5"
-                                                title="Unlink from this hotel"
-                                              >
-                                                <Unlink size={12} />
-                                              </button>
-                                            </div>
-                                          </div>
-                                        ))
-                                      )}
-                                    </div>
-                                  </div>
-
-                                  {/* Hotel Quick Links Footer */}
-                                  <div className="mt-2.5 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-2 text-[11px]">
-                                    <Link
-                                      to={`/gate-passes?search=${encodeURIComponent(hotel.name)}`}
-                                      className="text-[var(--text-muted)] hover:text-[var(--brand)]"
-                                    >
-                                      Gate Passes →
-                                    </Link>
-                                    <Link
-                                      to={`/bills?search=${encodeURIComponent(hotel.name)}`}
-                                      className="text-[var(--text-muted)] hover:text-[var(--brand)]"
-                                    >
-                                      Bills →
-                                    </Link>
-                                    <Link
-                                      to={`/support/hotels/${hotel.hotel_id}`}
-                                      className="font-medium text-[var(--brand)] hover:underline"
-                                    >
-                                      Support Entry
-                                    </Link>
-                                  </div>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* ── Sub-Branch 2: Quotations & Contracts ──────────── */}
-                      <div className="relative min-w-0 max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
-                        <span
-                          aria-hidden
-                          className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
-                        />
-                        <span
-                          aria-hidden
-                          className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
-                        />
-                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-2">
-                          <button
-                            type="button"
-                            onClick={() => toggleNode(quotesKey)}
-                            className="flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)] hover:text-[var(--brand)]"
-                          >
-                            {areQuotesExpanded ? (
-                              <ChevronDown size={14} />
-                            ) : (
-                              <ChevronRight size={14} />
-                            )}
-                            <FileText size={15} className="text-[var(--brand)]" />
-                            <span>Quotation Contracts & Price Lists</span>
-                            <Badge tone="brand" size="xs">
-                              {laundry.quotations.length}
-                            </Badge>
-                          </button>
-
-                          <Link
-                            to="/quotations"
-                            className="text-[11.5px] font-medium text-[var(--brand)] hover:underline"
-                          >
-                            All Quotations →
-                          </Link>
-                        </div>
-
-                        {areQuotesExpanded && (
-                          <div className="mt-2 grid min-w-0 max-w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                            {laundry.quotations.length === 0 ? (
-                              <p className="col-span-full py-2 text-[12px] text-[var(--text-muted)] italic">
-                                No quotations created under this laundry yet.
-                              </p>
-                            ) : (
-                              laundry.quotations.map((q) => {
-                                const isLinked = Boolean(q.hotel_id)
-                                return (
-                                  <div
-                                    key={q.id}
-                                    className={`flex min-w-0 max-w-full flex-col justify-between rounded-lg border p-2.5 transition-all ${
-                                      isLinked
-                                        ? 'border-[var(--border)] bg-[var(--surface-1)]'
-                                        : 'border-[var(--warning-border)] bg-[var(--warning-soft)]/20'
-                                    }`}
-                                  >
-                                    <div>
-                                      <div className="flex min-w-0 flex-wrap items-start justify-between gap-1">
-                                        <h5
-                                          onClick={() =>
-                                            setInspectedNode({
-                                              type: 'quotation',
-                                              data: q,
-                                              laundryId: laundry.laundry_id,
-                                            })
-                                          }
-                                          className="cursor-pointer truncate text-[12px] font-bold text-[var(--text-primary)] hover:text-[var(--brand)] hover:underline"
-                                        >
-                                          {q.client_name}
-                                        </h5>
-                                        <Badge
-                                          tone={isLinked ? 'success' : 'warning'}
-                                          size="xs"
-                                          className="shrink-0"
-                                        >
-                                          {isLinked ? 'Linked' : 'Unlinked'}
-                                        </Badge>
-                                      </div>
-
-                                      <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
-                                        {q.quotation_title || 'General Rate Agreement'}
-                                      </p>
-
-                                      <p className="mt-1 text-[10.5px] text-[var(--text-muted)]">
-                                        {q.line_items?.length ?? 0} item rates · Tag: {q.tag || 'shop'}
-                                      </p>
-                                    </div>
-
-                                    <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-1.5 text-[11px]">
-                                      <Link
-                                        to={`/quotations/${q.id}`}
-                                        className="text-[var(--brand)] hover:underline"
-                                      >
-                                        View
-                                      </Link>
-
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          openLinkDialog(q.id, q.hotel_id || undefined, laundry.laundry_id)
-                                        }
-                                        className="font-medium text-[var(--brand)] hover:underline"
-                                      >
-                                        {isLinked ? 'Change Link' : '⚡ Link to Hotel'}
-                                      </button>
-                                    </div>
-                                  </div>
-                                )
-                              })
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* ── Sub-Branch 3: Connected Shops ─────────────────── */}
-                      <div className="relative min-w-0 max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
-                        <span
-                          aria-hidden
-                          className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
-                        />
-                        <span
-                          aria-hidden
-                          className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
-                        />
-                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-1">
-                          <button
-                            type="button"
-                            onClick={() => toggleNode(shopsKey)}
-                            className="flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)] hover:text-[var(--brand)]"
-                          >
-                            {areShopsExpanded ? (
-                              <ChevronDown size={14} />
-                            ) : (
-                              <ChevronRight size={14} />
-                            )}
-                            <Store size={15} className="text-[var(--warning-text)]" />
-                            <span>Connected Shops & Outlets</span>
-                            <Badge tone="warning" size="xs">
-                              {laundry.shops.length}
-                            </Badge>
-                          </button>
-
-                          <Link
-                            to="/shops"
-                            className="text-[11.5px] font-medium text-[var(--brand)] hover:underline"
-                          >
-                            Manage Shops →
-                          </Link>
-                        </div>
-
-                        {areShopsExpanded && (
-                          <div className="mt-2 grid min-w-0 max-w-full grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
-                            {laundry.shops.length === 0 ? (
-                              <p className="col-span-full py-2 text-[12px] text-[var(--text-muted)] italic">
-                                No retail shops configured for this tenant.
-                              </p>
-                            ) : (
-                              laundry.shops.map((shop) => (
-                                <div
-                                  key={shop.id}
-                                  className="flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-1)] p-2.5"
-                                >
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <span className="shrink-0 text-base">{shop.icon || '🏪'}</span>
-                                    <div className="min-w-0">
-                                      <h5
-                                        onClick={() =>
-                                          setInspectedNode({
-                                            type: 'shop',
-                                            data: shop,
-                                            laundryId: laundry.laundry_id,
-                                          })
-                                        }
-                                        className="cursor-pointer truncate text-[12.5px] font-bold text-[var(--text-primary)] hover:text-[var(--brand)] hover:underline"
-                                      >
-                                        {shop.name}
-                                      </h5>
-                                      <p className="truncate text-[11px] text-[var(--text-muted)]">
-                                        Code: {shop.shop_code || shop.shop_id} · {shop.location || 'Retail'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <Link
-                                    to={`/support/shops/${shop.shop_id}`}
-                                    className="shrink-0 whitespace-nowrap text-[11px] font-medium text-[var(--brand)] hover:underline"
-                                  >
-                                    Support Entry
-                                  </Link>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* ── Sub-Branch 4: Assigned Users ──────────────────── */}
-                      <div className="relative min-w-0 max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3">
-                        <span
-                          aria-hidden
-                          className="absolute -left-4 top-7 h-px w-4 bg-[var(--border)]"
-                        />
-                        <span
-                          aria-hidden
-                          className="absolute -left-[18px] top-6 h-2 w-2 rounded-full bg-[var(--brand)]"
-                        />
-                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-1">
-                          <button
-                            type="button"
-                            onClick={() => toggleNode(usersKey)}
-                            className="flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)] hover:text-[var(--brand)]"
-                          >
-                            {areUsersExpanded ? (
-                              <ChevronDown size={14} />
-                            ) : (
-                              <ChevronRight size={14} />
-                            )}
-                            <Users size={15} className="text-[var(--info-text)]" />
-                            <span>Assigned Laundry Personnel</span>
-                            <Badge tone="info" size="xs">
-                              {laundry.assigned_users.length}
-                            </Badge>
-                          </button>
-
-                          <Link
-                            to="/users"
-                            className="text-[11.5px] font-medium text-[var(--brand)] hover:underline"
-                          >
-                            Manage Users →
-                          </Link>
-                        </div>
-
-                        {areUsersExpanded && (
-                          <div className="mt-2 grid min-w-0 max-w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                            {laundry.assigned_users.length === 0 ? (
-                              <p className="col-span-full py-2 text-[12px] text-[var(--text-muted)] italic">
-                                No staff accounts assigned to this laundry yet.
-                              </p>
-                            ) : (
-                              laundry.assigned_users.map((u) => (
-                                <div
-                                  key={u.id}
-                                  onClick={() =>
-                                    setInspectedNode({
-                                      type: 'user',
-                                      data: u,
-                                      laundryId: laundry.laundry_id,
-                                    })
-                                  }
-                                  className="flex min-w-0 max-w-full cursor-pointer flex-wrap items-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-1)] p-2 hover:border-[var(--brand)]"
-                                >
-                                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--brand)]/10 text-[11px] font-bold text-[var(--brand)]">
-                                    {u.user_name.slice(0, 2).toUpperCase()}
-                                  </div>
-                                  <div className="min-w-0 flex-1">
-                                    <p className="truncate text-[12px] font-semibold text-[var(--text-primary)]">
-                                      {u.user_name}
-                                    </p>
-                                    <p className="truncate text-[10.5px] text-[var(--text-muted)]">
-                                      {u.role_id} · {u.auth_id}
-                                    </p>
-                                  </div>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
+        <HierarchyTree
+          data={filteredData}
+          expandedNodes={expandedNodes}
+          selectedKey={selectedKey}
+          searchQuery={search}
+          compact={viewMode === 'cluster'}
+          onToggle={toggleNode}
+          onSelect={setSelectedKey}
+          onInspect={setInspectedNode}
+          onLink={openLinkDialog}
+          onUnlink={(quotationId, laundryId) =>
+            linkMutation.mutate({ quotationId, hotelId: null, laundryId })
+          }
+          onSupportEntry={(laundryId) =>
+            enterSupport({
+              token: '',
+              laundry_id: laundryId,
+              role: 'ADMIN',
+            } as any)
+          }
+        />
       )}
 
       {/* ── Link Quotation Modal ──────────────────────────────────────────────── */}
