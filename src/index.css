@@ -134,7 +134,9 @@
   --radius-DEFAULT: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --radius-xl: 18px;
+  /* Card-level radius. Unified with Tailwind's `rounded-xl` (0.75rem = 12px) so
+     the canonical token and the utility class can no longer drift apart. */
+  --radius-xl: 12px;
   --radius-2xl: 999px;
 
   /* Softer, more diffuse depth. Shadows stay low-opacity and wide so surfaces

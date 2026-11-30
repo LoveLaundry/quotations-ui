@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { usePrintPrefixChoice } from '../../../lib/use-print-prefix-choice'
 import { formatDate } from '../../../lib/utils'
+import { formatRs } from '../../pos/lib/pos'
 import { useBill, useDeleteBill, useEditBill } from '../hooks/useBills'
 import { usePayments, useCreatePayment } from '../hooks/usePayments'
 import { useReactToPrint } from 'react-to-print'
@@ -317,8 +318,8 @@ export default function BillDetailPage() {
                       <tr key={i}>
                         <td className="px-4 py-3 font-medium text-[var(--text-primary)]">{item.item_name}</td>
                         <td className="px-4 py-3 text-right text-[var(--text-primary)]">{item.quantity}</td>
-                        <td className="px-4 py-3 text-right text-[var(--text-muted)]">{item.unit_price.toFixed(2)}</td>
-                        <td className="px-4 py-3 text-right font-semibold text-[var(--text-primary)]">{item.line_total.toFixed(2)}</td>
+                        <td className="px-4 py-3 text-right text-[var(--text-muted)]">{formatRs(item.unit_price)}</td>
+                        <td className="px-4 py-3 text-right font-semibold text-[var(--text-primary)]">{formatRs(item.line_total)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -333,7 +334,7 @@ export default function BillDetailPage() {
                   </div>
                   <div className="flex items-center justify-between border-t border-[var(--border)] pt-3 text-[14px] font-semibold text-[var(--text-primary)]">
                     <span>Gross Amount</span>
-                    <span>LKR {bill.total_amount.toFixed(2)}</span>
+                    <span>{formatRs(bill.total_amount)}</span>
                   </div>
                 </div>
               </div>
@@ -352,7 +353,7 @@ export default function BillDetailPage() {
               <CardContent className="pt-4 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[13px] text-[var(--text-muted)]">Gross Amount</span>
-                  <span className="text-[14px] font-semibold text-[var(--text-primary)]">LKR {bill.total_amount.toFixed(2)}</span>
+                  <span className="text-[14px] font-semibold text-[var(--text-primary)]">{formatRs(bill.total_amount)}</span>
                 </div>
                 {isEditing ? (
                   <div className="space-y-3">
@@ -387,40 +388,40 @@ export default function BillDetailPage() {
                     {(bill.discounts ?? 0) > 0 && (
                       <div className="flex items-center justify-between">
                         <span className="text-[13px] text-[var(--text-muted)]">Discount</span>
-                        <span className="text-[14px] font-semibold text-[var(--danger-text)]">- LKR {(bill.discounts ?? 0).toFixed(2)}</span>
+                        <span className="text-[14px] font-semibold text-[var(--danger-text)]">- {formatRs(bill.discounts ?? 0)}</span>
                       </div>
                     )}
                     {(bill.transport_fee ?? 0) > 0 && (
                       <div className="flex items-center justify-between">
                         <span className="text-[13px] text-[var(--text-muted)]">Transport</span>
-                        <span className="text-[14px] font-semibold text-[var(--text-primary)]">+ LKR {(bill.transport_fee ?? 0).toFixed(2)}</span>
+                        <span className="text-[14px] font-semibold text-[var(--text-primary)]">+ {formatRs(bill.transport_fee ?? 0)}</span>
                       </div>
                     )}
                     {(bill.taxes ?? 0) > 0 && (
                       <div className="flex items-center justify-between">
                         <span className="text-[13px] text-[var(--text-muted)]">Taxes</span>
-                        <span className="text-[14px] font-semibold text-[var(--text-primary)]">+ LKR {(bill.taxes ?? 0).toFixed(2)}</span>
+                        <span className="text-[14px] font-semibold text-[var(--text-primary)]">+ {formatRs(bill.taxes ?? 0)}</span>
                       </div>
                     )}
                     {(bill.additional_charges ?? 0) > 0 && (
                       <div className="flex items-center justify-between">
                         <span className="text-[13px] text-[var(--text-muted)]">Other Charges</span>
-                        <span className="text-[14px] font-semibold text-[var(--text-primary)]">+ LKR {(bill.additional_charges ?? 0).toFixed(2)}</span>
+                        <span className="text-[14px] font-semibold text-[var(--text-primary)]">+ {formatRs(bill.additional_charges ?? 0)}</span>
                       </div>
                     )}
                   </>
                 )}
                 <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]">
                   <span className="text-[13px] font-semibold text-[var(--text-primary)]">Grand Total</span>
-                  <span className="text-[15px] font-bold text-[var(--text-primary)]">LKR {grandTotal.toFixed(2)}</span>
+                  <span className="text-[15px] font-bold text-[var(--text-primary)]">{formatRs(grandTotal)}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-[13px] text-[var(--text-muted)]">Paid</span>
-                  <span className="text-[14px] font-semibold text-[var(--success-text)]">LKR {(bill.paid_amount ?? 0).toFixed(2)}</span>
+                  <span className="text-[14px] font-semibold text-[var(--success-text)]">{formatRs(bill.paid_amount ?? 0)}</span>
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t border-[var(--border)]">
                   <span className="text-[13px] font-semibold text-[var(--text-primary)]">Available Deficit</span>
-                  <span className="text-[16px] font-bold text-[var(--danger-text)]">LKR {outstanding.toFixed(2)}</span>
+                  <span className="text-[16px] font-bold text-[var(--danger-text)]">{formatRs(outstanding)}</span>
                 </div>
 
                 {outstanding > 0 && (
@@ -451,7 +452,7 @@ export default function BillDetailPage() {
                     {payments.map((p: any) => (
                       <div key={p.id} className="p-4 flex items-center justify-between hover:bg-[var(--surface-2)] transition">
                         <div>
-                          <p className="text-[13px] font-semibold text-[var(--text-primary)]">LKR {p.amount.toFixed(2)}</p>
+                          <p className="text-[13px] font-semibold text-[var(--text-primary)]">{formatRs(p.amount)}</p>
                           <div className="text-[11px] text-[var(--text-muted)] flex items-center gap-1.5 mt-0.5">
                             <span className="font-medium text-[var(--text-primary)]">{p.payment_method}</span>
                             <span>•</span>

@@ -3,7 +3,10 @@
 Source of truth for the redesign/upgrade programme. Derived from
 `docs/POS_REDESIGN_AUDIT.md`.
 
-## Phase 1 — Design system + bill/price-list cards (this sprint)
+## Phase 1 — Design system + bill/price-list cards
+
+Status: **DONE** (commit `2fa38cd`). Card consistency, hierarchy, Draft/payment
+semantics, amount formatting in list cards.
 
 Goal: fix the exact visual complaints from the user screenshot with token-correct
 markup, then move on.
@@ -28,6 +31,9 @@ markup, then move on.
 
 ## Phase 2 — Actions & dead controls
 
+Status: **DONE** (commit `2fa38cd`). EntityCardActions touch targets + labels;
+gate-pass link action with bill deep-link prefill.
+
 1. `EntityCardActions`: ≥44px touch targets, visible label (icon + sr-only/text), stopPropagation,
    danger styling for delete.
 2. “No linked gate pass” → actionable **Link gate pass** button (navigate to gate-pass creation
@@ -37,15 +43,27 @@ markup, then move on.
 
 ## Phase 3 — List UX
 
+Status: **DONE** (commit `11010f2`). Card/Table view toggle persisted
+(`ll-bills-view`); responsive table with mobile card fallback via shared
+DataTable.
+
 1. Card / Table view toggle for bills, preference persisted (localStorage).
 2. Filters (status, date range, customer, owed/paid), sort, bulk select — incremental scope.
 
 ## Phase 4 — POS quick wins
 
+Status: **IN PROGRESS**. Canonical `formatRs` (`LKR 5,255.00`) + quick-cash
+buttons (1000/2000/5000) shipped; cash change due + pay-in-full already in
+billing panel. Remaining: F2/F4/F8/Esc shortcuts + help overlay.
+
 1. Canonical money format + quick-cash buttons (1000/2000/5000) + change due.
 2. Shortcuts: F2 search, F4 pay, F8 hold, Esc cancel, help overlay.
 
 ## Phase 5 — Money + calculation layer
+
+Status: **IN PROGRESS**. Canonical formatter shipped; integer-paisa/decimal
+shared money module + rounding rule + server-side single source of truth still
+pending.
 
 1. Shared money module (integer paisa or Decimal), one rounding rule, single totals source used by
    UI + API + reports; server recomputes and validates.
