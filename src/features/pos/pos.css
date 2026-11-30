@@ -1266,8 +1266,17 @@ textarea.pos-input {
   display: none;
 }
 
+/* Print size tokens — the receipt width follows the chosen page size. */
+.pos-print-root--60mm { --pos-receipt-width: 60mm; }
+.pos-print-root--80mm { --pos-receipt-width: 80mm; }
+.pos-print-root--100mm { --pos-receipt-width: 100mm; }
+.pos-print-root--120mm { --pos-receipt-width: 120mm; }
+.pos-print-root--A4 { --pos-receipt-width: 210mm; }
+.pos-print-root--A3 { --pos-receipt-width: 297mm; }
+.pos-print-root--A5 { --pos-receipt-width: 148mm; }
+
 .ll-pos-receipt {
-  width: 80mm;
+  width: var(--pos-receipt-width, 80mm);
   padding: 4mm;
   color: #101828;
   background: #fff;
@@ -1288,6 +1297,14 @@ textarea.pos-input {
 .ll-pos-receipt__head strong {
   font-size: 15px;
   letter-spacing: 0.08em;
+}
+
+.ll-pos-receipt__logo {
+  display: block;
+  width: 12mm;
+  height: 12mm;
+  margin: 0 auto;
+  object-fit: contain;
 }
 
 .ll-pos-receipt__head span {
@@ -1493,7 +1510,7 @@ textarea.pos-input {
     position: absolute !important;
     inset: 0 auto auto 0;
     display: block !important;
-    width: 80mm;
+    width: var(--pos-receipt-width, 80mm);
   }
 
   .pos-back-link {

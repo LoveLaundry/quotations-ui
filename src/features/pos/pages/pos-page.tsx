@@ -53,6 +53,25 @@ import { PosReceipt } from '../components/pos-receipt'
 
 type PosTab = 'order' | 'attention' | 'collection'
 
+type PosPrintSize = '60mm' | '80mm' | '100mm' | '120mm' | 'A4' | 'A3' | 'A5'
+
+const POS_PRINT_SIZES: Array<{ key: PosPrintSize; label: string }> = [
+  { key: '60mm', label: '60 mm' },
+  { key: '80mm', label: '80 mm' },
+  { key: '100mm', label: '100 mm' },
+  { key: '120mm', label: '120 mm' },
+  { key: 'A4', label: 'A4' },
+  { key: 'A3', label: 'A3' },
+  { key: 'A5', label: 'A5' },
+]
+
+function posPrintPageSize(size: PosPrintSize): string {
+  if (size === 'A4') return 'A4'
+  if (size === 'A3') return 'A3'
+  if (size === 'A5') return 'A5'
+  return `${size} auto`
+}
+
 function freshKey(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
 }
@@ -70,6 +89,7 @@ export default function PosPage() {
   const [lastSaved, setLastSaved] = useState<ShopBill | null>(null)
   const [printRequested, setPrintRequested] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [printSize, setPrintSize] = useState<PosPrintSize>('80mm')
 
   const saveKeyRef = useRef<string | null>(null)
   const paymentKeyRef = useRef<string | null>(null)
@@ -502,6 +522,27 @@ export default function PosPage() {
         </nav>
 
         <div className="pos-page__actions">
+          <div
+            className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5"
+            role="group"
+            aria-label="Receipt print size"
+          >
+            {POS_PRINT_SIZES.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                onClick={() => setPrintSize(option.key)}
+                aria-pressed={printSize === option.key}
+                className={`h-8 rounded-md px-2.5 text-[12px] font-medium transition-colors ${
+                  printSize === option.key
+                    ? 'bg-[var(--surface-2)] text-[var(--text-primary)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
           <Button type="button" size="xs" variant="ghost" onClick={() => setShortcutsOpen(true)} aria-label="Open keyboard shortcuts">
             <Keyboard size={14} aria-hidden="true" /> Shortcuts
           </Button>
@@ -617,7 +658,8 @@ export default function PosPage() {
         </DialogContent>
       </Dialog>
 
-      <div ref={printRef} className="pos-print-root">
+      <style>{`@media print { @page { size: ${posPrintPageSize(printSize)}; margin: 6mm; } }`}</style>
+      <div ref={printRef} className={`pos-print-root pos-print-root--${printSize}`}>
         <PosReceipt draft={draft} totals={totals} />
       </div>
       <button type="button" className="pos-back-link" onClick={() => window.history.back()}>

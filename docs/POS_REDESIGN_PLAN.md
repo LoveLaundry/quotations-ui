@@ -59,6 +59,11 @@ entry, Ctrl/Cmd+S → save; help overlay added. Remaining: F8 hold/resume.
 
 1. Canonical money format + quick-cash buttons (1000/2000/5000) + change due.
 2. Shortcuts: F2 search, F4 pay, F8 hold, Esc cancel, help overlay.
+3. **Receipt/bill print upgrade — DONE this batch.** Centered branded receipt with
+   logo (`/icon.png`), Bill No + Unique Code, payment rows, footer (www.lovelaundry.lk,
+   created by Rasindu Dulshan Siriwardhana); print size chooser (60/80/100/120 mm, A4,
+   A3, A5) with per-size receipt width + `@page` size; multiple same-item lines already
+   supported via additive order lines.
 
 ## Phase 5 — Money + calculation layer
 
