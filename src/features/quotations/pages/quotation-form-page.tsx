@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { Button } from '../../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Input } from '../../../components/ui/input'
+import { FormMessage } from '../../../components/ui/form-message'
 import { useDataGrid, mergeRefs } from '../../../hooks/use-data-grid'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
@@ -633,14 +634,14 @@ export default function QuotationFormPage() {
               </div>
 
               {importError ? (
-                <p className="mt-3 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2 text-[12px] text-[var(--danger-text)]" role="alert">
-                  {importError}
-                </p>
+                <FormMessage tone="danger" role="alert" heading="Import error" className="mt-3">
+                  <p className="form-message__text">{importError}</p>
+                </FormMessage>
               ) : null}
               {importNotice ? (
-                <p className="mt-3 rounded-lg border border-[var(--info-border)] bg-[var(--info-soft)] px-3 py-2 text-[12px] text-[var(--info-text)]" role="status">
-                  {importNotice}
-                </p>
+                <FormMessage tone="info" role="status" heading="Import notice" className="mt-3">
+                  <p className="form-message__text">{importNotice}</p>
+                </FormMessage>
               ) : null}
 
               {importedTemplate ? (

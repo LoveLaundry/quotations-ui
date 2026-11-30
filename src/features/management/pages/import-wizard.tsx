@@ -2,8 +2,9 @@ import { useState, useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { importApi } from '../api/management-api'
 import { toast } from 'sonner'
-import { Upload, Download, CheckCircle2, XCircle, FileSpreadsheet, ArrowRight, AlertTriangle } from 'lucide-react'
+import { Upload, Download, CheckCircle2, XCircle, FileSpreadsheet, ArrowRight } from 'lucide-react'
 import { invalidateResource } from '../../../cache/invalidation'
+import { FormMessage } from '../../../components/ui/form-message'
 
 type Step = 'upload' | 'preview' | 'result'
 
@@ -135,17 +136,23 @@ export default function ImportWizard() {
           </div>
 
           {previewData.errors.length > 0 && (
-            <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 text-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertTriangle size={16} className="text-red-500" />
-                <span className="font-medium">{previewData.errors.length} validation errors found</span>
+            <FormMessage
+              tone="danger"
+              role="alert"
+              heading="Validation errors"
+              title={`${previewData.errors.length} validation error${previewData.errors.length === 1 ? '' : 's'} found`}
+            >
+              <div className="max-h-32 overflow-y-auto">
+                <ul className="form-message__list">
+                  {previewData.errors.map((e: any, i: number) => (
+                    <li key={i} className="form-message__item">
+                      <span className="form-message__bullet" aria-hidden="true" />
+                      <span>Row {e.row}: {e.errors.join(', ')}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="max-h-32 overflow-y-auto space-y-1">
-                {previewData.errors.map((e: any, i: number) => (
-                  <p key={i} className="text-red-600 text-xs">Row {e.row}: {e.errors.join(', ')}</p>
-                ))}
-              </div>
-            </div>
+            </FormMessage>
           )}
 
           <div className="overflow-x-auto max-h-96 overflow-y-auto">

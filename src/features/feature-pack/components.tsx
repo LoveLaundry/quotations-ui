@@ -371,26 +371,8 @@ export function CharacterCounter({ value, max }: { value: string; max: number })
   )
 }
 
-export function FormErrorSummary({ errors }: { errors: string[] }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (errors.length > 0) ref.current?.focus()
-  }, [errors.length])
-  if (errors.length === 0) return null
-  return (
-    <div
-      ref={ref}
-      tabIndex={-1}
-      role="alert"
-      className="rounded border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2.5 text-[12.5px] text-[var(--danger-text)] outline-none"
-    >
-      <p className="font-semibold">Fix {errors.length} field{errors.length === 1 ? '' : 's'} before saving:</p>
-      <ul className="mt-1 list-disc pl-4">
-        {errors.map((error) => <li key={error}>{error}</li>)}
-      </ul>
-    </div>
-  )
-}
+/* The shared UI implementation owns the styling and announcement semantics. */
+export { FormErrorSummary, type FormErrorSummaryProps } from '../../components/ui/form-message'
 
 export function MultiStepProgress({
   steps, current,

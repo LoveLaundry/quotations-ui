@@ -5,6 +5,7 @@ import { Plus, Trash2, ArrowLeft, Truck } from 'lucide-react'
 import { Card } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { FormMessage } from '../../../components/ui/form-message'
 import { useDataGrid } from '../../../hooks/use-data-grid'
 import { returns as returnsApi } from '../services/returns.service'
 import { gatepasses as gatepassApi } from '../services/gatepass.service'
@@ -629,9 +630,9 @@ export default function CreateReturnPage() {
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-[13px] text-red-700">
-          {error}
-        </div>
+        <FormMessage tone="danger" role="alert" heading="Return error">
+          <p className="form-message__text">{error}</p>
+        </FormMessage>
       )}
 
       {/* Actions */}

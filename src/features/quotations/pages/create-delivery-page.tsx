@@ -6,6 +6,7 @@ import { Button } from '../../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
+import { FormMessage } from '../../../components/ui/form-message'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
 import { deliveries } from '../services/delivery.service'
 import { useCreateDelivery } from '../hooks/useDeliveries'
@@ -462,10 +463,14 @@ export default function CreateDeliveryPage() {
                             </div>
 
                             {selectionIssue && form.selectedIds.length > 0 && (
-                                <div className="flex items-start gap-2 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2.5 text-[12px] text-[var(--danger-text)]">
-                                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                                    <span>{selectionIssue}</span>
-                                </div>
+                                <FormMessage
+                                    tone="danger"
+                                    role="alert"
+                                    heading="Selection error"
+                                    className="mt-2"
+                                >
+                                    <p className="form-message__text">{selectionIssue}</p>
+                                </FormMessage>
                             )}
 
                             {isLoading ? (
@@ -803,15 +808,19 @@ export default function CreateDeliveryPage() {
                     <Card>
                         <CardContent className="pt-4">
                             {hotelsSelected.length > 1 && (
-                                <div className="mb-3 flex items-start gap-2 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2.5">
-                                    <AlertCircle size={16} className="mt-0.5 shrink-0 text-[var(--danger-text)]" />
-                                    <p className="text-[13px] text-[var(--danger-text)]">
-                                        A single delivery cannot mix hotels. This selection
-                                        spans <span className="font-semibold">{hotelsSelected.join(', ')}</span>{' '}
+                                <FormMessage
+                                    tone="danger"
+                                    role="alert"
+                                    heading="Selection error"
+                                    title="A single delivery cannot mix hotels."
+                                    className="mb-3"
+                                >
+                                    <p className="form-message__text">
+                                        This selection spans <span className="font-semibold">{hotelsSelected.join(', ')}</span>{' '}
                                         — deselect the other hotel&apos;s gate passes, or record
                                         one delivery per hotel.
                                     </p>
-                                </div>
+                                </FormMessage>
                             )}
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                 <div className="text-[13px] text-[var(--text-muted)]">

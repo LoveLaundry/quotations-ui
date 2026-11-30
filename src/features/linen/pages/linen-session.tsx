@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { companySettingsApi } from '../../management/api/management-api'
 import { useAuth } from '../../../context/AuthContext'
+import { FormMessage } from '../../../components/ui/form-message'
 import { canPerformScanAction, filterAllowedScanActions, getScanSide } from '../../../lib/scan-access'
 import {
   linenKeys,
@@ -518,17 +519,25 @@ export default function LinenSession() {
                 {apiResult.errors.length === 0 ? (
                   <p className="py-4 text-center text-xs text-[var(--text-muted)]">No server-side errors.</p>
                 ) : (
-                  <ul className="max-h-64 space-y-1 overflow-y-auto">
-                    {apiResult.errors.map(row => (
-                      <li key={row.linen_id} className="scan-soft-row flex items-start gap-2 rounded border border-[var(--danger-border)] bg-[var(--danger-soft)] px-2 py-1.5 text-xs">
-                        <AlertTriangle size={13} className="mt-0.5 flex-shrink-0 text-[var(--danger-text)]" />
-                        <div className="min-w-0 space-y-1">
-                          <LinenTagCompact code={row.linen_id} />
-                          <p className="break-words text-[10px] text-[var(--danger-text)]">{row.error}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
+                  <FormMessage
+                    tone="danger"
+                    role="alert"
+                    heading="Server errors"
+                    title={`${apiResult.total_errors} server-side error${apiResult.total_errors === 1 ? '' : 's'}`}
+                    className="max-h-64 overflow-y-auto"
+                  >
+                    <ul className="form-message__list">
+                      {apiResult.errors.map(row => (
+                        <li key={row.linen_id} className="form-message__item">
+                          <span className="form-message__bullet" aria-hidden="true" />
+                          <span className="min-w-0">
+                            <LinenTagCompact code={row.linen_id} />
+                            <span className="mt-0.5 block break-words">{row.error}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </FormMessage>
                 )}
               </CardContent>
             </Card>

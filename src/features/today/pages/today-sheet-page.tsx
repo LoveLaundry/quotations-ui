@@ -26,6 +26,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui
 import { EmptyState, ErrorState } from '../../../components/ui/empty-state'
 import { Input, Select } from '../../../components/ui/input'
 import { Notice } from '../../../components/ui/notice'
+import { FormErrorSummary, FormMessage } from '../../../components/ui/form-message'
 import { PageHeader } from '../../../components/ui/page-header'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { StatCard } from '../../../components/ui/stat-card'
@@ -1169,17 +1170,17 @@ export default function TodaySheetPage() {
         be shared across the day or attached to one shop.
       </Notice>
 
-      {validation.length > 0 && (
-        <Notice tone="danger" title="Check these entries">
-          <ul className="list-disc space-y-0.5 pl-4">
-            {validation.map(issue => <li key={issue}>{issue}</li>)}
-          </ul>
-        </Notice>
-      )}
+      <FormErrorSummary
+        errors={validation}
+        heading="Validation errors"
+        title="Check these entries"
+      />
 
       {saveResult && (
-        <Notice
+        <FormMessage
           tone={saveResult.failures === 0 ? 'success' : 'warning'}
+          role="status"
+          heading="Save result"
           title={
             saveResult.failures === 0
               ? 'Day saved'
@@ -1191,20 +1192,23 @@ export default function TodaySheetPage() {
             </Button>
           }
         >
-          <p>
+          <p className="form-message__text">
             {saveResult.commit?.summary.succeeded ?? 0} linen group(s) written ·{' '}
             {saveResult.expenseFailures} expense line(s) failed.
           </p>
           {saveResult.failedGroups.length > 0 && (
-            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+            <ul className="form-message__list">
               {saveResult.failedGroups.map((row, index) => (
-                <li key={`${row.kind}-${row.client_name}-${index}`}>
-                  <span className="font-medium">{row.client_name}</span> · {row.kind}: {row.error || 'not saved'}
+                <li key={`${row.kind}-${row.client_name}-${index}`} className="form-message__item">
+                  <span className="form-message__bullet" aria-hidden="true" />
+                  <span>
+                    <span className="font-medium">{row.client_name}</span> · {row.kind}: {row.error || 'not saved'}
+                  </span>
                 </li>
               ))}
             </ul>
           )}
-        </Notice>
+        </FormMessage>
       )}
 
       <Card>

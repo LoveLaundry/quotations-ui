@@ -21,6 +21,10 @@ export {
 } from './table'
 export { Input, Textarea, Select, Checkbox, controlBase, controlHeight, type InputProps } from './input'
 export { Field, FormGrid, FormSection, FormActions } from './field'
+export {
+  FormMessage, FormErrorSummary,
+  type FormMessageProps, type FormMessageTone, type FormErrorSummaryProps,
+} from './form-message'
 export { Toolbar, ToolbarGroup, SearchInput } from './toolbar'
 export { DropdownMenu, RowActions, type MenuGroup, type MenuItem } from './dropdown-menu'
 export { Tooltip } from './tooltip'

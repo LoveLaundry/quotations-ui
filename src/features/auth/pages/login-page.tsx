@@ -4,7 +4,6 @@ import {
   Eye,
   EyeOff as EyeSlash,
   ArrowRight,
-  CircleAlert as WarningCircle,
 } from 'lucide-react'
 import { useAuth } from '../../../context/AuthContext'
 import { authService } from '../services/auth.service'
@@ -12,6 +11,7 @@ import { Logo } from '../../../components/brand/logo'
 import { Button } from '../../../components/ui/button'
 import { Input } from '../../../components/ui/input'
 import { Field } from '../../../components/ui/field'
+import { FormMessage } from '../../../components/ui/form-message'
 import {
   ClientTypeBadge, FormErrorSummary, PasswordStrengthMeter,
 } from '../../feature-pack/components'
@@ -277,20 +277,17 @@ export default function LoginPage() {
 
               <FormErrorSummary errors={attempted ? validationErrors : []} />
 
-              <div
-                ref={errorRef}
-                role="alert"
-                tabIndex={-1}
-                aria-live="assertive"
-                className="empty:hidden"
-              >
-                {error && (
-                  <div className="flex items-start gap-2 rounded border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2.5 text-[12.5px] text-[var(--danger-text)] outline-none">
-                    <WarningCircle size={15} aria-hidden className="mt-px shrink-0" />
-                    <span className="min-w-0 flex-1">{error}</span>
-                  </div>
-                )}
-              </div>
+              {error ? (
+                <FormMessage
+                  ref={errorRef}
+                  tone="danger"
+                  role="alert"
+                  heading="Sign-in error"
+                  title="We couldn't complete that request:"
+                >
+                  <p className="form-message__text">{error}</p>
+                </FormMessage>
+              ) : null}
 
               <Button
                 id="login-submit"
