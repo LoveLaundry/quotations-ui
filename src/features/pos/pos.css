@@ -807,9 +807,7 @@ textarea.pos-input {
   flex-direction: column;
   gap: 2px;
   padding: 10px;
-  border: var(--pos-line);
   border-radius: 10px;
-  background: var(--surface-2, #f8f9fb);
 }
 
 .pos-total-row {
