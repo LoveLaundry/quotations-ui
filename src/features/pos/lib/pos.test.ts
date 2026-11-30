@@ -139,6 +139,17 @@ describe('persisted POS notes', () => {
     })
   })
 
+  it('tolerates malformed (non-string) note payloads without crashing', () => {
+    // Regression: a non-string `notes` value used to reach String.prototype
+    // indexOf and crash the /pos render with `…indexOf is not a function`.
+    expect(parsePosNotes(1234 as unknown as string)).toEqual({
+      instructions: '1234',
+      meta: null,
+    })
+    expect(parsePosNotes(null)).toEqual({ instructions: '', meta: null })
+    expect(serialisePosNotes('' as unknown as string, buildMeta(draft(), 0))).toContain('[[LL_POS_META]]')
+  })
+
   it('builds a persisted bill payload with server-controlled numbering', () => {
     const payload = buildShopBillPayload(draft(), 0) as Record<string, any>
     expect(payload.client_name).toBe('Customer A')

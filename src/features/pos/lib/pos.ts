@@ -235,7 +235,7 @@ export function deriveStatuses(
 }
 
 export function serialisePosNotes(instructions: string, meta: PosOrderMeta): string {
-  const human = instructions.trim()
+  const human = typeof instructions === 'string' ? instructions.trim() : ''
   return `${human ? `${human}\n\n` : ''}${META_START}${JSON.stringify(meta)}${META_END}`
 }
 
@@ -243,20 +243,23 @@ export function parsePosNotes(notes?: string | null): {
   instructions: string
   meta: PosOrderMeta | null
 } {
-  if (!notes) return { instructions: '', meta: null }
-  const start = notes.indexOf(META_START)
-  const end = notes.indexOf(META_END, start + META_START.length)
-  if (start < 0 || end < 0) return { instructions: notes, meta: null }
+  // Tolerate non-string payloads (API drift / legacy rows) so a malformed note
+  // can never crash the POS render with `…indexOf is not a function`.
+  const raw = typeof notes === 'string' ? notes : notes ? String(notes) : ''
+  if (!raw) return { instructions: '', meta: null }
+  const start = raw.indexOf(META_START)
+  const end = start < 0 ? -1 : raw.indexOf(META_END, start + META_START.length)
+  if (start < 0 || end < 0) return { instructions: raw, meta: null }
 
   let meta: PosOrderMeta | null = null
   try {
-    const parsed = JSON.parse(notes.slice(start + META_START.length, end))
+    const parsed = JSON.parse(raw.slice(start + META_START.length, end))
     if (parsed && parsed.version === 1) meta = normaliseMeta(parsed as Partial<PosOrderMeta>)
   } catch {
     meta = null
   }
 
-  const instructions = `${notes.slice(0, start)}\n${notes.slice(end + META_END.length)}`.trim()
+  const instructions = `${raw.slice(0, start)}\n${raw.slice(end + META_END.length)}`.trim()
   return { instructions, meta }
 }
 
