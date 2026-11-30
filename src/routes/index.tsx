@@ -69,6 +69,9 @@ const ReturnsPage = lazy(() => import('../features/quotations/pages/returns-page
 const CreateReturnPage = lazy(() => import('../features/quotations/pages/create-return-page'))
 const ReturnDetailPage = lazy(() => import('../features/quotations/pages/return-detail-page'))
 
+// Laundry POS
+const PosPage = lazy(() => import('../features/pos/pages/pos-page'))
+
 // Shop Bills pages
 const ShopBillsListPage = lazy(() => import('../features/shop-bills/pages/shop-bills-list-page'))
 const CreateShopBillPage = lazy(() => import('../features/shop-bills/pages/create-shop-bill-page'))
@@ -237,6 +240,7 @@ export const router = createBrowserRouter([
           {
             element: <ManagerRoute />,
             children: [
+              { path: 'pos', element: <PosPage /> },
               { path: 'management/historical-entry', element: <HistoricalEntry /> },
               { path: 'management/import', element: <ImportWizard /> },
               { path: 'management/expenses', element: <ManagementExpenses /> },

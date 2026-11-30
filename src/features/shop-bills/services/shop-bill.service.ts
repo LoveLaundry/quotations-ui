@@ -8,14 +8,27 @@ export const shopBillService = {
   get: (id: string) =>
     billsApi.get<ShopBill>(`/shop-bills/${id}`).then((r: any) => r.data),
 
-  create: (data: ShopBillCreate) =>
-    billsApi.post<ShopBill>('/shop-bills', data).then((r: any) => r.data),
+  /**
+   * The optional key is forwarded for POS writes. The current bill-service does
+   * not honour it yet, but keeping it on the request makes the intent explicit
+   * and avoids a client-side change when the backend starts de-duplicating.
+   */
+  create: (data: ShopBillCreate, idempotencyKey?: string) =>
+    billsApi
+      .post<ShopBill>('/shop-bills', data, {
+        headers: idempotencyKey ? { 'X-Idempotency-Key': idempotencyKey } : undefined,
+      })
+      .then((r: any) => r.data),
 
   update: (id: string, data: Record<string, any>) =>
     billsApi.patch<ShopBill>(`/shop-bills/${id}`, data).then((r: any) => r.data),
 
-  recordPayment: (id: string, data: ShopBillPayment) =>
-    billsApi.post<ShopBill>(`/shop-bills/${id}/record-payment`, data).then((r: any) => r.data),
+  recordPayment: (id: string, data: ShopBillPayment, idempotencyKey?: string) =>
+    billsApi
+      .post<ShopBill>(`/shop-bills/${id}/record-payment`, data, {
+        headers: idempotencyKey ? { 'X-Idempotency-Key': idempotencyKey } : undefined,
+      })
+      .then((r: any) => r.data),
 
   delete: (id: string) =>
     billsApi.delete(`/shop-bills/${id}`).then((r: any) => r.data),

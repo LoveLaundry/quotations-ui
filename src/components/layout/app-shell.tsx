@@ -10,7 +10,7 @@ import { useScrollReveal } from '../ui/use-scroll-reveal'
 import { supportSessionLabel, useAuth } from '../../context/AuthContext'
 import { entitySupportPath } from '../../lib/access'
 import { PLATFORM_LANDING, PLATFORM_PATHS, isPlatformOnly } from '../../lib/session-scope'
-import { ROUTES } from '../../config/route-meta'
+import { ROUTES, routeMeta } from '../../config/route-meta'
 import {
   FeatureRouteBridge, SessionWarningBanner, useFeatures, usePersistentState, useSessionWarning,
 } from '../../features/feature-pack'
@@ -113,6 +113,7 @@ export function AppShell() {
   const { user, support, token, logout, exitSupport } = useAuth()
   const session = useSessionWarning(token)
   const title = getPageTitle(location.pathname)
+  const fullScreen = routeMeta(location.pathname)?.fullScreen ?? false
   useScrollReveal()
 
   // Session expiry is handled centrally by AuthProvider (it listens for the
@@ -163,77 +164,91 @@ export function AppShell() {
         <Navigate to={redirectTo} replace />
       ) : (
         <div className="app-shell-canvas min-h-dvh bg-[var(--bg)]">
-          {/* Ambient brand geometry sits behind the shell. It is decorative only
-              and disappears entirely for print and reduced-motion sessions. */}
-          <div aria-hidden className="app-ambient">
-            <span className="app-ambient-orb app-ambient-orb-a" />
-            <span className="app-ambient-orb app-ambient-orb-b" />
-            <span className="app-ambient-grid" />
-          </div>
+          {/* A checkout terminal owns the viewport. Hiding the administrative
+              furniture keeps the operator in the order, not in page chrome. */}
+          {!fullScreen ? (
+            <>
+              {/* Ambient brand geometry sits behind the shell. It is decorative only
+                  and disappears entirely for print and reduced-motion sessions. */}
+              <div aria-hidden className="app-ambient">
+                <span className="app-ambient-orb app-ambient-orb-a" />
+                <span className="app-ambient-orb app-ambient-orb-b" />
+                <span className="app-ambient-grid" />
+              </div>
 
-          <Sidebar
-            collapsed={collapsed}
-            onToggle={() => setCollapsed((c) => !c)}
-            mobileOpen={mobileOpen}
-            onMobileClose={() => setMobileOpen(false)}
-          />
+              <Sidebar
+                collapsed={collapsed}
+                onToggle={() => setCollapsed((c) => !c)}
+                mobileOpen={mobileOpen}
+                onMobileClose={() => setMobileOpen(false)}
+              />
 
-          <TopBar
-            title={title}
-            sidebarCollapsed={collapsed}
-            mobileMenuOpen={mobileOpen}
-            onMobileMenuToggle={() => setMobileOpen((v) => !v)}
-            onOpenSearch={() => setCommandOpen(true)}
-            platformOnly={platformOnly}
-          />
+              <TopBar
+                title={title}
+                sidebarCollapsed={collapsed}
+                mobileMenuOpen={mobileOpen}
+                onMobileMenuToggle={() => setMobileOpen((v) => !v)}
+                onOpenSearch={() => setCommandOpen(true)}
+                platformOnly={platformOnly}
+              />
 
-          <CommandSearch open={commandOpen} onClose={() => setCommandOpen(false)} />
+              <CommandSearch open={commandOpen} onClose={() => setCommandOpen(false)} />
 
-          {/* Offline caching and hotel sync belong to a single laundry's data. A
-              platform operator has no tenant scope, so these floated over every
-              registry screen with nothing meaningful to say. */}
-          {!platformOnly && <OfflineSyncBar />}
-          {!platformOnly && <SyncFab />}
+              {/* Offline caching and hotel sync belong to a single laundry's data. A
+                  platform operator has no tenant scope, so these floated over every
+                  registry screen with nothing meaningful to say. */}
+              {!platformOnly && <OfflineSyncBar />}
+              {!platformOnly && <SyncFab />}
 
-          {/* Platform support entry: unmissable, always one tap from exit. */}
-          {support && (
-            <div
-              role="status"
-              data-print-hide
-              className="no-print fixed inset-x-0 top-0 z-50 flex h-9 items-center justify-center gap-x-3 gap-2 overflow-hidden bg-[var(--danger)] px-4 text-[12px] font-semibold whitespace-nowrap text-[var(--danger-contrast,white)] shadow-md"
-            >
-              <span className="min-w-0 truncate">
-                {support.kind === 'laundry' ? 'Support session in' : 'Support session for'} {supportSessionLabel(support)} — audited.
-              </span>
-              <button
-                type="button"
-                onClick={exitSupport}
-                aria-label="Exit support session"
-                className="shrink-0 cursor-pointer rounded bg-[color-mix(in_srgb,var(--danger-contrast,white)_88%,transparent)] px-2.5 py-1 text-[12px] font-bold text-[var(--danger)] transition-colors hover:bg-[var(--danger-contrast,white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-              >
-                Exit support
-              </button>
-            </div>
-          )}
+              {/* Platform support entry: unmissable, always one tap from exit. */}
+              {support && (
+                <div
+                  role="status"
+                  data-print-hide
+                  className="no-print fixed inset-x-0 top-0 z-50 flex h-9 items-center justify-center gap-x-3 gap-2 overflow-hidden bg-[var(--danger)] px-4 text-[12px] font-semibold whitespace-nowrap text-[var(--danger-contrast,white)] shadow-md"
+                >
+                  <span className="min-w-0 truncate">
+                    {support.kind === 'laundry' ? 'Support session in' : 'Support session for'} {supportSessionLabel(support)} — audited.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={exitSupport}
+                    aria-label="Exit support session"
+                    className="shrink-0 cursor-pointer rounded bg-[color-mix(in_srgb,var(--danger-contrast,white)_88%,transparent)] px-2.5 py-1 text-[12px] font-bold text-[var(--danger)] transition-colors hover:bg-[var(--danger-contrast,white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+                  >
+                    Exit support
+                  </button>
+                </div>
+              )}
+            </>
+          ) : null}
 
           <main
             id="main-content"
             aria-label="Page content"
             tabIndex={-1}
-            className={`relative z-10 min-h-dvh transition-[padding-left] duration-300 ease-out ${
-              collapsed ? 'lg:pl-[60px]' : 'lg:pl-[236px]'
-            } ${support ? 'pt-22' : 'pt-13'}`}
+            className={fullScreen
+              ? 'pos-app-main'
+              : `relative z-10 min-h-dvh transition-[padding-left] duration-300 ease-out ${
+                collapsed ? 'lg:pl-[60px]' : 'lg:pl-[236px]'
+              } ${support ? 'pt-22' : 'pt-13'}`}
           >
-            {/* One responsive measure for every route: 12px gutters on the
-                smallest phone, a calm 1480px cap on wide displays. */}
-            <div className="app-canvas mx-auto w-full min-w-0 max-w-[1480px] px-3 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6">
+            {fullScreen ? (
               <Suspense fallback={<PageLoader />}>
-                {/* Keyed by route so each page arrival plays the enter motion once. */}
-                <div key={location.pathname} className="route-enter">
-                  <Outlet />
-                </div>
+                <Outlet />
               </Suspense>
-            </div>
+            ) : (
+              /* One responsive measure for every route: 12px gutters on the
+                 smallest phone, a calm 1480px cap on wide displays. */
+              <div className="app-canvas mx-auto w-full min-w-0 max-w-[1480px] px-3 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6">
+                <Suspense fallback={<PageLoader />}>
+                  {/* Keyed by route so each page arrival plays the enter motion once. */}
+                  <div key={location.pathname} className="route-enter">
+                    <Outlet />
+                  </div>
+                </Suspense>
+              </div>
+            )}
           </main>
         </div>
       )}

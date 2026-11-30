@@ -1,0 +1,577 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useReactToPrint } from 'react-to-print'
+import { ArrowLeft, Printer, RotateCcw } from 'lucide-react'
+import { toast } from 'sonner'
+import { Button } from '../../../components/ui/button'
+import { useAuth } from '../../../context/AuthContext'
+import { usePersistentState } from '../../feature-pack'
+import type { Quotation } from '../../../types/quotation'
+import type { ShopBill, ShopBillCreate, ShopBillPayment } from '../../../types/shop-bill'
+import {
+  usePosBills,
+  usePosCreateBill,
+  usePosCreateCustomer,
+  usePosCustomerRates,
+  usePosCustomers,
+  usePosItems,
+  usePosPaymentHistory,
+  usePosQuotations,
+  usePosRecordPayment,
+  usePosUpdateBill,
+} from '../hooks/usePosData'
+import {
+  PROCESSING_LABELS,
+  applyNumericKey,
+  billStatusFor,
+  buildMeta,
+  buildShopBillPayload,
+  computeTotals,
+  draftFromBill,
+  emptyDraft,
+  emptyLine,
+  entryNumber,
+  keypadKey,
+  normaliseMeta,
+  parsePosNotes,
+  validateDraft,
+  withAudit,
+  type PosBillView,
+} from '../lib/pos'
+import type {
+  KeypadField,
+  PosCatalogItem,
+  PosDraft,
+  PosOrderMeta,
+  ProcessingStatus,
+} from '../types'
+import { PosAttentionBoard } from '../components/pos-attention-board'
+import { PosBillingPanel } from '../components/pos-billing-panel'
+import { PosCollectionPanel, type CollectionSelection } from '../components/pos-collection-panel'
+import { PosOrderWorkspace } from '../components/pos-order-workspace'
+import { PosReceipt } from '../components/pos-receipt'
+
+type PosTab = 'order' | 'attention' | 'collection'
+
+function freshKey(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
+}
+
+export default function PosPage() {
+  const { user } = useAuth()
+  const actor = user?.user_name || user?.email || 'POS operator'
+
+  const [draft, setDraft] = usePersistentState<PosDraft>('ll-pos-draft-v1', emptyDraft())
+  const [tab, setTab] = useState<PosTab>('order')
+  const [field, setField] = useState<KeypadField>({ kind: 'amountPaid' })
+  const [entry, setEntry] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<string[]>([])
+  const [customerSearch, setCustomerSearch] = useState('')
+  const [lastSaved, setLastSaved] = useState<ShopBill | null>(null)
+  const [printRequested, setPrintRequested] = useState(false)
+
+  const saveKeyRef = useRef<string | null>(null)
+  const paymentKeyRef = useRef<string | null>(null)
+  const savingRef = useRef(false)
+  const payingRef = useRef(false)
+  const printRef = useRef<HTMLDivElement>(null)
+
+  const { data: customers = [] } = usePosCustomers(customerSearch)
+  const { data: items = [], isLoading: catalogLoading } = usePosItems()
+  const { data: rates = [] } = usePosCustomerRates(draft.customerId)
+  const { data: quotations = [] } = usePosQuotations()
+  const { data: billList, isLoading: billsLoading } = usePosBills()
+  const { data: paymentHistoryData } = usePosPaymentHistory(lastSaved?.id)
+
+  const customerMut = usePosCreateCustomer()
+  const createMut = usePosCreateBill()
+  const updateMut = usePosUpdateBill()
+  const paymentMut = usePosRecordPayment()
+
+  const bills = useMemo(() => billList?.items ?? [], [billList])
+  const views = useMemo<PosBillView[]>(
+    () => bills.map((bill) => {
+      const parsed = parsePosNotes(bill.notes)
+      return { bill, meta: normaliseMeta(parsed.meta) }
+    }),
+    [bills],
+  )
+  const lifetimePaid = Number(lastSaved?.paid_amount) || 0
+  const totals = useMemo(() => computeTotals(draft, lifetimePaid), [draft, lifetimePaid])
+  const paymentHistory = paymentHistoryData?.items ?? []
+
+  const handlePrint = useReactToPrint({
+    contentRef: printRef,
+    documentTitle: `POS-${draft.billNumber ?? 'receipt'}`,
+  })
+
+  useEffect(() => {
+    if (!draft.billId || bills.length === 0) return
+    const found = bills.find((bill) => String(bill.id) === draft.billId)
+    if (found) setLastSaved(found)
+  }, [draft.billId, bills])
+
+  useEffect(() => {
+    if (!printRequested || !lastSaved) return
+    const timer = window.setTimeout(() => {
+      void handlePrint()
+      setPrintRequested(false)
+    }, 180)
+    return () => window.clearTimeout(timer)
+  }, [printRequested, lastSaved, handlePrint])
+
+  const focusField = (next: KeypadField, value: number) => {
+    setField(next)
+    setEntry((current) => ({ ...current, [keypadKey(next)]: value ? String(value) : '' }))
+  }
+
+  const handleKey = (key: string) => {
+    const keyId = keypadKey(field)
+    const raw = applyNumericKey(entry[keyId] ?? '', key, field.kind !== 'quantity')
+    const amount = entryNumber(raw)
+    setEntry((current) => ({ ...current, [keyId]: raw }))
+    setDraft((current) => {
+      if (field.kind !== 'amountPaid' && !field.lineId) return current
+      const lines = current.lines.map((line) => {
+        if (line.id !== field.lineId) return line
+        if (field.kind === 'quantity') {
+          const quantity = Math.round(amount)
+          return {
+            ...line,
+            quantity,
+            completedQty: Math.min(line.completedQty, quantity),
+            readyQty: Math.min(line.readyQty, quantity),
+            collectedQty: Math.min(line.collectedQty, quantity),
+          }
+        }
+        if (field.kind === 'unitPrice') return { ...line, unitPrice: amount }
+        if (field.kind === 'lineDiscount') {
+          return { ...line, discount: line.discountType === 'PERCENT' ? Math.min(100, amount) : amount }
+        }
+        return line
+      })
+
+      if (field.kind === 'discount') {
+        return { ...current, discount: Math.min(amount, lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0)) }
+      }
+      if (field.kind === 'extraCharges') return { ...current, extraCharges: amount }
+      if (field.kind === 'amountPaid') return { ...current, amountPaid: amount }
+      return { ...current, lines }
+    })
+  }
+
+  const setAmountPaid = (value: number) => {
+    focusField({ kind: 'amountPaid' }, value)
+    setDraft((current) => ({ ...current, amountPaid: value }))
+  }
+
+  const resetOrder = () => {
+    setDraft(emptyDraft())
+    setCustomerSearch('')
+    setErrors([])
+    setField({ kind: 'amountPaid' })
+    setEntry({})
+    setLastSaved(null)
+    saveKeyRef.current = null
+    paymentKeyRef.current = null
+    setTab('order')
+  }
+
+  const addItem = (item: PosCatalogItem, service: string) => {
+    const rate = rates.find((entryRate) => entryRate.itemId === item.id)?.rate ?? item.defaultRate
+    const line = {
+      ...emptyLine(),
+      itemId: item.id,
+      itemName: item.name,
+      service,
+      category: item.categoryName ?? '',
+      unitPrice: rate,
+    }
+    setDraft((current) => ({
+      ...current,
+      lines: [...current.lines, line],
+      meta: current.meta?.processing === 'COMPLETED'
+        ? { ...current.meta, processing: 'PENDING' }
+        : current.meta,
+    }))
+    focusField({ kind: 'quantity', lineId: line.id }, 1)
+  }
+
+  const addManualItem = (itemName: string, unitPrice: number, service: string) => {
+    const line = { ...emptyLine(), itemName, service, unitPrice }
+    setDraft((current) => ({ ...current, lines: [...current.lines, line] }))
+    focusField({ kind: 'unitPrice', lineId: line.id }, unitPrice)
+  }
+
+  const createCustomer = async (payload: Record<string, unknown>) => {
+    try {
+      const customer = await customerMut.mutateAsync(payload)
+      setDraft((current) => ({
+        ...current,
+        customerId: customer.id,
+        customerName: customer.name,
+        customerPhone: customer.phone || current.customerPhone,
+        customerType: customer.customer_type || current.customerType,
+      }))
+      setCustomerSearch(customer.name)
+    } catch {
+      // The mutation reports the server message through its toast handler.
+    }
+  }
+
+  const loadQuotation = (quotation: Quotation) => {
+    const lines = (quotation.line_items ?? []).map((item, index) => ({
+      ...emptyLine(`quote-${Date.now()}-${index}`),
+      itemName: item.item_name,
+      service: item.category || 'Washing',
+      category: item.category || '',
+      unitPrice: Number(item.unit_price) || 0,
+      notes: item.notes || '',
+    }))
+    setDraft((current) => ({
+      ...current,
+      customerName: quotation.client_name,
+      lines,
+      quotationId: String(quotation.id),
+      meta: undefined,
+    }))
+    setCustomerSearch(quotation.client_name)
+    toast.success('Quotation prices loaded into the order')
+  }
+
+  const loadBill = (view: PosBillView) => {
+    const next = draftFromBill(view.bill)
+    setDraft({ ...next, amountPaid: 0, paymentMethod: 'CASH' })
+    setLastSaved(view.bill)
+    setCustomerSearch(view.bill.client_name || '')
+    setErrors([])
+    setTab('order')
+  }
+
+  const changeProcessing = (status: ProcessingStatus) => {
+    setDraft((current) => ({
+      ...current,
+      lines: status === 'COMPLETED'
+        ? current.lines.map((line) => ({ ...line, completedQty: line.quantity }))
+        : current.lines,
+      meta: {
+        ...(current.meta ?? buildMeta(current, lifetimePaid)),
+        processing: status,
+      },
+    }))
+  }
+
+  const payloadFor = (state: PosDraft, action?: string, detail = '') => {
+    let meta: PosOrderMeta = buildMeta(state, lifetimePaid)
+    if (action) meta = withAudit(meta, actor, action, detail)
+    return {
+      meta,
+      payload: buildShopBillPayload({ ...state, meta }, lifetimePaid),
+    }
+  }
+
+  const recordPaymentFor = async (billId: string, amount: number, method: string) => {
+    if (payingRef.current) throw new Error('A payment is already being recorded.')
+    payingRef.current = true
+    try {
+      if (!paymentKeyRef.current) paymentKeyRef.current = freshKey('pos-payment')
+      const payload: ShopBillPayment = {
+        amount,
+        payment_method: method,
+        payment_date: new Date().toISOString(),
+        notes: 'Recorded from the Laundry POS billing panel',
+      }
+      const bill = await paymentMut.mutateAsync({ id: billId, payload, key: paymentKeyRef.current })
+      paymentKeyRef.current = null
+      return bill
+    } finally {
+      payingRef.current = false
+    }
+  }
+
+  const saveOrder = async (print: boolean) => {
+    if (savingRef.current) return
+    const validation = validateDraft(draft)
+    if (validation.length) {
+      setErrors(validation)
+      setTab('order')
+      return
+    }
+    savingRef.current = true
+    setErrors([])
+    try {
+      const { meta, payload } = payloadFor(
+        draft,
+        draft.billId ? 'Order updated' : 'Order created',
+        `${draft.lines.length} line${draft.lines.length === 1 ? '' : 's'} saved from POS`,
+      )
+      let bill: ShopBill
+      if (draft.billId) {
+        bill = await updateMut.mutateAsync({
+          id: draft.billId,
+          payload: { ...payload, status: billStatusFor(meta) },
+        })
+        saveKeyRef.current = null
+      } else {
+        if (!saveKeyRef.current) saveKeyRef.current = freshKey('pos-create')
+        bill = await createMut.mutateAsync({
+          payload: payload as unknown as ShopBillCreate,
+          key: saveKeyRef.current,
+        })
+        saveKeyRef.current = null
+      }
+
+      let settled = bill
+      if (draft.amountPaid > 0) {
+        settled = await recordPaymentFor(String(bill.id), draft.amountPaid, draft.paymentMethod)
+      }
+      const next = draftFromBill(settled)
+      setDraft({ ...next, amountPaid: 0, paymentMethod: draft.paymentMethod })
+      setLastSaved(settled)
+      if (print) setPrintRequested(true)
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : 'Could not save the order.'])
+    } finally {
+      savingRef.current = false
+    }
+  }
+
+  const recordCurrentPayment = async () => {
+    if (!draft.billId) {
+      setErrors(['Save the order before recording a payment.'])
+      setTab('order')
+      return
+    }
+    if (draft.amountPaid <= 0) {
+      setErrors(['Enter an amount paid on the keypad first.'])
+      return
+    }
+    setErrors([])
+    try {
+      const bill = await recordPaymentFor(draft.billId, draft.amountPaid, draft.paymentMethod)
+      const next = draftFromBill(bill)
+      setDraft({ ...next, amountPaid: 0, paymentMethod: draft.paymentMethod })
+      setLastSaved(bill)
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : 'Could not record the payment.'])
+    }
+  }
+
+  const saveWorkStatus = async () => {
+    if (!draft.billId || savingRef.current) return
+    savingRef.current = true
+    try {
+      const { meta, payload } = payloadFor(
+        draft,
+        'Processing status changed',
+        `Laundry processing set to ${PROCESSING_LABELS[draft.meta?.processing ?? 'PENDING']}`,
+      )
+      const bill = await updateMut.mutateAsync({
+        id: draft.billId,
+        payload: { ...payload, status: billStatusFor(meta) },
+      })
+      setDraft({
+        ...draftFromBill(bill),
+        amountPaid: draft.amountPaid,
+        paymentMethod: draft.paymentMethod,
+      })
+      setLastSaved(bill)
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : 'Could not update the work status.'])
+    } finally {
+      savingRef.current = false
+    }
+  }
+
+  const collectItems = async (selections: CollectionSelection[]) => {
+    if (!draft.billId || savingRef.current) return
+    savingRef.current = true
+    try {
+      const event = {
+        id: `collection-${Date.now()}`,
+        receiptNo: `COL-${Date.now().toString().slice(-8)}`,
+        at: new Date().toISOString(),
+        by: actor,
+        lines: selections.map((entry) => ({
+          lineId: entry.lineId,
+          itemName: entry.itemName,
+          quantity: entry.quantity,
+        })),
+      }
+      const lines = draft.lines.map((line) => {
+        const selected = selections.find((entry) => entry.lineId === line.id)
+        if (!selected) return line
+        return {
+          ...line,
+          collectedQty: Math.min(line.quantity, line.collectedQty + selected.quantity),
+        }
+      })
+      const collectedState = { ...draft, lines }
+      let meta = buildMeta(collectedState, lifetimePaid)
+      meta = { ...meta, collections: [event, ...meta.collections] }
+      meta = withAudit(
+        meta,
+        actor,
+        'Collection recorded',
+        `${event.receiptNo}: ${selections.map((entry) => `${entry.itemName} × ${entry.quantity}`).join(', ')}`,
+      )
+      const payload = buildShopBillPayload({ ...collectedState, meta }, lifetimePaid)
+      const bill = await updateMut.mutateAsync({
+        id: draft.billId,
+        payload: { ...payload, status: billStatusFor(meta) },
+      })
+      setDraft({
+        ...draftFromBill(bill),
+        amountPaid: draft.amountPaid,
+        paymentMethod: draft.paymentMethod,
+      })
+      setLastSaved(bill)
+      toast.success('Collection event recorded')
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : 'Could not record the collection.'])
+    } finally {
+      savingRef.current = false
+    }
+  }
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        void saveOrder(false)
+        return
+      }
+      if (event.key === 'F2') {
+        event.preventDefault()
+        focusField({ kind: 'amountPaid' }, draft.amountPaid)
+        return
+      }
+      if (event.altKey && ['1', '2', '3'].includes(event.key)) {
+        event.preventDefault()
+        setTab((['order', 'attention', 'collection'] as PosTab[])[Number(event.key) - 1])
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
+
+  return (
+    <div className="pos-page">
+      <header className="pos-page__top">
+        <div className="pos-page__brand">
+          <span className="pos-page__mark" aria-hidden="true">LL</span>
+          <div>
+            <strong>Laundry POS</strong>
+            <span>Counter checkout · tenant-scoped</span>
+          </div>
+        </div>
+
+        <nav className="pos-page__tabs" aria-label="POS sections">
+          {([
+            ['order', 'New order'],
+            ['attention', 'Attention board'],
+            ['collection', 'Collections & history'],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={tab === key ? 'is-active' : ''}
+              aria-current={tab === key ? 'page' : undefined}
+              onClick={() => setTab(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="pos-page__actions">
+          <Button type="button" size="xs" variant="ghost" onClick={resetOrder}>
+            <RotateCcw size={14} aria-hidden="true" /> Reset
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            disabled={!draft.billId}
+            onClick={() => void handlePrint()}
+          >
+            <Printer size={14} aria-hidden="true" /> Print bill
+          </Button>
+        </div>
+      </header>
+
+      <div className="pos-page__body">
+        <div className="pos-page__main">
+          {tab === 'order' ? (
+            <PosOrderWorkspace
+              draft={draft}
+              setDraft={setDraft}
+              field={field}
+              entry={entry}
+              focusField={focusField}
+              customerSearch={customerSearch}
+              setCustomerSearch={setCustomerSearch}
+              customers={customers}
+              items={items}
+              rates={rates}
+              quotations={quotations}
+              bills={bills}
+              canManualPrice
+              catalogLoading={catalogLoading}
+              onAddItem={addItem}
+              onAddManualItem={addManualItem}
+              onCreateCustomer={(payload) => void createCustomer(payload)}
+              creatingCustomer={customerMut.isPending}
+              onLoadQuotation={loadQuotation}
+              onProcessingChange={changeProcessing}
+              onSaveWorkStatus={() => void saveWorkStatus()}
+              workPending={updateMut.isPending}
+            />
+          ) : null}
+
+          {tab === 'attention' ? (
+            <PosAttentionBoard
+              views={views}
+              selectedId={draft.billId}
+              loading={billsLoading}
+              onSelect={loadBill}
+            />
+          ) : null}
+
+          {tab === 'collection' ? (
+            <PosCollectionPanel
+              draft={draft}
+              actor={actor}
+              pending={updateMut.isPending}
+              paymentHistory={paymentHistory}
+              onCollect={(selections) => void collectItems(selections)}
+            />
+          ) : null}
+        </div>
+
+        <PosBillingPanel
+          draft={draft}
+          totals={totals}
+          entry={entry}
+          field={field}
+          errors={errors}
+          savePending={createMut.isPending || updateMut.isPending}
+          paymentPending={paymentMut.isPending}
+          onFocusField={focusField}
+          onKey={handleKey}
+          onSetAmountPaid={setAmountPaid}
+          onPaymentMethodChange={(method) => setDraft((current) => ({ ...current, paymentMethod: method }))}
+          onSave={() => void saveOrder(false)}
+          onSaveAndPrint={() => void saveOrder(true)}
+          onRecordPayment={() => void recordCurrentPayment()}
+        />
+      </div>
+
+      <div ref={printRef} className="pos-print-root">
+        <PosReceipt draft={draft} totals={totals} />
+      </div>
+      <button type="button" className="pos-back-link" onClick={() => window.history.back()}>
+        <ArrowLeft size={14} aria-hidden="true" /> Back to workspace
+      </button>
+    </div>
+  )
+}

@@ -38,6 +38,9 @@ export interface RouteMeta extends AccessSpec {
   /** Whether the route guard should enforce `spec`. Detail/create routes that
    *  inherit their parent's access leave this false. */
   guarded?: boolean
+  /** Checkout surfaces own the full viewport; the app shell hides its sidebar
+   *  and top bar so the screen behaves like a counter terminal. */
+  fullScreen?: boolean
 }
 
 export const ROUTES: RouteMeta[] = [
@@ -50,6 +53,7 @@ export const ROUTES: RouteMeta[] = [
   { path: '/notifications', title: 'Notifications', keywords: 'alerts inbox' },
 
   // ── Operations ──────────────────────────────────────────────────────────────
+  { path: '/pos', title: 'Laundry POS', navLabel: 'POS', group: 'Operations', icon: 'Receipt', keywords: 'point of sale counter checkout register order bill payment', adminOnly: true, guarded: true, fullScreen: true },
   { path: '/gate-passes', title: 'Gate Passes', navLabel: 'Gate Passes', group: 'Operations', icon: 'ClipboardText', keywords: 'gate passes receiving received', permissions: ['view_gate_passes'] },
   { path: '/gate-passes/new', title: 'New Gate Pass', keywords: 'gate pass new receive', permissions: ['view_gate_passes'] },
   { path: '/monthly-operations', title: 'Monthly Operations', navLabel: 'Monthly Operations', group: 'Operations', icon: 'CalendarBlank', keywords: 'monthly operations', permissions: ['view_gate_passes'] },
