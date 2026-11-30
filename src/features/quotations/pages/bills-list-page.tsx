@@ -17,6 +17,7 @@ import { QuickViewModal } from '../components/quick-view-modal'
 import { EntityCardActions } from '../components/entity-card-actions'
 import { HotelBadge } from '../components/hotel-badge'
 import { StatusSectionList, type StatusSection } from '../components/status-section-list'
+import { DataTable, type Column } from '../../../components/ui/data-table'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { useHotelScope } from '../../../context/HotelContext'
 import type { Bill } from '../../../types/bill'
@@ -47,6 +48,23 @@ export default function BillsListPage() {
     const [quickView, setQuickView] = useState<Bill | null>(null)
     const [deleting, setDeleting] = useState<Bill | null>(null)
     const deleteBill = useDeleteBill()
+
+    const [view, setView] = useState<'cards' | 'table'>(() => {
+        try {
+            return localStorage.getItem('ll-bills-view') === 'table' ? 'table' : 'cards'
+        } catch {
+            return 'cards'
+        }
+    })
+
+    const setViewPersisted = (next: 'cards' | 'table') => {
+        setView(next)
+        try {
+            localStorage.setItem('ll-bills-view', next)
+        } catch {
+            // storage unavailable (private mode etc.) — preference just won't persist
+        }
+    }
 
     useEffect(() => {
         const t = setTimeout(() => setSearch(searchInput.trim()), 350)
@@ -137,6 +155,58 @@ export default function BillsListPage() {
 
         return sections
     }, [bills, unbilled])
+
+    const billColumns = useMemo<Column<Bill>[]>(
+        () => [
+            {
+                key: 'client',
+                header: 'Client',
+                render: (bill) => <span className="font-medium text-[var(--text-primary)]">{bill.client_name}</span>,
+            },
+            {
+                key: 'type',
+                header: 'Type',
+                render: (bill) => <span className="text-[var(--text-muted)]">{bill.quotation_title || 'Price List'}</span>,
+            },
+            {
+                key: 'items',
+                header: 'Items',
+                align: 'right',
+                numeric: true,
+                render: (bill) => <span className="tabular-nums">{bill.total_quantity ?? bill.items.length}</span>,
+            },
+            {
+                key: 'total',
+                header: 'Total',
+                align: 'right',
+                numeric: true,
+                render: (bill) => <span className="font-semibold tabular-nums text-[var(--text-primary)]">{formatRs(bill.grand_total ?? bill.total_amount)}</span>,
+            },
+            {
+                key: 'paid',
+                header: 'Paid',
+                align: 'right',
+                numeric: true,
+                render: (bill) => <span className="tabular-nums">{formatRs(bill.paid_amount ?? 0)}</span>,
+            },
+            {
+                key: 'balance',
+                header: 'Balance',
+                align: 'right',
+                numeric: true,
+                render: (bill) => (
+                    <span className="tabular-nums">{formatRs(Math.max(0, (bill.grand_total ?? bill.total_amount) - (bill.paid_amount ?? 0)))}</span>
+                ),
+            },
+            { key: 'status', header: 'Status', render: (bill) => <BillStatusBadge status={bill.payment_status} /> },
+            {
+                key: 'date',
+                header: 'Date',
+                render: (bill) => <span className="text-[var(--text-secondary)]">{formatDate(bill.created_at)}</span>,
+            },
+        ],
+        [],
+    )
 
     const handleExportCsv = () => {
         if (!bills.length) return
@@ -366,6 +436,27 @@ export default function BillsListPage() {
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <div
+                        className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5"
+                        role="group"
+                        aria-label="Bills view"
+                    >
+                        {(['cards', 'table'] as const).map((option) => (
+                            <button
+                                key={option}
+                                type="button"
+                                onClick={() => setViewPersisted(option)}
+                                aria-pressed={view === option}
+                                className={`h-8 rounded-md px-2.5 text-[12px] font-medium transition-colors ${
+                                    view === option
+                                        ? 'bg-[var(--surface-2)] text-[var(--text-primary)]'
+                                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                                }`}
+                            >
+                                {option === 'cards' ? 'Cards' : 'Table'}
+                            </button>
+                        ))}
+                    </div>
                     <Button variant="secondary" onClick={handleExportCsv} disabled={!bills.length}>
                         <Download className="h-4 w-4 mr-2" /> Export CSV
                     </Button>
@@ -461,6 +552,15 @@ export default function BillsListPage() {
                             </Link>
                         )
                     }
+                />
+            ) : view === 'table' ? (
+                <DataTable
+                    columns={billColumns}
+                    data={bills}
+                    rowKey={(bill) => String(bill.id)}
+                    onRowClick={(bill) => navigate(`/bills/${bill.id}`)}
+                    mobilePrimary={['client', 'status']}
+                    caption={`${bills.length} bill${bills.length === 1 ? '' : 's'}`}
                 />
             ) : sections.some(section => section.items.length > 0) ? (
                 <StatusSectionList sections={sections} />
