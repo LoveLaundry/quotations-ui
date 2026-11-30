@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
   ClipboardList, Plus, Trash2, AlertCircle, ArrowLeft, Link2, X, Sparkles, History, FileClock, RotateCcw,
@@ -120,6 +120,7 @@ interface GatePassDraft {
 
 export default function CreateGatePassPage() {
     const navigate = useNavigate()
+    const location = useLocation()
     const createGatePass = useCreateGatePass()
     const { data: gatepasses = [] } = useGatePasses()
     const { data: quotations = [], isLoading: quotationsLoading } = useQuotations()
@@ -135,6 +136,14 @@ export default function CreateGatePassPage() {
         items: [{ ...EMPTY_ITEM }],
     })
     const [restoredDraft] = useState(() => hasDraft('gate-pass-create'))
+
+    // Deep-link from a bill: "Link gate pass" carries the originating bill so the
+    // operator does not retype the hotel client name when receiving stock.
+    useEffect(() => {
+        const state = location.state as { billId?: string; clientName?: string } | null
+        if (!state?.billId) return
+        setForm((prev) => (prev.client_name ? prev : { ...prev, client_name: state.clientName || prev.client_name }))
+    }, [location.state, setForm])
 
     const [selectedQuotation, setSelectedQuotation] = useState<Quotation | null>(null)
     const [quotationSearch, setQuotationSearch] = useState('')

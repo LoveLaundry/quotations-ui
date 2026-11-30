@@ -147,22 +147,38 @@ export function PosBillingPanel({
       <PosKeypad onKey={onKey} />
 
       <div className="pos-quick-amounts">
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          onClick={() => onSetAmountPaid(Math.max(0, totals.balance || totals.total))}
-        >
-          Pay in full
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          onClick={() => onFocusField({ kind: 'amountPaid' }, draft.amountPaid)}
-        >
-          Partial payment
-        </Button>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick cash amounts">
+          {[1000, 2000, 5000].map((amount) => (
+            <Button
+              key={amount}
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => onSetAmountPaid(amount)}
+              aria-label={`Quick cash ${formatRs(amount)}`}
+            >
+              {formatRs(amount)}
+            </Button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => onSetAmountPaid(Math.max(0, totals.balance || totals.total))}
+          >
+            Pay in full
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => onFocusField({ kind: 'amountPaid' }, draft.amountPaid)}
+          >
+            Partial payment
+          </Button>
+        </div>
       </div>
 
       <div className="pos-checkout-actions">

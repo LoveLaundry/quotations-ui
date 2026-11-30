@@ -59,9 +59,9 @@ export function StatusSectionList<T>({ sections }: { sections: StatusSection<T>[
                             <ChevronDown size={15} className={cn('shrink-0 text-[var(--text-faint)] transition-transform', isCollapsed && '-rotate-90')} />
                         </button>
                         {!isCollapsed && (
-                            <div className="grid gap-3 border-t border-[var(--border)] p-3 sm:grid-cols-2 xl:grid-cols-3">
+                            <div className="grid min-w-0 gap-3 border-t border-[var(--border)] p-3 sm:grid-cols-2 xl:grid-cols-3">
                                 {section.items.map((item, i) => (
-                                    <div key={String((item as { id?: string })?.id ?? i)}>
+                                    <div key={String((item as { id?: string })?.id ?? i)} className="min-w-0">
                                         {section.renderItem(item, i)}
                                     </div>
                                 ))}

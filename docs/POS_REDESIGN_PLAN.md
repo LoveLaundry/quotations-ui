@@ -1,0 +1,70 @@
+# POS Redesign — Implementation Plan
+
+Source of truth for the redesign/upgrade programme. Derived from
+`docs/POS_REDESIGN_AUDIT.md`.
+
+## Phase 1 — Design system + bill/price-list cards (this sprint)
+
+Goal: fix the exact visual complaints from the user screenshot with token-correct
+markup, then move on.
+
+1. **Card primitive** — keep `Card` (one border, soft shadow, radius, 16px padding) but
+   remove ambiguity: `--radius-xl` token (18px) vs Tailwind `rounded-xl` (12px) — pick one
+   source and align (`--radius-lg: 14px`? or set `--radius-xl: 12px`? → decision: keep
+   Tailwind scale for components, set token alias `--radius-xl: 0.75rem` so they agree).
+2. **Bill card markup** (`features/quotations/pages/bills-list-page.tsx`):
+   - Replace hand-rolled shell with design-token card classes (border, `bg-[var(--surface)]`,
+     `shadow-[var(--shadow-xs)]`, `rounded-xl`, padding via `CardContent`).
+   - Remove inner `border-t` dividers / inline style borders → spacing + `space-y` only.
+   - Hierarchy: icon + title (+ type label) | status badge right; large amount
+     (`LKR 5,255.00`); meta line `65 items · Oct 31, 2026, 6:53 AM`.
+   - Payment row only when not Draft: Paid / Balance + progress bar; Draft → “Not yet issued”.
+3. **Draft / payment semantics** — Draft never shows “Owed”; red owed only for outstanding
+   (non-DRAFT, non-cancelled) balances; green tick only on verified PAID context; label states
+   explicitly: Draft (grey) / Confirmed (blue) / Paid (green) / Partially paid (amber) /
+   Overdue (red) / Cancelled (muted).
+4. **Money formatting** — single source: `formatRs` → `LKR 5,255.00` (Intl, currency LKR,
+   min/max 2 fraction digits, grouped). Update `pos.test.ts`.
+
+## Phase 2 — Actions & dead controls
+
+1. `EntityCardActions`: ≥44px touch targets, visible label (icon + sr-only/text), stopPropagation,
+   danger styling for delete.
+2. “No linked gate pass” → actionable **Link gate pass** button (navigate to gate-pass creation
+   pre-filled with the bill).
+3. Delete: keep permanent confirm dialog (server has no soft-delete); add Undo only where truly
+   reversible (POS clears / drafts).
+
+## Phase 3 — List UX
+
+1. Card / Table view toggle for bills, preference persisted (localStorage).
+2. Filters (status, date range, customer, owed/paid), sort, bulk select — incremental scope.
+
+## Phase 4 — POS quick wins
+
+1. Canonical money format + quick-cash buttons (1000/2000/5000) + change due.
+2. Shortcuts: F2 search, F4 pay, F8 hold, Esc cancel, help overlay.
+
+## Phase 5 — Money + calculation layer
+
+1. Shared money module (integer paisa or Decimal), one rounding rule, single totals source used by
+   UI + API + reports; server recomputes and validates.
+
+## Phase 6 — Backend hardening
+
+1. Decimal money fields, idempotency confirmation, atomic transactions, status machine.
+
+## Phase 7 — Deliverables
+
+Migration notes, manual QA checklist, regression test plan.
+
+## Manual QA checklist (initial)
+
+- [ ] Bills list: card has one border + one soft shadow, no inner dividers, 16px padding, 12px radius.
+- [ ] Draft bill: shows “Not yet issued”, no red owed, no green tick.
+- [ ] Partial bill: amber partial + balance; Paid: green; Overdue: red.
+- [ ] Amount shows `LKR 5,255.00` with thousand separators and 2 decimals.
+- [ ] “No linked gate pass” opens link-gate-pass flow.
+- [ ] Actions ≥44px, labeled, delete confirm.
+- [ ] Card/Table toggle works and persists.
+- [ ] POS: quick cash, change due, format, shortcuts.

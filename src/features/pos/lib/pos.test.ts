@@ -73,7 +73,8 @@ describe('POS totals', () => {
   })
 
   it('formats amounts in Sri Lankan rupees', () => {
-    expect(formatRs(3500)).toBe('Rs. 3,500')
+    expect(formatRs(3500)).toBe('LKR 3,500.00')
+    expect(formatRs(5255)).toBe('LKR 5,255.00')
   })
 })
 

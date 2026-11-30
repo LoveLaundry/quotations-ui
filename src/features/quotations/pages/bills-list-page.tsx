@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Plus, Search, Receipt, X, Calendar, Download, BadgeCheck, Archive, AlertTriangle, Wallet, Boxes, RotateCw } from 'lucide-react'
+import { Plus, Search, Receipt, X, Calendar, Download, BadgeCheck, Archive, AlertTriangle, Wallet, Boxes, RotateCw, Link2 } from 'lucide-react'
 import { Button } from '../../../components/ui/button'
 import { Badge } from '../../../components/ui/badge'
 import { BillStatusBadge } from '../../../components/ui/bill-status-badge'
@@ -9,8 +9,8 @@ import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
-import { VerificationStatus } from '../../../components/ui/verification-status'
 import { formatDate } from '../../../lib/utils'
+import { formatRs } from '../../pos/lib/pos'
 import { useBills, useUnbilledGatePasses, useDeleteBill } from '../hooks/useBills'
 import { CompactMetrics, type MetricItem } from '../components/compact-metrics'
 import { QuickViewModal } from '../components/quick-view-modal'
@@ -185,9 +185,14 @@ export default function BillsListPage() {
     const renderBillCard = (bill: Bill) => {
         const grandTotal = bill.grand_total ?? bill.total_amount
         const paid = bill.paid_amount ?? 0
+        const isDraft = (bill.payment_status ?? 'DRAFT') === 'DRAFT'
         const owed = bill.payment_status === 'CANCELLED' ? 0 : Math.max(0, bill.outstanding_amount ?? (grandTotal - paid))
+        const balance = Math.max(0, owed)
+        const progress = grandTotal > 0 ? Math.min(1, paid / grandTotal) : 0
+        const itemCount = bill.total_quantity ?? (bill.items ?? []).length
+
         return (
-            <div className="rounded-xl border border-[var(--border)] bg-white p-4 shadow-[var(--shadow-xs)] transition-shadow hover:shadow-md">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] transition-shadow hover:shadow-md">
                 <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-start gap-3">
                         <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
@@ -203,44 +208,69 @@ export default function BillsListPage() {
                             <div className="flex flex-wrap items-center gap-1.5">
                                 {!hotel && <HotelBadge name={bill.client_name} />}
                                 {hotel && (
-                                    <p className="truncate text-[13px] font-semibold text-[var(--text-primary)]">{bill.client_name}</p>
+                                    <p className="truncate text-base font-semibold text-[var(--text-primary)]">{bill.client_name}</p>
                                 )}
                             </div>
-                            <p className="mt-0.5 truncate text-[12px] text-[var(--text-faint)]">
+                            <p className="mt-0.5 truncate text-xs text-[var(--text-faint)]">
                                 {bill.quotation_title || 'Price List'}
                             </p>
                         </div>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1.5">
                         <BillStatusBadge status={bill.payment_status} />
-                        <Badge variant="secondary">{bill.total_quantity ?? (bill.items ?? []).length} items</Badge>
+                        <Badge variant="secondary">{itemCount} items</Badge>
                     </div>
                 </div>
 
-                <div className="mt-3 flex items-end justify-between gap-2 border-t pt-2.5" style={{ borderColor: 'var(--border)' }}>
-                    <div className="flex flex-col gap-0.5">
-                        <span className="text-[11px] text-[var(--text-faint)]">{formatDate(bill.created_at)}</span>
-                        <div className="flex items-center gap-1.5">
-                            <VerificationStatus status={bill.verification?.status} showLabel={false} />
-                            {owed > 0 && (
-                                <span className="text-[11px] font-bold text-[var(--danger-text)]">Owed LKR {owed.toFixed(2)}</span>
-                            )}
-                            {bill.payment_status === 'PAID' && (
-                                <span className="text-[11px] font-bold text-[var(--success-text)]">Paid LKR {paid.toFixed(2)}</span>
-                            )}
+                <div className="mt-3">
+                    <span className="block text-2xl font-bold tabular-nums tracking-tight text-[var(--text-primary)]">
+                        {formatRs(grandTotal)}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-[var(--text-faint)]">
+                        {itemCount} item{itemCount === 1 ? '' : 's'} · {formatDate(bill.created_at)}
+                    </span>
+                </div>
+
+                {isDraft ? (
+                    <p className="mt-2.5 text-xs font-medium text-[var(--text-muted)]">Not yet issued</p>
+                ) : (
+                    <div className="mt-2.5">
+                        <div
+                            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-3)]"
+                            role="progressbar"
+                            aria-valuenow={Math.round(progress * 100)}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                        >
+                            <div
+                                className="h-full rounded-full bg-[var(--success-text)]"
+                                style={{ width: `${Math.max(0, Math.min(100, Math.round(progress * 100)))}%` }}
+                            />
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between gap-2 text-[12px]">
+                            <span className="font-medium text-[var(--success-text)]">Paid {formatRs(paid)}</span>
+                            <span className={`font-semibold ${balance > 0 ? 'text-[var(--danger-text)]' : 'text-[var(--text-primary)]'}`}>
+                                Balance {formatRs(balance)}
+                            </span>
                         </div>
                     </div>
-                    <span className="text-[14px] font-bold text-[var(--text-primary)]">LKR {grandTotal.toFixed(2)}</span>
-                </div>
+                )}
 
-                <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] pt-2">
-                    <div className="flex items-center gap-1.5">
+                <div className="mt-3 flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
                         {bill.gate_pass_id ? (
                             <Link to={`/gate-passes/${bill.gate_pass_id}`} className="font-mono text-[11px] font-semibold text-[var(--success-text)] hover:text-[var(--success-text)]">
                                 View gate pass
                             </Link>
                         ) : (
-                            <span className="text-[11px] text-[var(--text-faint)]">No linked gate pass</span>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => navigate('/gate-passes/new', { state: { billId: String(bill.id), clientName: bill.client_name } })}
+                            >
+                                <Link2 size={13} aria-hidden="true" />
+                                Link gate pass
+                            </Button>
                         )}
                     </div>
                     <EntityCardActions
@@ -256,7 +286,7 @@ export default function BillsListPage() {
 
     const renderUnbilledCard = (gp: UnbilledGatePass) => {
         return (
-            <div className="rounded-xl border border-[var(--border)] bg-white p-4 shadow-[var(--shadow-xs)] transition-shadow hover:shadow-md">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] transition-shadow hover:shadow-md">
                 <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-start gap-3">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger-text)]">

@@ -75,12 +75,19 @@ export const ATTENTION_LABELS: Record<AttentionBucket, string> = {
   COMPLETED: 'Completed',
 }
 
+const moneyNumberFormatter = new Intl.NumberFormat('en-LK', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+/**
+ * Canonical LKR money formatting: two decimal places, thousand separators,
+ * `LKR` prefix — e.g. `LKR 5,255.00`. Single source of truth for every money
+ * string in the app (POS totals, receipts, bills, dashboards).
+ */
 export function formatRs(value: number): string {
   const safe = Number.isFinite(value) ? value : 0
-  return `Rs. ${new Intl.NumberFormat('en-LK', {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 0,
-  }).format(safe)}`
+  return `LKR ${moneyNumberFormatter.format(safe)}`
 }
 
 export function keypadKey(field: KeypadField): string {
