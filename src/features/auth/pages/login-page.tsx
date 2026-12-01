@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
  Eye,
  EyeOff as EyeSlash,
@@ -8,6 +8,7 @@ import {
 import { useAuth } from '../../../context/AuthContext'
 import { authService } from '../services/auth.service'
 import { Logo } from '../../../components/brand/logo'
+import { BeyondCredit } from '../../../components/brand/beyond-credit'
 import { Button } from '../../../components/ui/button'
 import { Input } from '../../../components/ui/input'
 import { Field } from '../../../components/ui/field'
@@ -126,7 +127,7 @@ export default function LoginPage() {
  }
 
  return (
- <div className="relative flex min-h-dvh flex-col bg-[var(--bg)]">
+ <div className="login-page relative flex min-h-dvh flex-col bg-[var(--bg)]">
  <div
  aria-hidden
  className="pointer-events-none absolute inset-x-0 top-0 h-[440px]"
@@ -139,9 +140,25 @@ export default function LoginPage() {
  id="main-content"
  tabIndex={-1}
  aria-label="Sign in"
- className="relative flex flex-1 items-center justify-center px-4 py-10 sm:px-6"
+ className="login-main relative flex flex-1 items-center justify-center px-4 py-10 sm:px-6"
  >
- <div className="w-full max-w-[400px]">
+ <section className="login-story" aria-label="Love Laundry operations overview">
+ <p className="login-story-eyebrow">
+ <span className="login-story-mark" aria-hidden="true">LL</span>
+ Love Laundry <span aria-hidden="true">/</span> Operations
+ </p>
+ <h2>Every laundry workflow, in one clear workspace.</h2>
+ <p className="login-story-copy">
+ Bring quotations, linen activity and billing together in a workspace built for the people who keep every order moving.
+ </p>
+ <div className="login-story-points">
+ <div><span aria-hidden="true">01</span><strong>Quotations</strong><small>Prepare and manage proposals.</small></div>
+ <div><span aria-hidden="true">02</span><strong>Operations</strong><small>Keep linen and account activity in view.</small></div>
+ <div><span aria-hidden="true">03</span><strong>Reporting</strong><small>Understand business performance.</small></div>
+ </div>
+ </section>
+
+ <div className="login-form-column w-full max-w-[400px]">
  <div className="mb-7 flex justify-center">
  <Logo size="lg" />
  </div>
@@ -353,8 +370,12 @@ export default function LoginPage() {
  </div>
  </main>
 
- <footer className="px-4 pb-6 text-center text-[11px] text-[var(--text-faint)]">
- Love Laundry · Operations system
+ <footer className="flex flex-col items-center gap-2 px-4 pb-6 text-center text-[11px] text-[var(--text-faint)]">
+ <span>Love Laundry · Operations system</span>
+ <Link to="/about" className="font-medium text-[var(--brand-text)] hover:underline">
+ About this system
+ </Link>
+ <BeyondCredit />
  </footer>
  </div>
  )

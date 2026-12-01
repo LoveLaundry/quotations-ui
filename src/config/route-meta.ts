@@ -123,6 +123,7 @@ export const ROUTES: RouteMeta[] = [
   // ── System ──────────────────────────────────────────────────────────────────
   { path: '/profile', title: 'My Profile', keywords: 'profile account' },
   { path: '/settings', title: 'Settings', navLabel: 'Settings', group: 'System', icon: 'GearSix', keywords: 'settings preferences' },
+  { path: '/about', title: 'About LoveLaundry', navLabel: 'About', group: 'System', icon: 'Info', keywords: 'about company creator BEYOND' },
   { path: '/database-sync', title: 'Database Sync', navLabel: 'Database Sync', group: 'System', icon: 'Database', keywords: 'database synchronization offline', roles: ['ADMIN'], guarded: true },
   { path: '/reports-backup', title: 'Reports & Backup', navLabel: 'Reports & Backup', group: 'System', icon: 'CloudArrowDown', keywords: 'backup restore export', roles: ['ADMIN'], guarded: true },
 

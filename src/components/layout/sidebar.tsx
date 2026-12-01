@@ -11,6 +11,7 @@ import {
  FileText,
  Building2 as Buildings,
  FolderOpen,
+ Info,
  Settings as GearSix,
  Users,
  Database,
@@ -52,7 +53,7 @@ import { useFocusTrap } from '../../features/feature-pack'
 const ICONS: Record<string, Icon> = {
  House, ChartBar, ClipboardText, Truck, UsersThree, CurrencyCircleDollar, FileText, Buildings,
  FolderOpen, GearSix, Users, Database, ChatCircleDots, Scan, Upload, ListChecks, Receipt,
- UserCircle, Package, Wallet, Money, CalendarBlank, CalendarPlus, Lightning, Brain,
+ UserCircle, Package, Wallet, Money, CalendarBlank, CalendarPlus, Lightning, Brain, Info,
  CloudArrowDown, FlowArrow, ChartLineUp,
 }
 

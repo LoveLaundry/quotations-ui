@@ -15,6 +15,7 @@ import ErrorPage from '../features/quotations/pages/error-page'
 // so each lazy() call resolves to a default component.
 
 const LoginPage = lazy(() => import('../features/auth/pages/login-page'))
+const AboutPage = lazy(() => import('../features/about/pages/about-page'))
 const GuestQuotationsPage = lazy(() => import('../features/quotations/pages/guest-quotations-page'))
 const LinenTrackPage = lazy(() => import('../features/linen/pages/linen-track-page'))
 
@@ -132,6 +133,11 @@ export const router = createBrowserRouter([
   {
     path: '/login',
     element: <LoginPage />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/about',
+    element: <AboutPage />,
     errorElement: <ErrorPage />,
   },
   {

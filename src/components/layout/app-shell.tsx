@@ -1,11 +1,12 @@
 import { Suspense, useEffect, useState } from 'react'
-import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Sidebar } from './sidebar'
 import { TopBar } from './top-bar'
 import { CommandSearch } from '../ui/command-search'
 import { OfflineSyncBar } from '../ui/offline-sync-bar'
 import { SyncFab } from '../../features/sync/components/global-sync-panel'
 import { PageLoader } from '../ui/loader'
+import { BeyondCredit } from '../brand/beyond-credit'
 import { useScrollReveal } from '../ui/use-scroll-reveal'
 import { supportSessionLabel, useAuth } from '../../context/AuthContext'
 import { entitySupportPath } from '../../lib/access'
@@ -247,6 +248,12 @@ export function AppShell() {
  <Outlet />
  </div>
  </Suspense>
+ <footer data-print-hide className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 text-[11px] text-[var(--text-faint)]">
+ <Link to="/about" className="font-medium text-[var(--brand-text)] hover:underline">
+ About LoveLaundry
+ </Link>
+ <BeyondCredit />
+ </footer>
  </div>
  )}
  </main>
