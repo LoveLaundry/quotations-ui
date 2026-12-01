@@ -172,6 +172,8 @@ export default function HistoricalEntry() {
 
  const totalAmt = rows.reduce((s, r) => s + (r.qty_washed || r.qty_received) * r.rate, 0)
  const totalCost = rows.reduce((s, r) => s + (r.qty_washed || r.qty_received) * r.cost, 0)
+ const profit = totalAmt - totalCost
+ const currency = (value: number) => `LKR ${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
  return (
  <div className="min-w-0 space-y-4">
@@ -196,13 +198,33 @@ export default function HistoricalEntry() {
  }
  />
 
- <p className="max-w-full text-[12.5px] leading-5 text-[var(--text-muted)]">
- Use <kbd className="rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px]">Tab</kbd>/<kbd className="rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px]">Enter</kbd> to move between cells,
- <kbd className="rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px]">↑</kbd>/<kbd className="rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px]">↓</kbd> for next/prev row,
- or paste Excel rows with <kbd className="rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px]">Ctrl+V</kbd>.
- </p>
+ <section className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Historical entry totals">
+ {[
+  ['Rows', `${rows.length}`, 'Entries'],
+  ['Total amount', currency(totalAmt), 'Sales value'],
+  ['Total cost', currency(totalCost), 'Entry cost'],
+  ['Profit', currency(profit), profit >= 0 ? 'Net positive' : 'Net negative'],
+ ].map(([label, value, meta]) => (
+  <div key={label} className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
+   <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">{label}</p>
+   <p className="mt-1 truncate text-[14px] font-semibold tabular-nums text-[var(--text-primary)]" title={value}>{value}</p>
+   <p className="mt-0.5 text-[11px] text-[var(--text-faint)]">{meta}</p>
+  </div>
+ ))}
+ </section>
 
- <TableFrame className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]" aria-label="Historical transaction ledger">
+ <div className="flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-1)] px-3 py-2 text-[12.5px] leading-5 text-[var(--text-muted)]">
+ <span className="mr-1 font-medium text-[var(--text-secondary)]">Keyboard:</span>
+ <kbd className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px]">Tab</kbd>/<kbd className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px]">Enter</kbd>
+ <span>move</span>
+ <kbd className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px]">↑</kbd>/<kbd className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px]">↓</kbd>
+ <span>change row</span>
+ <span className="hidden sm:inline">•</span>
+ <span>Paste Excel with</span>
+ <kbd className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px]">Ctrl+V</kbd>
+ </div>
+
+ <TableFrame className="max-h-[min(62dvh,620px)] min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]" aria-label="Historical transaction ledger">
  <table className="ledger min-w-[1180px] text-sm" onKeyDown={grid.handleKeyDown}>
  <thead className="sticky top-0 bg-[var(--surface-2)]">
  <tr>
@@ -266,7 +288,7 @@ export default function HistoricalEntry() {
  className="w-full rounded border-0 bg-transparent px-2 py-1.5 text-sm text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]" min={0} step={field === 'rate' || field === 'cost' ? 0.01 : 1} />
  </td>
  ))}
- <td className="px-2 py-1.5 text-right font-medium text-sm">
+ <td className="px-2 py-1.5 text-right text-sm font-semibold tabular-nums text-[var(--text-primary)]">
  {((row.qty_washed || row.qty_received) * row.rate).toFixed(2)}
  </td>
  <td className="px-1 py-0.5">
@@ -285,20 +307,14 @@ export default function HistoricalEntry() {
  </tbody>
  <tfoot className="bg-[var(--surface-2)] font-semibold border-t-2">
  <tr>
- <td colSpan={11} className="px-2 py-2 text-right">Total:</td>
- <td className="px-2 py-2 text-right">{totalAmt.toFixed(2)}</td>
- <td colSpan={3}></td>
+ <td colSpan={12} className="px-2 py-2 text-right">Total amount</td>
+ <td className="px-2 py-2 text-right tabular-nums">{totalAmt.toFixed(2)}</td>
+ <td colSpan={2}></td>
  </tr>
  </tfoot>
  </table>
  </TableFrame>
 
- <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[var(--text-muted)]">
- <span>Rows: <strong className="font-semibold tabular-nums text-[var(--text-primary)]">{rows.length}</strong></span>
- <span>Total Amount: <strong className="font-semibold tabular-nums text-[var(--text-primary)]">LKR {totalAmt.toLocaleString()}</strong></span>
- <span>Total Cost: <strong className="font-semibold tabular-nums text-[var(--text-primary)]">LKR {totalCost.toLocaleString()}</strong></span>
- <span>Profit: <strong className="font-semibold tabular-nums text-[var(--text-primary)]">LKR {(totalAmt - totalCost).toLocaleString()}</strong></span>
- </div>
  </div>
  )
 }
