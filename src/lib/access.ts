@@ -166,11 +166,10 @@ export function canAccess(
   if (kind === 'entity' && !spec.entitySupport) return false
   if (spec.entitySupport && kind !== 'entity') return false
 
-  // Hotel/shop organisation roles do not belong in the laundry staff workspace
-  // unless they have an explicit ACTIVE laundry membership (multi-org) and are
-  // operating in that laundry context.
-  if (ENTITY_ONLY_ROLES.has(role) && !isPlatformAdmin(user) && kind !== 'entity') {
-    if (!hasActiveLaundryMembership(user)) return false
+  // Laundry/platform staff workspace: users without an ACTIVE laundry membership
+  // (and not platform admins/entity support) must not access tenant routes.
+  if (!isPlatformAdmin(user) && kind !== 'entity' && !hasActiveLaundryMembership(user)) {
+    return false
   }
 
   // Scope first: a platform-only session is confined to the platform surface,
@@ -206,8 +205,7 @@ export function landingPathFor(user: User | null | undefined, support: SupportSt
   if (entityPath) return entityPath
   if (isPlatformOnly(user, support)) return '/laundries'
 
-  const role = roleOf(user)
-  if (ENTITY_ONLY_ROLES.has(role) && !isPlatformAdmin(user) && supportKind(support) !== 'entity' && !hasActiveLaundryMembership(user)) {
+  if (!isPlatformAdmin(user) && supportKind(support) !== 'entity' && !hasActiveLaundryMembership(user)) {
     return '/login'
   }
 
