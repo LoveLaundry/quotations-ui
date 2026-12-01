@@ -71,6 +71,23 @@ export function isPlatformOnly(
  *  route is limited to the tenant's own people. */
 export const TENANT_ADMIN_ROLES = ['ADMIN', 'MANAGER'] as const
 
+/** Roles that belong to hotel/shop organisations, not the laundry workspace. */
+export const ENTITY_ONLY_ROLES = new Set([
+  'HOTEL_ADMIN',
+  'HOTEL_MANAGER',
+  'HOTEL_STAFF',
+  'SHOP_ADMIN',
+  'SHOP_MANAGER',
+  'SHOP_STAFF',
+])
+
+function hasActiveLaundryMembership(user: User | null | undefined): boolean {
+  if (!user) return false
+  if (String(user.laundry_id || '').trim()) return true
+  const entries = Array.isArray(user.laundries) ? user.laundries : []
+  return entries.some((e) => String(e?.status || '').toUpperCase() === 'ACTIVE')
+}
+
 /**
  * Normalise `user.permissions` into a Set. The value arrives as either a JSON
  * array (current API), a comma-separated string (older API) or nothing at all.
@@ -149,6 +166,13 @@ export function canAccess(
   if (kind === 'entity' && !spec.entitySupport) return false
   if (spec.entitySupport && kind !== 'entity') return false
 
+  // Hotel/shop organisation roles do not belong in the laundry staff workspace
+  // unless they have an explicit ACTIVE laundry membership (multi-org) and are
+  // operating in that laundry context.
+  if (ENTITY_ONLY_ROLES.has(role) && !isPlatformAdmin(user) && kind !== 'entity') {
+    if (!hasActiveLaundryMembership(user)) return false
+  }
+
   // Scope first: a platform-only session is confined to the platform surface,
   // and a tenant-only screen is closed to a full platform administrator.
   if (spec.platformOnly && !isPlatformAdmin(user)) return false
@@ -182,13 +206,16 @@ export function landingPathFor(user: User | null | undefined, support: SupportSt
   if (entityPath) return entityPath
   if (isPlatformOnly(user, support)) return '/laundries'
 
+  const role = roleOf(user)
+  if (ENTITY_ONLY_ROLES.has(role) && !isPlatformAdmin(user) && supportKind(support) !== 'entity' && !hasActiveLaundryMembership(user)) {
+    return '/login'
+  }
+
   const candidates: { path: string; spec: AccessSpec }[] = [
     { path: '/today', spec: {} },
     { path: '/dashboard', spec: {} },
     { path: '/management', spec: {} },
     { path: '/profile', spec: {} },
   ]
-  // Note: landingPathFor doesn't have overrides context; callers should be careful.
-  // For now, keep simple.
-  return candidates.find((c) => canAccess(user, c.spec, support))?.path ?? '/profile'
+  return candidates.find((c) => canAccess(user, c.spec, support))?.path ?? '/login'
 }
