@@ -61,7 +61,7 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
                   className={cn(
                     'truncate',
                     isLast
-                      ? 'max-w-[220px] truncate rounded bg-[var(--surface-2)] px-1.5 py-0.5 font-medium text-[var(--text-secondary)]'
+                      ? 'min-w-0 max-w-full truncate rounded bg-[var(--surface-2)] px-1.5 py-0.5 font-medium text-[var(--text-secondary)]'
                       : 'text-[var(--text-muted)]',
                   )}
                 >

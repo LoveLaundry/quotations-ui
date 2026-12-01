@@ -115,7 +115,7 @@ export function StatCard({
         {icon && (
           <span
             className={cn(
-              'flex size-7 shrink-0 items-center justify-center rounded-sm [&_svg]:size-4',
+              'flex size-10 shrink-0 items-center justify-center rounded-sm [&_svg]:size-4',
               ICON_CHIP[resolved],
               ICON_TONE[resolved],
             )}
@@ -183,10 +183,10 @@ export function StatCardSkeleton({ count = 5 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-xs)]"
+          className="stat-card glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-xs)] sm:px-4 sm:py-3.5"
         >
-          <Skeleton className="h-3 w-1/2" />
-          <Skeleton className="mt-2 h-6 w-3/4" />
+          <Skeleton className="h-3.5 w-1/2" />
+          <Skeleton className="mt-1 h-6 w-3/4" />
         </div>
       ))}
     </div>

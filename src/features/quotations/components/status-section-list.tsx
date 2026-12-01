@@ -15,7 +15,7 @@ export interface StatusSection<T> {
 const toneMap: Record<string, { bg: string; text: string; border: string }> = {
     blue: { bg: 'bg-[var(--surface-2)] text-[var(--brand-text)] border-[var(--border)]', text: 'text-[var(--brand-text)]', border: 'border-[var(--border)]' },
     green: { bg: 'bg-[var(--success-soft)] text-[var(--success-text)] border-[var(--success-border)]', text: 'text-[var(--success-text)]', border: 'border-[var(--success-border)]' },
-    amber: { bg: 'bg-[var(--danger-soft)] text-[var(--danger-text)] border-[var(--danger-border)]', text: 'text-[var(--danger-text)]', border: 'border-[var(--danger-border)]' },
+    amber: { bg: 'bg-[var(--warning-soft)] text-[var(--warning-text)] border-[var(--warning-border)]', text: 'text-[var(--warning-text)]', border: 'border-[var(--warning-border)]' },
     red: { bg: 'bg-[var(--danger-soft)] text-[var(--danger-text)] border-[var(--danger-border)]', text: 'text-[var(--danger-text)]', border: 'border-[var(--danger-border)]' },
     gray: { bg: 'bg-[var(--surface-2)] text-[var(--text-primary)] border-[var(--border)]', text: 'text-[var(--text-primary)]', border: 'border-[var(--border)]' },
 }

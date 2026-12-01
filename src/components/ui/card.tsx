@@ -64,7 +64,7 @@ export function CardFooter({ className, ...props }: React.HTMLAttributes<HTMLDiv
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-[var(--border)] bg-[var(--surface-2)] px-4 py-3',
+        'flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-[var(--border)] px-4 py-3',
         className,
       )}
       {...props}
