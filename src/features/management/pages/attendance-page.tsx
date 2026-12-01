@@ -150,6 +150,8 @@ export default function AttendancePage() {
     mutationFn: (data: any) => attendanceApi.create(selectedEmp, data),
     onSuccess: () => {
       toast.success('Attendance saved')
+      setEditDate(null)
+      setQuickDate(null)
       invalidateResource(qc, 'attendance')
     },
     onError: (e: any) => toast.error(e.response?.data?.detail || 'Failed to save attendance'),
@@ -296,9 +298,9 @@ export default function AttendancePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {viewMode === 'single' && (
             <div>
-              <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Employee</label>
+              <label className="text-sm font-medium text-[var(--text-muted)]">Employee</label>
               <select value={selectedEmp} onChange={e => { setSelectedEmp(e.target.value); setPickedDates(new Set()) }}
-                className="w-full mt-1 px-3 py-2 border rounded-lg text-sm">
+                className="w-full mt-1 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">
                 <option value="">Select Employee</option>
                 {employees.filter((e: any) => e.is_active && e.attendance_required !== false).map((e: any) => (
                   <option key={e.id} value={e.id}>{e.name} ({e.salary_type || 'MONTHLY'})</option>
@@ -307,16 +309,16 @@ export default function AttendancePage() {
             </div>
           )}
           <div>
-            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Year</label>
+            <label className="text-sm font-medium text-[var(--text-muted)]">Year</label>
             <input type="number" value={year}
               onChange={e => { setYear(Number(e.target.value)); setPickedDates(new Set()) }}
-              className="w-full mt-1 px-3 py-2 border rounded-lg text-sm" />
+              className="w-full mt-1 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Month</label>
+            <label className="text-sm font-medium text-[var(--text-muted)]">Month</label>
             <select value={month}
               onChange={e => { setMonth(Number(e.target.value)); setPickedDates(new Set()) }}
-              className="w-full mt-1 px-3 py-2 border rounded-lg text-sm">
+              className="w-full mt-1 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">
               {['January','February','March','April','May','June','July','August','September','October','November','December'].map((m, i) => (
                 <option key={i + 1} value={i + 1}>{m}</option>
               ))}
@@ -325,6 +327,15 @@ export default function AttendancePage() {
         </div>
 
         {viewMode === 'single' ? (<>
+        {!selectedEmp ? (
+          <EmptyState
+            bare
+            kind="search"
+            title="Select an employee"
+            description="Choose an employee to view and mark their monthly attendance."
+          />
+        ) : (
+        <>
         <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
           <div onKeyDown={grid.handleKeyDown} className="grid grid-cols-7 gap-px bg-[var(--border)] min-w-[640px]">
             {DAY_NAMES.map(dn => (
@@ -347,8 +358,10 @@ export default function AttendancePage() {
                 : 'bg-[var(--surface)]'
               return (
                 <div key={d} onClick={() => togglePick(d)}
+                  onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); togglePick(d) } }}
                   ref={grid.registerCell(Math.floor(i / 7), i % 7)} tabIndex={0}
-                  className={`${cellBg} min-h-24 p-2 cursor-pointer flex flex-col gap-1.5 border-0 ${picked ? 'ring-2 ring-[var(--brand)] ring-inset' : ''} ${isToday ? 'ring-2 ring-[var(--danger)] ring-inset' : ''}`}>
+                  aria-label={`${d}${rec ? `, ${STATUS_LABEL[rec.status] || rec.status}` : ', no record'}${picked ? ', selected' : ''}`}
+                  className={`${cellBg} min-h-24 p-2 cursor-pointer flex flex-col gap-1.5 border-0 outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${picked ? 'ring-2 ring-[var(--brand)] ring-inset' : ''} ${isToday ? 'ring-2 ring-[var(--danger)] ring-inset' : ''}`}>
                   <div className="flex items-center justify-between gap-1">
                     <span className={`inline-flex min-w-6 items-center justify-center text-[13px] font-semibold leading-none ${isToday ? 'rounded-full bg-[var(--danger)] px-1.5 py-1 text-white' : 'text-[var(--text-primary)]'}`}>
                       {Number(d.slice(8))}
@@ -418,6 +431,8 @@ export default function AttendancePage() {
             <span key={s} className={`px-2 py-0.5 rounded-full font-medium ${STATUS_STYLE[s]}`}>{STATUS_LABEL[s]}</span>
           ))}
         </div>
+        </>
+        )}
         </>) : (
         <div className="space-y-5">
           {activeStaff.length === 0 ? (
@@ -430,7 +445,7 @@ export default function AttendancePage() {
           ) : (
             <>
               {/* Month summary per employee */}
-              <div className="overflow-x-auto rounded-xl border">
+              <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-[var(--text-muted)] border-b border-[var(--border)] bg-[var(--surface-2)]">
@@ -545,49 +560,49 @@ export default function AttendancePage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Status</label>
+              <label className="text-sm font-medium text-[var(--text-muted)]">Status</label>
               <select value={editForm.status} onChange={e => setEditForm({ ...editForm, status: e.target.value })}
-                className="w-full mt-1 px-3 py-2 border rounded-lg text-sm">
+                className="w-full mt-1 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">
                 {STATUSES.map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
               </select>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Overtime (hrs)</label>
+                <label className="text-sm font-medium text-[var(--text-muted)]">Overtime (hrs)</label>
                 <input type="number" step="0.5" value={editForm.overtime_hours}
                   onChange={e => setEditForm({ ...editForm, overtime_hours: Number(e.target.value) || 0 })}
-                  className="w-full mt-1 px-3 py-2 border rounded-lg text-sm" />
+                  className="w-full mt-1 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Check-in</label>
+                <label className="text-sm font-medium text-[var(--text-muted)]">Check-in</label>
                 <input type="time" value={editForm.check_in_time}
                   onChange={e => setEditForm({ ...editForm, check_in_time: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border rounded-lg text-sm" />
+                  className="w-full mt-1 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Check-out</label>
+                <label className="text-sm font-medium text-[var(--text-muted)]">Check-out</label>
                 <input type="time" value={editForm.check_out_time}
                   onChange={e => setEditForm({ ...editForm, check_out_time: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border rounded-lg text-sm" />
+                  className="w-full mt-1 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
               </div>
               <div />
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Notes</label>
+              <label className="text-sm font-medium text-[var(--text-muted)]">Notes</label>
               <input value={editForm.notes}
                 onChange={e => setEditForm({ ...editForm, notes: e.target.value })}
-                className="w-full mt-1 px-3 py-2 border rounded-lg text-sm" placeholder="Optional notes" />
+                className="w-full mt-1 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" placeholder="Optional notes" />
             </div>
 
             <div className="flex items-center gap-2 pt-2">
               <button onClick={saveEdit}
                 disabled={updateMut.isPending || createMut.isPending}
-                className="flex-1 px-4 py-2 bg-[var(--danger)] text-white rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50">
+                className="flex-1 px-4 py-2 bg-[var(--brand)] text-white rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50">
                 Save
               </button>
               {byDate[editDate]?.id && (
@@ -633,14 +648,14 @@ export default function AttendancePage() {
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2 pt-1 border-t">
-              <label className="text-xs text-gray-500">OT hrs</label>
+            <div className="flex items-center gap-2 pt-2 border-t border-[var(--border)]">
+              <label className="text-xs text-[var(--text-muted)]">OT hrs</label>
               <input type="number" step="0.5" min="0" value={quickOt}
                 onChange={e => setQuickOt(Number(e.target.value) || 0)}
-                className="w-20 px-2 py-1 border rounded-lg text-sm" />
+                className="w-20 px-2 py-1 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
               <button
                 onClick={() => { setEditDate(quickDate); setEditForm({ status: 'PRESENT', overtime_hours: quickOt || 0, check_in_time: '', check_out_time: '', notes: '' }); setQuickDate(null) }}
-                className="ml-auto text-xs text-zinc-800 hover:underline">
+                className="ml-auto text-xs text-[var(--brand-text)] hover:underline">
                 Detailed…
               </button>
             </div>
