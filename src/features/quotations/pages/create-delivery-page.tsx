@@ -60,7 +60,7 @@ function todayLocal(): string {
 }
 
 const inputClass =
-    'h-10 w-full rounded-lg border border-[var(--border)] bg-white px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10 shadow-sm transition'
+    'h-10 w-full rounded-lg border border-[var(--border)] bg-white px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10 transition'
 const labelClass = 'block text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)] mb-1.5'
 
 function itemKey(name: string, spec: string) {
@@ -453,7 +453,7 @@ export default function CreateDeliveryPage() {
                                     value={search}
                                     onChange={e => setSearch(e.target.value)}
                                     placeholder="Search by client name…"
-                                    className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-8 text-[13px] outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10 shadow-sm"
+                                    className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-8 text-[13px] outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10"
                                 />
                                 {search && (
                                     <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)] cursor-pointer">

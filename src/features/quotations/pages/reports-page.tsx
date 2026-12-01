@@ -269,7 +269,7 @@ function ClientSearch() {
             value={input}
             onChange={e => setInput(e.target.value)}
             placeholder="Enter client / hotel name…"
-            className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-3 text-[13px] outline-none focus:border-[var(--danger)] focus:ring-2 focus:ring-[var(--danger)]/10 shadow-sm"
+            className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-3 text-[13px] outline-none focus:border-[var(--danger)] focus:ring-2 focus:ring-[var(--danger)]/10"
           />
           <datalist id="client-list">
             {clientNames.map(name => (

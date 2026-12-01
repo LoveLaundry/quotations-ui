@@ -359,7 +359,7 @@ export default function DeliveriesPage() {
                             value={searchInput}
                             onChange={event => setSearchInput(event.target.value)}
                             placeholder={`Search ${hotel ? hotel : 'all hotels'} by delivery no., item, person…`}
-                            className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-8 text-[13px] text-[var(--text-primary)] shadow-sm outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10"
+                            className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-8 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10"
                         />
                         {searchInput && (
                             <button
@@ -393,7 +393,7 @@ export default function DeliveriesPage() {
                             <select
                                 value={gpFilter}
                                 onChange={event => setGpFilter(event.target.value)}
-                                className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-[var(--border)] bg-white pl-9 pr-3 text-[13px] text-[var(--text-primary)] shadow-sm outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10"
+                                className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-[var(--border)] bg-white pl-9 pr-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10"
                             >
                                 <option value="">All Gate Passes</option>
                                 {gpOptions.map(gp => (
@@ -408,7 +408,7 @@ export default function DeliveriesPage() {
                                 value={dateFrom}
                                 onChange={event => setDateFrom(event.target.value)}
                                 aria-label="Delivered from"
-                                className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-3 text-[13px] text-[var(--text-primary)] shadow-sm outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10"
+                                className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10"
                             />
                         </div>
                         <div className="relative">
@@ -418,7 +418,7 @@ export default function DeliveriesPage() {
                                 value={dateTo}
                                 onChange={event => setDateTo(event.target.value)}
                                 aria-label="Delivered to"
-                                className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-3 text-[13px] text-[var(--text-primary)] shadow-sm outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10"
+                                className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--success)] focus:ring-2 focus:ring-[var(--success)]/10"
                             />
                         </div>
                     </div>

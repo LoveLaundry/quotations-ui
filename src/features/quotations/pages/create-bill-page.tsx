@@ -69,7 +69,7 @@ export default function CreateBillPage() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search quotations by client or title…"
-              className="h-11 w-full rounded-xl border border-[var(--border)] bg-white pl-10 pr-9 text-[14px] text-[var(--text-primary)] outline-none focus:border-[var(--danger)] focus:ring-2 focus:ring-[var(--danger)]/10 shadow-sm"
+              className="h-11 w-full rounded-xl border border-[var(--border)] bg-white pl-10 pr-9 text-[14px] text-[var(--text-primary)] outline-none focus:border-[var(--danger)] focus:ring-2 focus:ring-[var(--danger)]/10"
             />
             {search && (
               <button

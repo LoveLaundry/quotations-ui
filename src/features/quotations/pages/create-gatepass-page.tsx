@@ -387,7 +387,7 @@ export default function CreateGatePassPage() {
     }
 
     const inputClass =
-        'h-10 w-full rounded-lg border border-[var(--border)] bg-white px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/10 shadow-sm transition'
+        'h-10 w-full rounded-lg border border-[var(--border)] bg-white px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/10 transition'
 
     const labelClass = 'block text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)] mb-1.5'
 
@@ -480,7 +480,7 @@ export default function CreateGatePassPage() {
                                         value={quotationSearch}
                                         onChange={e => setQuotationSearch(e.target.value)}
                                         placeholder="Search by client or title…"
-                                        className="h-10 w-full rounded-lg border border-[var(--border)] bg-white px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--danger)] focus:ring-2 focus:ring-[var(--danger)]/10 shadow-sm transition"
+                                        className="h-10 w-full rounded-lg border border-[var(--border)] bg-white px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--danger)] focus:ring-2 focus:ring-[var(--danger)]/10 transition"
                                         autoFocus
                                     />
                                 </div>

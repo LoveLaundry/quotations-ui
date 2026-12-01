@@ -311,7 +311,7 @@ export default function HotelLinenFlowPage() {
               if (e.key === 'Enter') setHotelSearch(searchInput.trim())
             }}
             placeholder="Search hotel…"
-            className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-8 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/10 shadow-sm"
+            className="h-10 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-8 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/10"
           />
           {searchInput && (
             <button
@@ -326,7 +326,7 @@ export default function HotelLinenFlowPage() {
         <select
           value={period}
           onChange={e => setPeriod(e.target.value as Period)}
-          className="h-10 appearance-none rounded-lg border border-[var(--border)] bg-white px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/10 shadow-sm cursor-pointer"
+          className="h-10 appearance-none rounded-lg border border-[var(--border)] bg-white px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/10 cursor-pointer"
         >
           <option value="all">All time</option>
           <option value="month">This month</option>
