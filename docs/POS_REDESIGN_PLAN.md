@@ -67,6 +67,10 @@ entry, Ctrl/Cmd+S → save; help overlay added. Remaining: F8 hold/resume.
 4. **F8 hold/resume — DONE this batch.** Held carts persist via
    `ll-pos-held-carts-v1`; F8 holds the current order (clears to new draft); header
    "Hold cart" opens a resume/discard dialog; resume restores the parked draft.
+5. **POS fast-entry search — DONE this batch.** Instant item search (Search/X icon,
+   clear) + derived category chips (All + categories) filter the product grid via
+   `visibleItems`; no-match state shows a contextual message. Barcode scan remains a
+   follow-up (camera/USB peripheral integration).
 
 ## Phase 5 — Money + calculation layer
 
