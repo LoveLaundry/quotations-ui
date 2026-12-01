@@ -10,5 +10,5 @@ import { AccessRoute } from './access-route'
  * `ROLE_CAPABILITIES` in laundry-management/src/auth_helper.py.
  */
 export function ManagerRoute() {
-  return <AccessRoute spec={{ adminOnly: true }} />
+ return <AccessRoute spec={{ adminOnly: true }} />
 }

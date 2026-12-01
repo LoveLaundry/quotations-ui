@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
-  Eye,
-  EyeOff as EyeSlash,
-  ArrowRight,
+ Eye,
+ EyeOff as EyeSlash,
+ ArrowRight,
 } from 'lucide-react'
 import { useAuth } from '../../../context/AuthContext'
 import { authService } from '../services/auth.service'
@@ -13,10 +13,10 @@ import { Input } from '../../../components/ui/input'
 import { Field } from '../../../components/ui/field'
 import { FormMessage } from '../../../components/ui/form-message'
 import {
-  ClientTypeBadge, FormErrorSummary, PasswordStrengthMeter,
+ ClientTypeBadge, FormErrorSummary, PasswordStrengthMeter,
 } from '../../feature-pack/components'
 import {
-  normalizeError, validateRegistration, type FieldErrors,
+ normalizeError, validateRegistration, type FieldErrors,
 } from '../../feature-pack/utils'
 
 /**
@@ -28,334 +28,334 @@ import {
  * hears what is wrong without the form growing a second copy of each message.
  */
 export default function LoginPage() {
-  const { login } = useAuth()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const errorRef = useRef<HTMLDivElement>(null)
-  const usernameRef = useRef<HTMLInputElement>(null)
+ const { login } = useAuth()
+ const navigate = useNavigate()
+ const location = useLocation()
+ const errorRef = useRef<HTMLDivElement>(null)
+ const usernameRef = useRef<HTMLInputElement>(null)
 
-  const [mode, setMode] = useState<'signin' | 'setup'>('signin')
-  const [username, setUsername] = useState('')
-  const [displayName, setDisplayName] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirm, setConfirm] = useState('')
-  const [showPw, setShowPw] = useState(false)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [attempted, setAttempted] = useState(false)
+ const [mode, setMode] = useState<'signin' | 'setup'>('signin')
+ const [username, setUsername] = useState('')
+ const [displayName, setDisplayName] = useState('')
+ const [password, setPassword] = useState('')
+ const [confirm, setConfirm] = useState('')
+ const [showPw, setShowPw] = useState(false)
+ const [error, setError] = useState('')
+ const [loading, setLoading] = useState(false)
+ const [attempted, setAttempted] = useState(false)
 
-  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/'
+ const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/'
 
-  const fieldErrors = useMemo<FieldErrors>(() => {
-    if (mode === 'setup') {
-      return validateRegistration({ username, displayName, password, confirm })
-    }
-    const errors: FieldErrors = {}
-    if (!username.trim()) errors.username = 'Enter your username.'
-    if (!password) errors.password = 'Enter your password.'
-    return errors
-  }, [mode, username, displayName, password, confirm])
+ const fieldErrors = useMemo<FieldErrors>(() => {
+ if (mode === 'setup') {
+ return validateRegistration({ username, displayName, password, confirm })
+ }
+ const errors: FieldErrors = {}
+ if (!username.trim()) errors.username = 'Enter your username.'
+ if (!password) errors.password = 'Enter your password.'
+ return errors
+ }, [mode, username, displayName, password, confirm])
 
-  const validationErrors = useMemo(
-    () => Object.values(fieldErrors).filter((message): message is string => Boolean(message)),
-    [fieldErrors],
-  )
+ const validationErrors = useMemo(
+ () => Object.values(fieldErrors).filter((message): message is string => Boolean(message)),
+ [fieldErrors],
+ )
 
-  useEffect(() => {
-    if (error) errorRef.current?.focus()
-  }, [error])
+ useEffect(() => {
+ if (error) errorRef.current?.focus()
+ }, [error])
 
-  const switchMode = (next: 'signin' | 'setup') => {
-    setMode(next)
-    setError('')
-    setPassword('')
-    setConfirm('')
-    setDisplayName('')
-    setAttempted(false)
-  }
+ const switchMode = (next: 'signin' | 'setup') => {
+ setMode(next)
+ setError('')
+ setPassword('')
+ setConfirm('')
+ setDisplayName('')
+ setAttempted(false)
+ }
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    setAttempted(true)
-    setError('')
+ const handleSubmit = async (e: FormEvent) => {
+ e.preventDefault()
+ setAttempted(true)
+ setError('')
 
-    // Keep the primary action enabled: a disabled button explains nothing on a
-    // fresh database, where setup is the only way in. The summary does that.
-    if (validationErrors.length > 0) {
-      usernameRef.current?.focus()
-      return
-    }
+ // Keep the primary action enabled: a disabled button explains nothing on a
+ // fresh database, where setup is the only way in. The summary does that.
+ if (validationErrors.length > 0) {
+ usernameRef.current?.focus()
+ return
+ }
 
-    setLoading(true)
-    try {
-      if (mode === 'setup') {
-        const res = await authService.bootstrap({
-          auth_id: username.trim(),
-          user_name: displayName.trim() || username.trim(),
-          password,
-        })
-        login(res.access_token, res.user)
-        navigate(from, { replace: true })
-        return
-      }
-      const res = await authService.login({ username: username.trim(), password })
-      login(res.access_token, res.user)
+ setLoading(true)
+ try {
+ if (mode === 'setup') {
+ const res = await authService.bootstrap({
+ auth_id: username.trim(),
+ user_name: displayName.trim() || username.trim(),
+ password,
+ })
+ login(res.access_token, res.user)
+ navigate(from, { replace: true })
+ return
+ }
+ const res = await authService.login({ username: username.trim(), password })
+ login(res.access_token, res.user)
 
-      // A platform administrator has no tenant dashboards to land on.
-      const platformSession =
-        res.user?.platform_admin === true ||
-        String(res.user?.role_id ?? '').toUpperCase() === 'PLATFORM_ADMIN'
-      navigate(platformSession && from === '/' ? '/laundries' : from, { replace: true })
-    } catch (err: unknown) {
-      const status = err && typeof err === 'object'
-        ? ((err as { response?: { status?: number }; status?: number }).response?.status ??
-           (err as { status?: number }).status)
-        : undefined
-      if (mode === 'setup' && status === 403) {
-        setError('An admin already exists — sign in instead.')
-      } else if (mode === 'setup' && (status === 404 || status === 405)) {
-        setError('Server update is still deploying — wait a minute and try again.')
-      } else {
-        setError(normalizeError(err, 'Invalid username or password'))
-      }
-      // Put focus back where the correction happens.
-      usernameRef.current?.select()
-    } finally {
-      setLoading(false)
-    }
-  }
+ // A platform administrator has no tenant dashboards to land on.
+ const platformSession =
+ res.user?.platform_admin === true ||
+ String(res.user?.role_id ?? '').toUpperCase() === 'PLATFORM_ADMIN'
+ navigate(platformSession && from === '/' ? '/laundries' : from, { replace: true })
+ } catch (err: unknown) {
+ const status = err && typeof err === 'object'
+ ? ((err as { response?: { status?: number }; status?: number }).response?.status ??
+ (err as { status?: number }).status)
+ : undefined
+ if (mode === 'setup' && status === 403) {
+ setError('An admin already exists — sign in instead.')
+ } else if (mode === 'setup' && (status === 404 || status === 405)) {
+ setError('Server update is still deploying — wait a minute and try again.')
+ } else {
+ setError(normalizeError(err, 'Invalid username or password'))
+ }
+ // Put focus back where the correction happens.
+ usernameRef.current?.select()
+ } finally {
+ setLoading(false)
+ }
+ }
 
-  return (
-    <div className="relative flex min-h-dvh flex-col bg-[var(--bg)]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[440px]"
-        style={{
-          background:
-            'radial-gradient(58% 100% at 50% 0%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 72%)',
-        }}
-      />
-      <main
-        id="main-content"
-        tabIndex={-1}
-        aria-label="Sign in"
-        className="relative flex flex-1 items-center justify-center px-4 py-10 sm:px-6"
-      >
-        <div className="w-full max-w-[400px]">
-          <div className="mb-7 flex justify-center">
-            <Logo size="lg" />
-          </div>
+ return (
+ <div className="relative flex min-h-dvh flex-col bg-[var(--bg)]">
+ <div
+ aria-hidden
+ className="pointer-events-none absolute inset-x-0 top-0 h-[440px]"
+ style={{
+ background:
+ 'radial-gradient(58% 100% at 50% 0%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 72%)',
+ }}
+ />
+ <main
+ id="main-content"
+ tabIndex={-1}
+ aria-label="Sign in"
+ className="relative flex flex-1 items-center justify-center px-4 py-10 sm:px-6"
+ >
+ <div className="w-full max-w-[400px]">
+ <div className="mb-7 flex justify-center">
+ <Logo size="lg" />
+ </div>
 
-          <div className="route-enter rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-sm)] sm:p-7">
-            <div className="mb-5">
-              <h1 className="text-[19px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                {mode === 'setup' ? 'Create admin account' : 'Sign in'}
-              </h1>
-              <p className="mt-1 text-[13px] text-[var(--text-muted)]">
-                {mode === 'setup'
-                  ? 'First-time setup. Works once — afterwards sign in instead.'
-                  : 'Use the account your administrator gave you.'}
-              </p>
-              <div className="mt-2.5">
-                <ClientTypeBadge />
-              </div>
-            </div>
+ <div className="route-enter rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-sm)] sm:p-7">
+ <div className="mb-5">
+ <h1 className="text-[19px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+ {mode === 'setup' ? 'Create admin account' : 'Sign in'}
+ </h1>
+ <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+ {mode === 'setup'
+ ? 'First-time setup. Works once — afterwards sign in instead.'
+ : 'Use the account your administrator gave you.'}
+ </p>
+ <div className="mt-2.5">
+ <ClientTypeBadge />
+ </div>
+ </div>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <Field
-                id="username"
-                label={mode === 'setup' ? 'Admin username' : 'Username or email'}
-                hint={attempted || error ? undefined : mode === 'setup' ? 'At least 3 characters.' : 'Case-insensitive.'}
-                error={attempted ? fieldErrors.username : undefined}
-                required
-              >
-                <Input
-                  ref={usernameRef}
-                  id="username"
-                  name="username"
-                  type="text"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  placeholder="e.g. dulshan"
-                  value={username}
-                  onChange={(e) => {
-                    setUsername(e.target.value)
-                    if (error) setError('')
-                  }}
-                  required
-                  autoFocus
-                  invalid={Boolean(error) || Boolean(attempted && fieldErrors.username)}
-                  className="h-10"
-                />
-              </Field>
+ <form onSubmit={handleSubmit} noValidate className="space-y-4">
+ <Field
+ id="username"
+ label={mode === 'setup' ? 'Admin username' : 'Username or email'}
+ hint={attempted || error ? undefined : mode === 'setup' ? 'At least 3 characters.' : 'Case-insensitive.'}
+ error={attempted ? fieldErrors.username : undefined}
+ required
+ >
+ <Input
+ ref={usernameRef}
+ id="username"
+ name="username"
+ type="text"
+ autoComplete="username"
+ autoCapitalize="none"
+ spellCheck={false}
+ placeholder="e.g. dulshan"
+ value={username}
+ onChange={(e) => {
+ setUsername(e.target.value)
+ if (error) setError('')
+ }}
+ required
+ autoFocus
+ invalid={Boolean(error) || Boolean(attempted && fieldErrors.username)}
+ className="h-10"
+ />
+ </Field>
 
-              {mode === 'setup' && (
-                <Field
-                  id="displayName"
-                  label="Display name"
-                  error={attempted ? fieldErrors.displayName : undefined}
-                  required
-                >
-                  <Input
-                    id="displayName"
-                    name="displayName"
-                    type="text"
-                    autoComplete="nickname"
-                    placeholder="e.g. Company Owner"
-                    value={displayName}
-                    onChange={(e) => {
-                      setDisplayName(e.target.value)
-                      if (error) setError('')
-                    }}
-                    required
-                    invalid={Boolean(attempted && fieldErrors.displayName)}
-                    className="h-10"
-                  />
-                </Field>
-              )}
+ {mode === 'setup' && (
+ <Field
+ id="displayName"
+ label="Display name"
+ error={attempted ? fieldErrors.displayName : undefined}
+ required
+ >
+ <Input
+ id="displayName"
+ name="displayName"
+ type="text"
+ autoComplete="nickname"
+ placeholder="e.g. Company Owner"
+ value={displayName}
+ onChange={(e) => {
+ setDisplayName(e.target.value)
+ if (error) setError('')
+ }}
+ required
+ invalid={Boolean(attempted && fieldErrors.displayName)}
+ className="h-10"
+ />
+ </Field>
+ )}
 
-              <Field
-                id="password"
-                label={mode === 'setup' ? 'Password (min 8 characters)' : 'Password'}
-                error={attempted ? fieldErrors.password : undefined}
-                required
-              >
-                <div className="relative">
-                  <Input
-                    id="password"
-                    name="password"
-                    type={showPw ? 'text' : 'password'}
-                    autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value)
-                      if (error) setError('')
-                    }}
-                    required
-                    invalid={Boolean(error) || Boolean(attempted && fieldErrors.password)}
-                    className="h-10 pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPw((v) => !v)}
-                    aria-label={showPw ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPw}
-                    className="absolute top-1/2 right-1 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-[var(--text-faint)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-                  >
-                    {showPw ? <EyeSlash size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-                  </button>
-                </div>
-                {mode === 'setup' && <PasswordStrengthMeter password={password} />}
-              </Field>
+ <Field
+ id="password"
+ label={mode === 'setup' ? 'Password (min 8 characters)' : 'Password'}
+ error={attempted ? fieldErrors.password : undefined}
+ required
+ >
+ <div className="relative">
+ <Input
+ id="password"
+ name="password"
+ type={showPw ? 'text' : 'password'}
+ autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
+ placeholder="Enter your password"
+ value={password}
+ onChange={(e) => {
+ setPassword(e.target.value)
+ if (error) setError('')
+ }}
+ required
+ invalid={Boolean(error) || Boolean(attempted && fieldErrors.password)}
+ className="h-10 pr-10"
+ />
+ <button
+ type="button"
+ onClick={() => setShowPw((v) => !v)}
+ aria-label={showPw ? 'Hide password' : 'Show password'}
+ aria-pressed={showPw}
+ className="absolute top-1/2 right-1 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-[var(--text-faint)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+ >
+ {showPw ? <EyeSlash size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+ </button>
+ </div>
+ {mode === 'setup' && <PasswordStrengthMeter password={password} />}
+ </Field>
 
-              {mode === 'setup' && (
-                <Field
-                  id="confirm"
-                  label="Confirm password"
-                  error={attempted ? fieldErrors.confirm : undefined}
-                  required
-                >
-                  <Input
-                    id="confirm"
-                    name="confirm"
-                    type={showPw ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    placeholder="Repeat the password"
-                    value={confirm}
-                    onChange={(e) => {
-                      setConfirm(e.target.value)
-                      if (error) setError('')
-                    }}
-                    required
-                    invalid={Boolean(attempted && fieldErrors.confirm)}
-                    className="h-10"
-                  />
-                </Field>
-              )}
+ {mode === 'setup' && (
+ <Field
+ id="confirm"
+ label="Confirm password"
+ error={attempted ? fieldErrors.confirm : undefined}
+ required
+ >
+ <Input
+ id="confirm"
+ name="confirm"
+ type={showPw ? 'text' : 'password'}
+ autoComplete="new-password"
+ placeholder="Repeat the password"
+ value={confirm}
+ onChange={(e) => {
+ setConfirm(e.target.value)
+ if (error) setError('')
+ }}
+ required
+ invalid={Boolean(attempted && fieldErrors.confirm)}
+ className="h-10"
+ />
+ </Field>
+ )}
 
-              <FormErrorSummary errors={attempted ? validationErrors : []} />
+ <FormErrorSummary errors={attempted ? validationErrors : []} />
 
-              {error ? (
-                <FormMessage
-                  ref={errorRef}
-                  tone="danger"
-                  role="alert"
-                  heading="Sign-in error"
-                  title="We couldn't complete that request:"
-                >
-                  <p className="form-message__text">{error}</p>
-                </FormMessage>
-              ) : null}
+ {error ? (
+ <FormMessage
+ ref={errorRef}
+ tone="danger"
+ role="alert"
+ heading="Sign-in error"
+ title="We couldn't complete that request:"
+ >
+ <p className="form-message__text">{error}</p>
+ </FormMessage>
+ ) : null}
 
-              <Button
-                id="login-submit"
-                type="submit"
-                variant="primary"
-                loading={loading}
-                className="mt-2 w-full"
-                size="lg"
-              >
-                {loading ? (mode === 'setup' ? 'Creating admin' : 'Signing in') : mode === 'setup' ? 'Create admin & sign in' : 'Sign in'}
-              </Button>
+ <Button
+ id="login-submit"
+ type="submit"
+ variant="primary"
+ loading={loading}
+ className="mt-2 w-full"
+ size="lg"
+ >
+ {loading ? (mode === 'setup' ? 'Creating admin' : 'Signing in') : mode === 'setup' ? 'Create admin & sign in' : 'Sign in'}
+ </Button>
 
-              <p className="pt-1 text-center text-[11.5px] text-[var(--text-faint)]">
-                {mode === 'setup' ? (
-                  <>
-                    Already set up?{' '}
-                    <button type="button" onClick={() => switchMode('signin')} className="font-medium text-[var(--brand-text)] hover:underline">
-                      Sign in instead
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    First time here?{' '}
-                    <button type="button" onClick={() => switchMode('setup')} className="font-medium text-[var(--brand-text)] hover:underline">
-                      Create the admin account
-                    </button>
-                  </>
-                )}
-              </p>
+ <p className="pt-1 text-center text-[11.5px] text-[var(--text-faint)]">
+ {mode === 'setup' ? (
+ <>
+ Already set up?{' '}
+ <button type="button" onClick={() => switchMode('signin')} className="font-medium text-[var(--brand-text)] hover:underline">
+ Sign in instead
+ </button>
+ </>
+ ) : (
+ <>
+ First time here?{' '}
+ <button type="button" onClick={() => switchMode('setup')} className="font-medium text-[var(--brand-text)] hover:underline">
+ Create the admin account
+ </button>
+ </>
+ )}
+ </p>
 
-              {mode === 'signin' && (
-                <p className="pt-1 text-center text-[11.5px] text-[var(--text-faint)]">
-                  Password forgotten? Ask an administrator to reset it.
-                </p>
-              )}
-            </form>
-          </div>
+ {mode === 'signin' && (
+ <p className="pt-1 text-center text-[11.5px] text-[var(--text-faint)]">
+ Password forgotten? Ask an administrator to reset it.
+ </p>
+ )}
+ </form>
+ </div>
 
-          {/* Guest pass is a different audience, not a lesser login: it is a
-              separate surface with its own purpose, so it sits outside the
-              credential card. */}
-          <div className="mt-4">
-            <button
-              type="button"
-              onClick={() => navigate('/guest/shop')}
-              className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-left transition-colors duration-100 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-            >
-              <span className="min-w-0">
-                <span className="block text-[13px] font-medium text-[var(--text-primary)]">
-                  Guest bill pass
-                </span>
-                <span className="mt-0.5 block text-[11.5px] text-[var(--text-muted)]">
-                  Look up a bill with a pass code — no account needed.
-                </span>
-              </span>
-              <ArrowRight
-                size={16}
-                aria-hidden
-                className="shrink-0 text-[var(--text-faint)] transition-colors group-hover:text-[var(--text-tertiary)]"
-              />
-            </button>
-          </div>
-        </div>
-      </main>
+ {/* Guest pass is a different audience, not a lesser login: it is a
+ separate surface with its own purpose, so it sits outside the
+ credential card. */}
+ <div className="mt-4">
+ <button
+ type="button"
+ onClick={() => navigate('/guest/shop')}
+ className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-left transition-colors duration-100 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+ >
+ <span className="min-w-0">
+ <span className="block text-[13px] font-medium text-[var(--text-primary)]">
+ Guest bill pass
+ </span>
+ <span className="mt-0.5 block text-[11.5px] text-[var(--text-muted)]">
+ Look up a bill with a pass code — no account needed.
+ </span>
+ </span>
+ <ArrowRight
+ size={16}
+ aria-hidden
+ className="shrink-0 text-[var(--text-faint)] transition-colors group-hover:text-[var(--text-tertiary)]"
+ />
+ </button>
+ </div>
+ </div>
+ </main>
 
-      <footer className="px-4 pb-6 text-center text-[11px] text-[var(--text-faint)]">
-        Love Laundry · Operations system
-      </footer>
-    </div>
-  )
+ <footer className="px-4 pb-6 text-center text-[11px] text-[var(--text-faint)]">
+ Love Laundry · Operations system
+ </footer>
+ </div>
+ )
 }

@@ -7,5 +7,5 @@ import { AccessRoute } from './access-route'
  * registry must never be visible to tenant administrators.
  */
 export function PlatformAdminRoute() {
-  return <AccessRoute spec={{ platformOnly: true }} />
+ return <AccessRoute spec={{ platformOnly: true }} />
 }

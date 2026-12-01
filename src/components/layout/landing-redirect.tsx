@@ -11,6 +11,6 @@ import { usePermissions } from '../../hooks/usePermissions'
  * `landingPathFor` picks the first surface the session may actually open.
  */
 export function LandingRedirect() {
-  const { landingPath } = usePermissions()
-  return <Navigate to={landingPath} replace />
+ const { landingPath } = usePermissions()
+ return <Navigate to={landingPath} replace />
 }

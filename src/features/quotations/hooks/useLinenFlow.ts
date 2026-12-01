@@ -11,9 +11,9 @@ import type { LinenFlowResponse } from '../../../types/operations'
  * here, so selecting a quarter still transferred the whole collection.
  */
 export function useLinenFlow(period: 'all' | 'month' | 'quarter' | 'year' = 'all') {
-    return useQuery<LinenFlowResponse>({
-        queryKey: ['reports', 'linen-flow', period],
-        queryFn: () => reports.linenFlow(period),
-        staleTime: 60_000,
-    })
+ return useQuery<LinenFlowResponse>({
+ queryKey: ['reports', 'linen-flow', period],
+ queryFn: () => reports.linenFlow(period),
+ staleTime: 60_000,
+ })
 }

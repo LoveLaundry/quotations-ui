@@ -13,64 +13,64 @@ import { cn } from '../../lib/utils'
  * fit a narrow screen; everything else gets `min-width` and a local scrollbar.
  */
 export function Table({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
-  return (
-    <TableFrame>
-      <table className={cn('ledger', className)} {...props} />
-    </TableFrame>
-  )
+ return (
+ <TableFrame>
+ <table className={cn('ledger', className)} {...props} />
+ </TableFrame>
+ )
 }
 
 /** Scroll container + edge shadows. Use when composing a table by hand. */
 export function TableFrame({
-  className,
-  children,
-  role = 'region',
-  tabIndex = 0,
-  'aria-label': ariaLabel = 'Scrollable table',
-  ...props
+ className,
+ children,
+ role = 'region',
+ tabIndex = 0,
+ 'aria-label': ariaLabel = 'Scrollable table',
+ ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn('scroll-fade ledger-wrap', className)}
-      role={role}
-      tabIndex={tabIndex}
-      aria-label={ariaLabel}
-      {...props}
-    >
-      {children}
-    </div>
-  )
+ return (
+ <div
+ className={cn('scroll-fade ledger-wrap', className)}
+ role={role}
+ tabIndex={tabIndex}
+ aria-label={ariaLabel}
+ {...props}
+ >
+ {children}
+ </div>
+ )
 }
 
 export function TableHeader({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn(className)} {...props} />
+ return <thead className={cn(className)} {...props} />
 }
 
 export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
-  return <tbody className={cn(className)} {...props} />
+ return <tbody className={cn(className)} {...props} />
 }
 
 export function TableFooter({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
-  return (
-    <tfoot
-      className={cn('border-t-2 border-[var(--border-2)] font-medium', className)}
-      {...props}
-    />
-  )
+ return (
+ <tfoot
+ className={cn('border-t-2 border-[var(--border-2)] font-medium', className)}
+ {...props}
+ />
+ )
 }
 
 export function TableRow({
-  className,
-  interactive,
-  ...props
+ className,
+ interactive,
+ ...props
 }: React.HTMLAttributes<HTMLTableRowElement> & { interactive?: boolean }) {
-  return <tr className={cn(interactive && 'cursor-pointer', className)} {...props} />
+ return <tr className={cn(interactive && 'cursor-pointer', className)} {...props} />
 }
 
 export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) {
-  return <th scope="col" className={cn(className)} {...props} />
+ return <th scope="col" className={cn(className)} {...props} />
 }
 
 export function TableCell({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn(className)} {...props} />
+ return <td className={cn(className)} {...props} />
 }

@@ -1,8 +1,8 @@
 import { cn } from '../../lib/utils'
 
 interface FilterBarProps {
-  children: React.ReactNode
-  className?: string
+ children: React.ReactNode
+ className?: string
 }
 
 /**
@@ -11,18 +11,18 @@ interface FilterBarProps {
  * predictable and the row of chips never doubles in height mid-list.
  */
 export function FilterBar({ children, className }: FilterBarProps) {
-  return (
-    <div
-      role="group"
-      aria-label="Filters"
-      className={cn(
-        'filter-bar scroll-fade -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  )
+ return (
+ <div
+ role="group"
+ aria-label="Filters"
+ className={cn(
+ 'filter-bar scroll-fade -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible',
+ className,
+ )}
+ >
+ {children}
+ </div>
+ )
 }
 
 export { FilterChip } from './filter-chip'

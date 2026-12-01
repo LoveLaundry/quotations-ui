@@ -3,12 +3,12 @@ import { cn } from '../../lib/utils'
 
 /** A plain form label that works with the design tokens used by the UI kit. */
 export const Label = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLLabelElement>>(
-  ({ className, ...props }, ref) => (
-    <label
-      ref={ref}
-      className={cn('text-[12.5px] font-medium text-[var(--text-secondary)]', className)}
-      {...props}
-    />
-  ),
+ ({ className, ...props }, ref) => (
+ <label
+ ref={ref}
+ className={cn('text-[12.5px] font-medium text-[var(--text-secondary)]', className)}
+ {...props}
+ />
+ ),
 )
 Label.displayName = 'Label'

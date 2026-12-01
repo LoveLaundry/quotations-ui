@@ -8,34 +8,34 @@
  */
 
 export function itemKey(name: string, spec?: string | null): string {
-  return `${(name ?? '').trim().toLowerCase()}||${(spec ?? '').trim().toLowerCase()}`
+ return `${(name ?? '').trim().toLowerCase()}||${(spec ?? '').trim().toLowerCase()}`
 }
 
 /** Remove exact duplicates, keeping the first occurrence. */
 export function dedupeBy<T>(items: T[], key: (item: T) => string): T[] {
-  const seen = new Set<string>()
-  const out: T[] = []
-  for (const item of items) {
-    const k = key(item)
-    if (seen.has(k)) continue
-    seen.add(k)
-    out.push(item)
-  }
-  return out
+ const seen = new Set<string>()
+ const out: T[] = []
+ for (const item of items) {
+ const k = key(item)
+ if (seen.has(k)) continue
+ seen.add(k)
+ out.push(item)
+ }
+ return out
 }
 
 /** Merge duplicate rows by summing a numeric field (e.g. quantities). */
 export function mergeBy<T>(items: T[], key: (item: T) => string, merge: (a: T, b: T) => T): T[] {
-  const order: string[] = []
-  const map = new Map<string, T>()
-  for (const item of items) {
-    const k = key(item)
-    const existing = map.get(k)
-    if (existing) map.set(k, merge(existing, item))
-    else {
-      map.set(k, item)
-      order.push(k)
-    }
-  }
-  return order.map(k => map.get(k)!)
+ const order: string[] = []
+ const map = new Map<string, T>()
+ for (const item of items) {
+ const k = key(item)
+ const existing = map.get(k)
+ if (existing) map.set(k, merge(existing, item))
+ else {
+ map.set(k, item)
+ order.push(k)
+ }
+ }
+ return order.map(k => map.get(k)!)
 }

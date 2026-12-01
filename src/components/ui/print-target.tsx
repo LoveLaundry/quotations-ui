@@ -13,18 +13,18 @@ import type { CSSProperties, ReactNode } from 'react'
  * instead of reflowing to the viewport width.
  */
 const hostStyle: CSSProperties = {
-  position: 'fixed',
-  top: 0,
-  left: '-10000px',
-  width: '794px',
-  pointerEvents: 'none',
-  zIndex: -1,
+ position: 'fixed',
+ top: 0,
+ left: '-10000px',
+ width: '794px',
+ pointerEvents: 'none',
+ zIndex: -1,
 }
 
 export function PrintTarget({ children }: { children: ReactNode }) {
-  return (
-    <div aria-hidden="true" style={hostStyle}>
-      {children}
-    </div>
-  )
+ return (
+ <div aria-hidden="true" style={hostStyle}>
+ {children}
+ </div>
+ )
 }

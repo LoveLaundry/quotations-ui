@@ -3,11 +3,11 @@ import { LoadingSpinner } from './loading-spinner'
 import { Skeleton } from './skeleton'
 
 export interface LoaderProps {
-  size?: 'sm' | 'md' | 'lg'
-  text?: string
-  subtext?: string
-  fullScreen?: boolean
-  className?: string
+ size?: 'sm' | 'md' | 'lg'
+ text?: string
+ subtext?: string
+ fullScreen?: boolean
+ className?: string
 }
 
 /**
@@ -18,42 +18,42 @@ export interface LoaderProps {
  * only applies in-page-centred layout; it never tints or covers the shell.
  */
 export function Loader({ size = 'md', text = 'Loading...', subtext, fullScreen = false, className = '' }: LoaderProps) {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className={cn(
-        'flex flex-col items-center justify-center gap-2.5',
-        fullScreen ? 'min-h-[50vh]' : 'py-5',
-        className,
-      )}
-    >
-      <LoadingSpinner size={size} compact announce={false} />
-      {text && <p className="text-[13px] font-medium text-[var(--text)]">{text}</p>}
-      {subtext && <p className="text-[12px] text-[var(--text-muted)]">{subtext}</p>}
-    </div>
-  )
+ return (
+ <div
+ role="status"
+ aria-live="polite"
+ className={cn(
+ 'flex flex-col items-center justify-center gap-2.5',
+ fullScreen ? 'min-h-[50vh]' : 'py-5',
+ className,
+ )}
+ >
+ <LoadingSpinner size={size} compact announce={false} />
+ {text && <p className="text-[13px] font-medium text-[var(--text)]">{text}</p>}
+ {subtext && <p className="text-[12px] text-[var(--text-muted)]">{subtext}</p>}
+ </div>
+ )
 }
 
 /** SkeletonLoader — kept for API compatibility; thin wrapper over Skeleton. */
 export function SkeletonLoader({ count = 5, className = '' }: { count?: number; className?: string }) {
-  return (
-    <div className={cn('space-y-3', className)}>
-      {Array.from({ length: count }).map((_, i) => (
-        <Skeleton key={i} className="h-5 w-full" />
-      ))}
-    </div>
-  )
+ return (
+ <div className={cn('space-y-3', className)}>
+ {Array.from({ length: count }).map((_, i) => (
+ <Skeleton key={i} className="h-5 w-full" />
+ ))}
+ </div>
+ )
 }
 
 export function PageLoader({ text = 'Loading page...', subtext }: { text?: string; subtext?: string }) {
-  return <Loader size="lg" text={text} subtext={subtext} fullScreen />
+ return <Loader size="lg" text={text} subtext={subtext} fullScreen />
 }
 
 export function DataLoader({ text = 'Loading data...' }: { text?: string }) {
-  return <Loader size="md" text={text} fullScreen />
+ return <Loader size="md" text={text} fullScreen />
 }
 
 export function ButtonLoader({ text = 'Processing...' }: { text?: string }) {
-  return <Loader size="sm" text={text} />
+ return <Loader size="sm" text={text} />
 }

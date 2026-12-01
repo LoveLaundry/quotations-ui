@@ -8,24 +8,24 @@ import { canAccess, landingPathFor, roleOf, type AccessSpec } from '../../lib/ac
  * AccessRoute — the single route guard.
  */
 export function AccessRoute({
-  spec,
-  children,
+ spec,
+ children,
 }: {
-  spec: AccessSpec
-  children?: ReactElement
+ spec: AccessSpec
+ children?: ReactElement
 }) {
-  const { user, isAuthenticated, support } = useAuth()
-  const { overrides } = useRouteAccess()
-  const location = useLocation()
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
-  }
+ const { user, isAuthenticated, support } = useAuth()
+ const { overrides } = useRouteAccess()
+ const location = useLocation()
+ if (!isAuthenticated) {
+ return <Navigate to="/login" replace state={{ from: location.pathname }} />
+ }
 
-  const role = roleOf(user)
-  const disabledPaths = overrides?.[role]?.disabled_routes || []
-  if (!canAccess(user, spec, support, { routePath: location.pathname, disabledPaths })) {
-    return <Navigate to={landingPathFor(user, support)} replace />
-  }
+ const role = roleOf(user)
+ const disabledPaths = overrides?.[role]?.disabled_routes || []
+ if (!canAccess(user, spec, support, { routePath: location.pathname, disabledPaths })) {
+ return <Navigate to={landingPathFor(user, support)} replace />
+ }
 
-  return children ?? <Outlet />
+ return children ?? <Outlet />
 }

@@ -10,43 +10,43 @@ import { Input } from './input'
  * row instead of a squeezed, overlapping cluster.
  */
 export function Toolbar({
-  children,
-  className,
-  ...props
+ children,
+ className,
+ ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn(
-        'toolbar flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  )
+ return (
+ <div
+ className={cn(
+ 'toolbar flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2',
+ className,
+ )}
+ {...props}
+ >
+ {children}
+ </div>
+ )
 }
 
 export function ToolbarGroup({
-  children,
-  className,
-  align = 'start',
+ children,
+ className,
+ align = 'start',
 }: {
-  children: React.ReactNode
-  className?: string
-  align?: 'start' | 'end'
+ children: React.ReactNode
+ className?: string
+ align?: 'start' | 'end'
 }) {
-  return (
-    <div
-      className={cn(
-        'flex min-w-0 flex-wrap items-center gap-2',
-        align === 'end' ? 'sm:ml-auto sm:justify-end' : '',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  )
+ return (
+ <div
+ className={cn(
+ 'flex min-w-0 flex-wrap items-center gap-2',
+ align === 'end' ? 'sm:ml-auto sm:justify-end' : '',
+ className,
+ )}
+ >
+ {children}
+ </div>
+ )
 }
 
 /**
@@ -56,57 +56,57 @@ export function ToolbarGroup({
  * keyboard shortcut.
  */
 export function SearchInput({
-  value,
-  onValueChange,
-  placeholder = 'Search…',
-  className,
-  inputRef,
-  onKeyDown,
-  ...rest
+ value,
+ onValueChange,
+ placeholder = 'Search…',
+ className,
+ inputRef,
+ onKeyDown,
+ ...rest
 }: {
-  value: string
-  onValueChange: (v: string) => void
-  placeholder?: string
-  className?: string
-  inputRef?: React.Ref<HTMLInputElement>
-  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>
+ value: string
+ onValueChange: (v: string) => void
+ placeholder?: string
+ className?: string
+ inputRef?: React.Ref<HTMLInputElement>
+ onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
-  return (
-    <div className={cn('relative min-w-0 flex-1 sm:max-w-xs', className)}>
-      <Search
-        className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-[var(--text-faint)]"
-        aria-hidden
-      />
-      <Input
-        ref={inputRef}
-        type="search"
-        role="searchbox"
-        value={value}
-        onChange={(e) => onValueChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && value) {
-            e.stopPropagation()
-            onValueChange('')
-          }
-          onKeyDown?.(e)
-        }}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        hasPrefix
-        hasSuffix
-        className="[&::-webkit-search-cancel-button]:hidden"
-        {...rest}
-      />
-      {value && (
-        <button
-          type="button"
-          onClick={() => onValueChange('')}
-          aria-label="Clear search"
-          className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-xs text-[var(--text-faint)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-        >
-          <X className="size-3.5" aria-hidden />
-        </button>
-      )}
-    </div>
-  )
+ return (
+ <div className={cn('relative min-w-0 flex-1 sm:max-w-xs', className)}>
+ <Search
+ className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-[var(--text-faint)]"
+ aria-hidden
+ />
+ <Input
+ ref={inputRef}
+ type="search"
+ role="searchbox"
+ value={value}
+ onChange={(e) => onValueChange(e.target.value)}
+ onKeyDown={(e) => {
+ if (e.key === 'Escape' && value) {
+ e.stopPropagation()
+ onValueChange('')
+ }
+ onKeyDown?.(e)
+ }}
+ placeholder={placeholder}
+ aria-label={placeholder}
+ hasPrefix
+ hasSuffix
+ className="[&::-webkit-search-cancel-button]:hidden"
+ {...rest}
+ />
+ {value && (
+ <button
+ type="button"
+ onClick={() => onValueChange('')}
+ aria-label="Clear search"
+ className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-xs text-[var(--text-faint)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+ >
+ <X className="size-3.5" aria-hidden />
+ </button>
+ )}
+ </div>
+ )
 }

@@ -3,13 +3,13 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
 interface PaginationProps {
-  total: number
-  limit: number
-  offset: number
-  onChange: (offset: number) => void
-  className?: string
-  /** Noun for the range summary, e.g. "bills". */
-  itemLabel?: string
+ total: number
+ limit: number
+ offset: number
+ onChange: (offset: number) => void
+ className?: string
+ /** Noun for the range summary, e.g."bills". */
+ itemLabel?: string
 }
 
 /**
@@ -22,125 +22,125 @@ interface PaginationProps {
  * five-button cluster plus a count does not fit a 320px screen.
  */
 export function Pagination({ total, limit, offset, onChange, className, itemLabel }: PaginationProps) {
-  const safeTotal = Number(total) || 0
-  const limitSafe = Math.max(1, limit)
-  const totalPages = Math.max(1, Math.ceil(safeTotal / limitSafe))
-  const maxOffset = Math.max(0, (totalPages - 1) * limitSafe)
+ const safeTotal = Number(total) || 0
+ const limitSafe = Math.max(1, limit)
+ const totalPages = Math.max(1, Math.ceil(safeTotal / limitSafe))
+ const maxOffset = Math.max(0, (totalPages - 1) * limitSafe)
 
-  // A filter can shrink the result set while the operator is on a later page.
-  // Pull them back to the last real page instead of showing "41–45 of 5".
-  useEffect(() => {
-    if (safeTotal > 0 && offset > maxOffset) onChange(maxOffset)
-  }, [safeTotal, maxOffset, offset, onChange])
+ // A filter can shrink the result set while the operator is on a later page.
+ // Pull them back to the last real page instead of showing"41–45 of 5".
+ useEffect(() => {
+ if (safeTotal > 0 && offset > maxOffset) onChange(maxOffset)
+ }, [safeTotal, maxOffset, offset, onChange])
 
-  if (safeTotal <= 0) return null
+ if (safeTotal <= 0) return null
 
-  const currentPage = Math.min(Math.floor(offset / limitSafe) + 1, totalPages)
-  const displayOffset = Math.min(offset, maxOffset)
-  const start = displayOffset + 1
-  const end = Math.min(displayOffset + limitSafe, safeTotal)
+ const currentPage = Math.min(Math.floor(offset / limitSafe) + 1, totalPages)
+ const displayOffset = Math.min(offset, maxOffset)
+ const start = displayOffset + 1
+ const end = Math.min(displayOffset + limitSafe, safeTotal)
 
-  const pages = pageWindow(currentPage, totalPages)
+ const pages = pageWindow(currentPage, totalPages)
 
-  const summary = (
-    <p className="text-[12.5px] text-[var(--text-muted)]">
-      <span className="tabular-nums">
-        {start.toLocaleString()}–{end.toLocaleString()}
-      </span>{' '}
-      of <span className="font-medium text-[var(--text-secondary)] tabular-nums">{safeTotal.toLocaleString()}</span>
-      {itemLabel ? ` ${itemLabel}` : ''}
-    </p>
-  )
+ const summary = (
+ <p className="text-[12.5px] text-[var(--text-muted)]">
+ <span className="tabular-nums">
+ {start.toLocaleString()}–{end.toLocaleString()}
+ </span>{' '}
+ of <span className="font-medium text-[var(--text-secondary)] tabular-nums">{safeTotal.toLocaleString()}</span>
+ {itemLabel ? ` ${itemLabel}` : ''}
+ </p>
+ )
 
-  const navBtn =
-    'inline-flex h-8 items-center justify-center gap-1 rounded border px-2 text-[12.5px] font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40'
+ const navBtn =
+ 'inline-flex h-8 items-center justify-center gap-1 rounded border px-2 text-[12.5px] font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40'
 
-  return (
-    <nav
-      aria-label="Pagination"
-      className={cn('app-pagination flex flex-wrap items-center justify-between gap-x-4 gap-y-2', className)}
-    >
-      {/* Range summary — full text on desktop, page counter on mobile. */}
-      <div className="order-2 min-w-0 sm:order-1">
-        <span className="hidden sm:inline">{summary}</span>
-        <span className="text-[12.5px] text-[var(--text-muted)] sm:hidden">
-          Page <span className="font-medium text-[var(--text-secondary)] tabular-nums">{currentPage}</span> of{' '}
-          <span className="font-medium text-[var(--text-secondary)] tabular-nums">{totalPages}</span>
-        </span>
-      </div>
+ return (
+ <nav
+ aria-label="Pagination"
+ className={cn('app-pagination flex flex-wrap items-center justify-between gap-x-4 gap-y-2', className)}
+ >
+ {/* Range summary — full text on desktop, page counter on mobile. */}
+ <div className="order-2 min-w-0 sm:order-1">
+ <span className="hidden sm:inline">{summary}</span>
+ <span className="text-[12.5px] text-[var(--text-muted)] sm:hidden">
+ Page <span className="font-medium text-[var(--text-secondary)] tabular-nums">{currentPage}</span> of{' '}
+ <span className="font-medium text-[var(--text-secondary)] tabular-nums">{totalPages}</span>
+ </span>
+ </div>
 
-      <div className="order-1 flex items-center gap-1 sm:order-2">
-        <button
-          type="button"
-          onClick={() => onChange(Math.max(0, displayOffset - limitSafe))}
-          disabled={currentPage === 1}
-          className={cn(
-            navBtn,
-            'border-[var(--border-2)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]',
-          )}
-          aria-label={`Previous page, ${Math.max(1, currentPage - 1)} of ${totalPages}`}
-        >
-          <ChevronLeft className="size-4" aria-hidden />
-          <span className="hidden sm:inline">Prev</span>
-        </button>
+ <div className="order-1 flex items-center gap-1 sm:order-2">
+ <button
+ type="button"
+ onClick={() => onChange(Math.max(0, displayOffset - limitSafe))}
+ disabled={currentPage === 1}
+ className={cn(
+ navBtn,
+ 'border-[var(--border-2)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]',
+ )}
+ aria-label={`Previous page, ${Math.max(1, currentPage - 1)} of ${totalPages}`}
+ >
+ <ChevronLeft className="size-4" aria-hidden />
+ <span className="hidden sm:inline">Prev</span>
+ </button>
 
-        <ol className="hidden items-center gap-1 sm:flex">
-          {pages.map((p, i) =>
-            p === 'gap' ? (
-              <li key={`gap-${i}`} className="px-1 text-[12.5px] text-[var(--text-faint)]" aria-hidden>
-                …
-              </li>
-            ) : (
-              <li key={p}>
-                <button
-                  type="button"
-                  onClick={() => onChange((p - 1) * limitSafe)}
-                  aria-current={p === currentPage ? 'page' : undefined}
-                  aria-label={`Go to page ${p} of ${totalPages}`}
-                  className={cn(
-                    'inline-flex h-8 min-w-8 items-center justify-center rounded border px-2 text-[12.5px] font-medium tabular-nums transition-colors duration-100',
-                    p === currentPage
-                      ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--brand-contrast,white)] shadow-[var(--shadow-xs)]'
-                      : 'border-[var(--border-2)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]',
-                  )}
-                >
-                  {p}
-                </button>
-              </li>
-            ),
-          )}
-        </ol>
+ <ol className="hidden items-center gap-1 sm:flex">
+ {pages.map((p, i) =>
+ p === 'gap' ? (
+ <li key={`gap-${i}`} className="px-1 text-[12.5px] text-[var(--text-faint)]" aria-hidden>
+ …
+ </li>
+ ) : (
+ <li key={p}>
+ <button
+ type="button"
+ onClick={() => onChange((p - 1) * limitSafe)}
+ aria-current={p === currentPage ? 'page' : undefined}
+ aria-label={`Go to page ${p} of ${totalPages}`}
+ className={cn(
+ 'inline-flex h-8 min-w-8 items-center justify-center rounded border px-2 text-[12.5px] font-medium tabular-nums transition-colors duration-100',
+ p === currentPage
+ ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--brand-contrast,white)] shadow-[var(--shadow-xs)]'
+ : 'border-[var(--border-2)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]',
+ )}
+ >
+ {p}
+ </button>
+ </li>
+ ),
+ )}
+ </ol>
 
-        <button
-          type="button"
-          onClick={() => onChange(Math.min(maxOffset, displayOffset + limitSafe))}
-          disabled={currentPage === totalPages}
-          className={cn(
-            navBtn,
-            'border-[var(--border-2)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]',
-          )}
-          aria-label={`Next page, ${Math.min(totalPages, currentPage + 1)} of ${totalPages}`}
-        >
-          <span className="hidden sm:inline">Next</span>
-          <ChevronRight className="size-4" aria-hidden />
-        </button>
-      </div>
-    </nav>
-  )
+ <button
+ type="button"
+ onClick={() => onChange(Math.min(maxOffset, displayOffset + limitSafe))}
+ disabled={currentPage === totalPages}
+ className={cn(
+ navBtn,
+ 'border-[var(--border-2)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]',
+ )}
+ aria-label={`Next page, ${Math.min(totalPages, currentPage + 1)} of ${totalPages}`}
+ >
+ <span className="hidden sm:inline">Next</span>
+ <ChevronRight className="size-4" aria-hidden />
+ </button>
+ </div>
+ </nav>
+ )
 }
 
 /** 1 … 4 5 [6] 7 8 … 20 */
 function pageWindow(current: number, total: number): Array<number | 'gap'> {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+ if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
 
-  const out: Array<number | 'gap'> = [1]
-  const from = Math.max(2, current - 1)
-  const to = Math.min(total - 1, current + 1)
+ const out: Array<number | 'gap'> = [1]
+ const from = Math.max(2, current - 1)
+ const to = Math.min(total - 1, current + 1)
 
-  if (from > 2) out.push('gap')
-  for (let p = from; p <= to; p++) out.push(p)
-  if (to < total - 1) out.push('gap')
-  out.push(total)
+ if (from > 2) out.push('gap')
+ for (let p = from; p <= to; p++) out.push(p)
+ if (to < total - 1) out.push('gap')
+ out.push(total)
 
-  return out
+ return out
 }

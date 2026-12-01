@@ -8,46 +8,46 @@ import { Skeleton } from './skeleton'
 type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info'
 
 interface StatCardProps {
-  label: string
-  value: string | number
-  icon?: React.ReactNode
-  trend?: number | string
-  trendLabel?: string
-  description?: string
-  tone?: Tone
-  /** Pre-rename prop; mapped onto `tone`. */
-  color?: 'red' | 'green' | 'blue' | 'amber' | 'purple' | 'gray'
-  className?: string
-  to?: string
-  onClick?: () => void
+ label: string
+ value: string | number
+ icon?: React.ReactNode
+ trend?: number | string
+ trendLabel?: string
+ description?: string
+ tone?: Tone
+ /** Pre-rename prop; mapped onto `tone`. */
+ color?: 'red' | 'green' | 'blue' | 'amber' | 'purple' | 'gray'
+ className?: string
+ to?: string
+ onClick?: () => void
 }
 
 const LEGACY: Record<string, Tone> = {
-  red: 'brand',
-  green: 'success',
-  blue: 'info',
-  amber: 'warning',
-  purple: 'info',
-  gray: 'neutral',
+ red: 'brand',
+ green: 'success',
+ blue: 'info',
+ amber: 'warning',
+ purple: 'info',
+ gray: 'neutral',
 }
 
 const ICON_TONE: Record<Tone, string> = {
-  neutral: 'text-[var(--text-faint)]',
-  brand: 'text-[var(--brand-text)]',
-  success: 'text-[var(--success-text)]',
-  warning: 'text-[var(--warning-text)]',
-  danger: 'text-[var(--danger-text)]',
-  info: 'text-[var(--info-text)]',
+ neutral: 'text-[var(--text-faint)]',
+ brand: 'text-[var(--brand-text)]',
+ success: 'text-[var(--success-text)]',
+ warning: 'text-[var(--warning-text)]',
+ danger: 'text-[var(--danger-text)]',
+ info: 'text-[var(--info-text)]',
 }
 
 /** Soft tinted chips behind the stat icon — the one decorative lift allowed. */
 const ICON_CHIP: Record<Tone, string> = {
-  neutral: 'bg-[var(--surface-3)]',
-  brand: 'bg-[var(--brand-soft)]',
-  success: 'bg-[var(--success-soft)]',
-  warning: 'bg-[var(--warning-soft)]',
-  danger: 'bg-[var(--danger-soft)]',
-  info: 'bg-[var(--info-soft)]',
+ neutral: 'bg-[var(--surface-3)]',
+ brand: 'bg-[var(--brand-soft)]',
+ success: 'bg-[var(--success-soft)]',
+ warning: 'bg-[var(--warning-soft)]',
+ danger: 'bg-[var(--danger-soft)]',
+ info: 'bg-[var(--info-soft)]',
 }
 
 /**
@@ -58,137 +58,137 @@ const ICON_CHIP: Record<Tone, string> = {
  * the trend, where it actually carries meaning.
  */
 export function StatCard({
-  label,
-  value,
-  icon,
-  trend,
-  trendLabel,
-  description,
-  tone,
-  color,
-  className,
-  to,
-  onClick,
+ label,
+ value,
+ icon,
+ trend,
+ trendLabel,
+ description,
+ tone,
+ color,
+ className,
+ to,
+ onClick,
 }: StatCardProps) {
-  const navigate = useNavigate()
-  const resolved: Tone = tone ?? (color ? LEGACY[color] : 'neutral')
-  const clickable = Boolean(to || onClick)
+ const navigate = useNavigate()
+ const resolved: Tone = tone ?? (color ? LEGACY[color] : 'neutral')
+ const clickable = Boolean(to || onClick)
 
-  const trendNum = typeof trend === 'number' ? trend : undefined
-  const trendStr = typeof trend === 'string' ? trend : undefined
-  const isPositive = trendNum !== undefined && trendNum > 0
-  const isNegative = trendNum !== undefined && trendNum < 0
-  const note = description || trendLabel
+ const trendNum = typeof trend === 'number' ? trend : undefined
+ const trendStr = typeof trend === 'string' ? trend : undefined
+ const isPositive = trendNum !== undefined && trendNum > 0
+ const isNegative = trendNum !== undefined && trendNum < 0
+ const note = description || trendLabel
 
-  const activate = () => {
-    if (onClick) onClick()
-    else if (to) navigate(to)
-  }
+ const activate = () => {
+ if (onClick) onClick()
+ else if (to) navigate(to)
+ }
 
-  return (
-    <div
-      role={clickable ? 'button' : undefined}
-      tabIndex={clickable ? 0 : undefined}
-      aria-label={clickable ? `${label}: ${value}` : undefined}
-      onClick={clickable ? activate : undefined}
-      onKeyDown={
-        clickable
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                activate()
-              }
-            }
-          : undefined
-      }
-      className={cn(
-        'stat-card glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-xs)] sm:px-4 sm:py-3.5',
-        clickable &&
-          'card-interactive pressable lift cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1',
-        className,
-      )}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 truncate text-[11.5px] font-medium tracking-[0.01em] text-[var(--text-muted)]">
-          {label}
-        </p>
-        {icon && (
-          <span
-            className={cn(
-              'flex size-10 shrink-0 items-center justify-center rounded-sm [&_svg]:size-4',
-              ICON_CHIP[resolved],
-              ICON_TONE[resolved],
-            )}
-          >
-            {icon}
-          </span>
-        )}
-      </div>
+ return (
+ <div
+ role={clickable ? 'button' : undefined}
+ tabIndex={clickable ? 0 : undefined}
+ aria-label={clickable ? `${label}: ${value}` : undefined}
+ onClick={clickable ? activate : undefined}
+ onKeyDown={
+ clickable
+ ? (e) => {
+ if (e.key === 'Enter' || e.key === ' ') {
+ e.preventDefault()
+ activate()
+ }
+ }
+ : undefined
+ }
+ className={cn(
+ 'stat-card glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-xs)] sm:px-4 sm:py-3.5',
+ clickable &&
+ 'card-interactive pressable lift cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1',
+ className,
+ )}
+ >
+ <div className="flex items-start justify-between gap-2">
+ <p className="min-w-0 truncate text-[11.5px] font-medium tracking-[0.01em] text-[var(--text-muted)]">
+ {label}
+ </p>
+ {icon && (
+ <span
+ className={cn(
+ 'flex size-10 shrink-0 items-center justify-center rounded-sm [&_svg]:size-4',
+ ICON_CHIP[resolved],
+ ICON_TONE[resolved],
+ )}
+ >
+ {icon}
+ </span>
+ )}
+ </div>
 
-      <p className="mt-1 truncate text-[21px] leading-[1.15] font-semibold tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
-        {typeof value === 'number' && Number.isFinite(value) ? (
-          <AnimatedNumber value={value} />
-        ) : (
-          value
-        )}
-      </p>
+ <p className="mt-1 truncate text-[21px] leading-[1.15] font-semibold tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
+ {typeof value === 'number' && Number.isFinite(value) ? (
+ <AnimatedNumber value={value} />
+ ) : (
+ value
+ )}
+ </p>
 
-      {(trendNum !== undefined || trendStr || note) && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-          {trendNum !== undefined && (
-            <span
-              className={cn(
-                'inline-flex items-center gap-0.5 text-[11.5px] font-semibold tabular-nums',
-                isPositive
-                  ? 'text-[var(--success-text)]'
-                  : isNegative
-                    ? 'text-[var(--danger-text)]'
-                    : 'text-[var(--text-faint)]',
-              )}
-            >
-              {isPositive ? (
-                <TrendingUp className="size-3" aria-hidden />
-              ) : isNegative ? (
-                <TrendingDown className="size-3" aria-hidden />
-              ) : null}
-              <AnimatedNumber
-                value={trendNum}
-                decimals={1}
-                prefix={isPositive ? '+' : ''}
-                suffix="%"
-              />
-            </span>
-          )}
-          {trendStr && (
-            <span className="text-[11.5px] font-medium text-[var(--text-tertiary)]">{trendStr}</span>
-          )}
-          {note && !trendStr && (
-            <span className="truncate text-[11.5px] text-[var(--text-faint)]">{note}</span>
-          )}
-        </div>
-      )}
-    </div>
-  )
+ {(trendNum !== undefined || trendStr || note) && (
+ <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+ {trendNum !== undefined && (
+ <span
+ className={cn(
+ 'inline-flex items-center gap-0.5 text-[11.5px] font-semibold tabular-nums',
+ isPositive
+ ? 'text-[var(--success-text)]'
+ : isNegative
+ ? 'text-[var(--danger-text)]'
+ : 'text-[var(--text-faint)]',
+ )}
+ >
+ {isPositive ? (
+ <TrendingUp className="size-3" aria-hidden />
+ ) : isNegative ? (
+ <TrendingDown className="size-3" aria-hidden />
+ ) : null}
+ <AnimatedNumber
+ value={trendNum}
+ decimals={1}
+ prefix={isPositive ? '+' : ''}
+ suffix="%"
+ />
+ </span>
+ )}
+ {trendStr && (
+ <span className="text-[11.5px] font-medium text-[var(--text-tertiary)]">{trendStr}</span>
+ )}
+ {note && !trendStr && (
+ <span className="truncate text-[11.5px] text-[var(--text-faint)]">{note}</span>
+ )}
+ </div>
+ )}
+ </div>
+ )
 }
 
 /** Placeholder grid matching StatCard geometry so numbers landing never jumps. */
 export function StatCardSkeleton({ count = 5 }: { count?: number }) {
-  return (
-    <div
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
-      aria-busy="true"
-      aria-live="polite"
-      aria-label="Loading summary"
-    >
-      {Array.from({ length: count }).map((_, i) => (
-        <div
-          key={i}
-          className="stat-card glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-xs)] sm:px-4 sm:py-3.5"
-        >
-          <Skeleton className="h-3.5 w-1/2" />
-          <Skeleton className="mt-1 h-6 w-3/4" />
-        </div>
-      ))}
-    </div>
-  )
+ return (
+ <div
+ className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
+ aria-busy="true"
+ aria-live="polite"
+ aria-label="Loading summary"
+ >
+ {Array.from({ length: count }).map((_, i) => (
+ <div
+ key={i}
+ className="stat-card glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-xs)] sm:px-4 sm:py-3.5"
+ >
+ <Skeleton className="h-3.5 w-1/2" />
+ <Skeleton className="mt-1 h-6 w-3/4" />
+ </div>
+ ))}
+ </div>
+ )
 }

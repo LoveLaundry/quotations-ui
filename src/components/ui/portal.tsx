@@ -12,6 +12,6 @@ import { createPortal } from 'react-dom'
  * removes the question entirely.
  */
 export function Portal({ children }: { children: ReactNode }) {
-  if (typeof document === 'undefined') return null
-  return createPortal(children, document.body)
+ if (typeof document === 'undefined') return null
+ return createPortal(children, document.body)
 }

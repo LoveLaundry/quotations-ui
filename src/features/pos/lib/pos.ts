@@ -1,84 +1,84 @@
 import type { ShopBill } from '../../../types/shop-bill'
 import { roundMoney } from './money'
 import type {
-  AttentionBucket,
-  CollectionStatus,
-  KeypadField,
-  PaymentStatus,
-  PosAuditEntry,
-  PosDraft,
-  PosLine,
-  PosOrderMeta,
-  PosTotals,
-  ProcessingStatus,
+ AttentionBucket,
+ CollectionStatus,
+ KeypadField,
+ PaymentStatus,
+ PosAuditEntry,
+ PosDraft,
+ PosLine,
+ PosOrderMeta,
+ PosTotals,
+ ProcessingStatus,
 } from '../types'
 
 const META_START = '[[LL_POS_META]]'
 const META_END = '[[/LL_POS_META]]'
 
 export const PROCESSING_STATUSES: ProcessingStatus[] = [
-  'PENDING',
-  'IN_PROGRESS',
-  'PARTIALLY_COMPLETED',
-  'COMPLETED',
+ 'PENDING',
+ 'IN_PROGRESS',
+ 'PARTIALLY_COMPLETED',
+ 'COMPLETED',
 ]
 
 export const COLLECTION_STATUSES: CollectionStatus[] = [
-  'NOT_COLLECTED',
-  'PARTIALLY_COLLECTED',
-  'FULLY_COLLECTED',
+ 'NOT_COLLECTED',
+ 'PARTIALLY_COLLECTED',
+ 'FULLY_COLLECTED',
 ]
 
 export const PAYMENT_STATUSES: PaymentStatus[] = [
-  'UNPAID',
-  'PARTIALLY_PAID',
-  'FULLY_PAID',
-  'REFUNDED',
-  'PARTIALLY_REFUNDED',
+ 'UNPAID',
+ 'PARTIALLY_PAID',
+ 'FULLY_PAID',
+ 'REFUNDED',
+ 'PARTIALLY_REFUNDED',
 ]
 
 export const SERVICE_PRESETS = [
-  { key: 'Washing', label: 'Washing', hint: 'Machine wash' },
-  { key: 'Pressing', label: 'Pressing', hint: 'Iron only' },
-  { key: 'Wash & Press', label: 'Wash & Press', hint: 'Wash + finish' },
-  { key: 'Dry Cleaning', label: 'Dry Cleaning', hint: 'Solvent clean' },
+ { key: 'Washing', label: 'Washing', hint: 'Machine wash' },
+ { key: 'Pressing', label: 'Pressing', hint: 'Iron only' },
+ { key: 'Wash & Press', label: 'Wash & Press', hint: 'Wash + finish' },
+ { key: 'Dry Cleaning', label: 'Dry Cleaning', hint: 'Solvent clean' },
 ] as const
 
 export const PROCESSING_LABELS: Record<ProcessingStatus, string> = {
-  PENDING: 'Pending',
-  IN_PROGRESS: 'In progress',
-  PARTIALLY_COMPLETED: 'Partially completed',
-  COMPLETED: 'Completed',
+ PENDING: 'Pending',
+ IN_PROGRESS: 'In progress',
+ PARTIALLY_COMPLETED: 'Partially completed',
+ COMPLETED: 'Completed',
 }
 
 export const COLLECTION_LABELS: Record<CollectionStatus, string> = {
-  NOT_COLLECTED: 'Not collected',
-  PARTIALLY_COLLECTED: 'Partially collected',
-  FULLY_COLLECTED: 'Fully collected',
+ NOT_COLLECTED: 'Not collected',
+ PARTIALLY_COLLECTED: 'Partially collected',
+ FULLY_COLLECTED: 'Fully collected',
 }
 
 export const PAYMENT_LABELS: Record<PaymentStatus, string> = {
-  UNPAID: 'Unpaid',
-  PARTIALLY_PAID: 'Partially paid',
-  FULLY_PAID: 'Fully paid',
-  REFUNDED: 'Refunded',
-  PARTIALLY_REFUNDED: 'Partially refunded',
+ UNPAID: 'Unpaid',
+ PARTIALLY_PAID: 'Partially paid',
+ FULLY_PAID: 'Fully paid',
+ REFUNDED: 'Refunded',
+ PARTIALLY_REFUNDED: 'Partially refunded',
 }
 
 export const ATTENTION_LABELS: Record<AttentionBucket, string> = {
-  ASAP: 'ASAP',
-  OVERDUE: 'Overdue',
-  PARTIAL: 'Partial collection',
-  READY: 'Ready for collection',
-  TODAY: 'Due today',
-  TOMORROW: 'Due tomorrow',
-  UPCOMING: 'Upcoming',
-  COMPLETED: 'Completed',
+ ASAP: 'ASAP',
+ OVERDUE: 'Overdue',
+ PARTIAL: 'Partial collection',
+ READY: 'Ready for collection',
+ TODAY: 'Due today',
+ TOMORROW: 'Due tomorrow',
+ UPCOMING: 'Upcoming',
+ COMPLETED: 'Completed',
 }
 
 const moneyNumberFormatter = new Intl.NumberFormat('en-LK', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+ minimumFractionDigits: 2,
+ maximumFractionDigits: 2,
 })
 
 /**
@@ -87,417 +87,417 @@ const moneyNumberFormatter = new Intl.NumberFormat('en-LK', {
  * string in the app (POS totals, receipts, bills, dashboards).
  */
 export function formatRs(value: number): string {
-  const safe = Number.isFinite(value) ? roundMoney(value) : 0
-  return `LKR ${moneyNumberFormatter.format(safe)}`
+ const safe = Number.isFinite(value) ? roundMoney(value) : 0
+ return `LKR ${moneyNumberFormatter.format(safe)}`
 }
 
 export function keypadKey(field: KeypadField): string {
-  return `${field.kind}:${field.lineId ?? ''}`
+ return `${field.kind}:${field.lineId ?? ''}`
 }
 
 export function emptyLine(id = `line-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`): PosLine {
-  return {
-    id,
-    itemName: '',
-    service: 'Washing',
-    category: '',
-    quantity: 1,
-    unitPrice: 0,
-    discount: 0,
-    discountType: 'FIXED',
-    notes: '',
-    completedQty: 0,
-    readyQty: 0,
-    collectedQty: 0,
-  }
+ return {
+ id,
+ itemName: '',
+ service: 'Washing',
+ category: '',
+ quantity: 1,
+ unitPrice: 0,
+ discount: 0,
+ discountType: 'FIXED',
+ notes: '',
+ completedQty: 0,
+ readyQty: 0,
+ collectedQty: 0,
+ }
 }
 
 export function emptyDraft(): PosDraft {
-  return {
-    customerId: '',
-    customerName: '',
-    customerPhone: '',
-    customerType: 'INDIVIDUAL',
-    lines: [],
-    discount: 0,
-    extraCharges: 0,
-    amountPaid: 0,
-    paymentMethod: 'CASH',
-    priority: 'NORMAL',
-    requestedDate: '',
-    requestedTime: '',
-    instructions: '',
-  }
+ return {
+ customerId: '',
+ customerName: '',
+ customerPhone: '',
+ customerType: 'INDIVIDUAL',
+ lines: [],
+ discount: 0,
+ extraCharges: 0,
+ amountPaid: 0,
+ paymentMethod: 'CASH',
+ priority: 'NORMAL',
+ requestedDate: '',
+ requestedTime: '',
+ instructions: '',
+ }
 }
 
 function nonNegative(value: unknown): number {
-  const number = Number(value)
-  return Number.isFinite(number) && number > 0 ? number : 0
+ const number = Number(value)
+ return Number.isFinite(number) && number > 0 ? number : 0
 }
 
 export function lineGross(line: PosLine): number {
-  return roundMoney(nonNegative(line.quantity) * nonNegative(line.unitPrice))
+ return roundMoney(nonNegative(line.quantity) * nonNegative(line.unitPrice))
 }
 
 export function lineDiscountAmount(line: PosLine): number {
-  const gross = lineGross(line)
-  const discount = nonNegative(line.discount)
-  if (!discount) return 0
-  const amount = line.discountType === 'PERCENT'
-    ? gross * Math.min(discount, 100) / 100
-    : discount
-  return roundMoney(Math.min(gross, amount))
+ const gross = lineGross(line)
+ const discount = nonNegative(line.discount)
+ if (!discount) return 0
+ const amount = line.discountType === 'PERCENT'
+ ? gross * Math.min(discount, 100) / 100
+ : discount
+ return roundMoney(Math.min(gross, amount))
 }
 
 export function lineTotal(line: PosLine): number {
-  return Math.max(0, roundMoney(lineGross(line) - lineDiscountAmount(line)))
+ return Math.max(0, roundMoney(lineGross(line) - lineDiscountAmount(line)))
 }
 
 export function sumLines(lines: PosLine[]): number {
-  return roundMoney(lines.reduce((sum, line) => sum + lineTotal(line), 0))
+ return roundMoney(lines.reduce((sum, line) => sum + lineTotal(line), 0))
 }
 
 export function computeTotals(draft: PosDraft, lifetimePaid = 0): PosTotals {
-  const subtotal = sumLines(draft.lines)
-  const discount = roundMoney(Math.min(subtotal, nonNegative(draft.discount)))
-  const extraCharges = roundMoney(nonNegative(draft.extraCharges))
-  const total = roundMoney(Math.max(0, subtotal - discount + extraCharges))
-  const paid = roundMoney(lifetimePaid + nonNegative(draft.amountPaid))
-  return {
-    subtotal,
-    discount,
-    extraCharges,
-    total,
-    paid,
-    balance: roundMoney(Math.max(0, total - paid)),
-    change: roundMoney(Math.max(0, paid - total)),
-  }
+ const subtotal = sumLines(draft.lines)
+ const discount = roundMoney(Math.min(subtotal, nonNegative(draft.discount)))
+ const extraCharges = roundMoney(nonNegative(draft.extraCharges))
+ const total = roundMoney(Math.max(0, subtotal - discount + extraCharges))
+ const paid = roundMoney(lifetimePaid + nonNegative(draft.amountPaid))
+ return {
+ subtotal,
+ discount,
+ extraCharges,
+ total,
+ paid,
+ balance: roundMoney(Math.max(0, total - paid)),
+ change: roundMoney(Math.max(0, paid - total)),
+ }
 }
 
 /**
- * Keypad entry works on strings so a half-typed value such as "0." survives.
+ * Keypad entry works on strings so a half-typed value such as"0." survives.
  * Digits are appended, never parsed and re-formatted mid-entry.
  */
 export function applyNumericKey(current: string, key: string, allowDecimal = true): string {
-  const value = current ?? ''
-  if (key === 'C' || key === 'clear') return ''
-  if (key === '⌫' || key === 'backspace') return value.slice(0, -1)
-  if (key === '00') {
-    if (!value) return '0'
-    return value.includes('.') ? `${value}00` : `${value}00`
-  }
-  if (key === '.') {
-    if (!allowDecimal || value.includes('.')) return value
-    return value ? `${value}.` : '0.'
-  }
-  if (/^\d$/.test(key)) {
-    if (value === '0') return key
-    return `${value}${key}`
-  }
-  return value
+ const value = current ?? ''
+ if (key === 'C' || key === 'clear') return ''
+ if (key === '⌫' || key === 'backspace') return value.slice(0, -1)
+ if (key === '00') {
+ if (!value) return '0'
+ return value.includes('.') ? `${value}00` : `${value}00`
+ }
+ if (key === '.') {
+ if (!allowDecimal || value.includes('.')) return value
+ return value ? `${value}.` : '0.'
+ }
+ if (/^\d$/.test(key)) {
+ if (value === '0') return key
+ return `${value}${key}`
+ }
+ return value
 }
 
 export function entryNumber(raw: string | undefined): number {
-  return nonNegative(raw)
+ return nonNegative(raw)
 }
 
 /**
  * Three independent dimensions. Only the dimensions whose evidence exists are
- * advanced; a manual "in progress" marker is not downgraded just because no
+ * advanced; a manual"in progress" marker is not downgraded just because no
  * quantity has been completed yet.
  */
 export function deriveStatuses(
-  lines: PosLine[],
-  lifetimePaid: number,
-  total: number,
-  currentProcessing?: ProcessingStatus,
+ lines: PosLine[],
+ lifetimePaid: number,
+ total: number,
+ currentProcessing?: ProcessingStatus,
 ): { processing: ProcessingStatus; collection: CollectionStatus; payment: PaymentStatus } {
-  const quantity = lines.reduce((sum, line) => sum + nonNegative(line.quantity), 0)
-  const completed = lines.reduce((sum, line) => sum + nonNegative(line.completedQty), 0)
-  const collected = lines.reduce((sum, line) => sum + nonNegative(line.collectedQty), 0)
+ const quantity = lines.reduce((sum, line) => sum + nonNegative(line.quantity), 0)
+ const completed = lines.reduce((sum, line) => sum + nonNegative(line.completedQty), 0)
+ const collected = lines.reduce((sum, line) => sum + nonNegative(line.collectedQty), 0)
 
-  let processing: ProcessingStatus = 'PENDING'
-  if (quantity > 0 && completed >= quantity) processing = 'COMPLETED'
-  else if (completed > 0) processing = 'PARTIALLY_COMPLETED'
-  else if (currentProcessing && currentProcessing !== 'PENDING') {
-    processing = currentProcessing
-  }
+ let processing: ProcessingStatus = 'PENDING'
+ if (quantity > 0 && completed >= quantity) processing = 'COMPLETED'
+ else if (completed > 0) processing = 'PARTIALLY_COMPLETED'
+ else if (currentProcessing && currentProcessing !== 'PENDING') {
+ processing = currentProcessing
+ }
 
-  let collection: CollectionStatus = 'NOT_COLLECTED'
-  if (quantity > 0 && collected >= quantity) collection = 'FULLY_COLLECTED'
-  else if (collected > 0) collection = 'PARTIALLY_COLLECTED'
+ let collection: CollectionStatus = 'NOT_COLLECTED'
+ if (quantity > 0 && collected >= quantity) collection = 'FULLY_COLLECTED'
+ else if (collected > 0) collection = 'PARTIALLY_COLLECTED'
 
-  let payment: PaymentStatus = 'UNPAID'
-  if (total > 0 && lifetimePaid >= total) payment = 'FULLY_PAID'
-  else if (lifetimePaid > 0) payment = 'PARTIALLY_PAID'
+ let payment: PaymentStatus = 'UNPAID'
+ if (total > 0 && lifetimePaid >= total) payment = 'FULLY_PAID'
+ else if (lifetimePaid > 0) payment = 'PARTIALLY_PAID'
 
-  return { processing, collection, payment }
+ return { processing, collection, payment }
 }
 
 export function serialisePosNotes(instructions: string, meta: PosOrderMeta): string {
-  const human = typeof instructions === 'string' ? instructions.trim() : ''
-  return `${human ? `${human}\n\n` : ''}${META_START}${JSON.stringify(meta)}${META_END}`
+ const human = typeof instructions === 'string' ? instructions.trim() : ''
+ return `${human ? `${human}\n\n` : ''}${META_START}${JSON.stringify(meta)}${META_END}`
 }
 
 export function parsePosNotes(notes?: string | null): {
-  instructions: string
-  meta: PosOrderMeta | null
+ instructions: string
+ meta: PosOrderMeta | null
 } {
-  // Tolerate non-string payloads (API drift / legacy rows) so a malformed note
-  // can never crash the POS render with `…indexOf is not a function`.
-  const raw = typeof notes === 'string' ? notes : notes ? String(notes) : ''
-  if (!raw) return { instructions: '', meta: null }
-  const start = raw.indexOf(META_START)
-  const end = start < 0 ? -1 : raw.indexOf(META_END, start + META_START.length)
-  if (start < 0 || end < 0) return { instructions: raw, meta: null }
+ // Tolerate non-string payloads (API drift / legacy rows) so a malformed note
+ // can never crash the POS render with `…indexOf is not a function`.
+ const raw = typeof notes === 'string' ? notes : notes ? String(notes) : ''
+ if (!raw) return { instructions: '', meta: null }
+ const start = raw.indexOf(META_START)
+ const end = start < 0 ? -1 : raw.indexOf(META_END, start + META_START.length)
+ if (start < 0 || end < 0) return { instructions: raw, meta: null }
 
-  let meta: PosOrderMeta | null = null
-  try {
-    const parsed = JSON.parse(raw.slice(start + META_START.length, end))
-    if (parsed && parsed.version === 1) meta = normaliseMeta(parsed as Partial<PosOrderMeta>)
-  } catch {
-    meta = null
-  }
+ let meta: PosOrderMeta | null = null
+ try {
+ const parsed = JSON.parse(raw.slice(start + META_START.length, end))
+ if (parsed && parsed.version === 1) meta = normaliseMeta(parsed as Partial<PosOrderMeta>)
+ } catch {
+ meta = null
+ }
 
-  const instructions = `${raw.slice(0, start)}\n${raw.slice(end + META_END.length)}`.trim()
-  return { instructions, meta }
+ const instructions = `${raw.slice(0, start)}\n${raw.slice(end + META_END.length)}`.trim()
+ return { instructions, meta }
 }
 
 export function normaliseMeta(meta?: Partial<PosOrderMeta> | null): PosOrderMeta {
-  const lines = Array.isArray(meta?.lines) ? meta.lines : []
-  return {
-    version: 1,
-    customerId: meta?.customerId,
-    customerPhone: meta?.customerPhone,
-    customerType: meta?.customerType,
-    priority: meta?.priority === 'ASAP' ? 'ASAP' : 'NORMAL',
-    requestedDate: meta?.requestedDate,
-    requestedTime: meta?.requestedTime,
-    processing: PROCESSING_STATUSES.includes(meta?.processing as ProcessingStatus)
-      ? (meta?.processing as ProcessingStatus)
-      : 'PENDING',
-    collection: COLLECTION_STATUSES.includes(meta?.collection as CollectionStatus)
-      ? (meta?.collection as CollectionStatus)
-      : 'NOT_COLLECTED',
-    payment: PAYMENT_STATUSES.includes(meta?.payment as PaymentStatus)
-      ? (meta?.payment as PaymentStatus)
-      : 'UNPAID',
-    lines: lines.map((line, index) => ({
-      ...emptyLine(line.id || `meta-line-${index}`),
-      ...line,
-      id: line.id || `meta-line-${index}`,
-    })),
-    collections: Array.isArray(meta?.collections) ? meta.collections : [],
-    audit: Array.isArray(meta?.audit) ? meta.audit : [],
-  }
+ const lines = Array.isArray(meta?.lines) ? meta.lines : []
+ return {
+ version: 1,
+ customerId: meta?.customerId,
+ customerPhone: meta?.customerPhone,
+ customerType: meta?.customerType,
+ priority: meta?.priority === 'ASAP' ? 'ASAP' : 'NORMAL',
+ requestedDate: meta?.requestedDate,
+ requestedTime: meta?.requestedTime,
+ processing: PROCESSING_STATUSES.includes(meta?.processing as ProcessingStatus)
+ ? (meta?.processing as ProcessingStatus)
+ : 'PENDING',
+ collection: COLLECTION_STATUSES.includes(meta?.collection as CollectionStatus)
+ ? (meta?.collection as CollectionStatus)
+ : 'NOT_COLLECTED',
+ payment: PAYMENT_STATUSES.includes(meta?.payment as PaymentStatus)
+ ? (meta?.payment as PaymentStatus)
+ : 'UNPAID',
+ lines: lines.map((line, index) => ({
+ ...emptyLine(line.id || `meta-line-${index}`),
+ ...line,
+ id: line.id || `meta-line-${index}`,
+ })),
+ collections: Array.isArray(meta?.collections) ? meta.collections : [],
+ audit: Array.isArray(meta?.audit) ? meta.audit : [],
+ }
 }
 
 export function buildMeta(draft: PosDraft, lifetimePaid = 0): PosOrderMeta {
-  const totals = computeTotals(draft, 0)
-  const derived = deriveStatuses(draft.lines, lifetimePaid, totals.total, draft.meta?.processing)
-  const preservedPayment = draft.meta?.payment
-  const payment = preservedPayment === 'REFUNDED' || preservedPayment === 'PARTIALLY_REFUNDED'
-    ? preservedPayment
-    : derived.payment
+ const totals = computeTotals(draft, 0)
+ const derived = deriveStatuses(draft.lines, lifetimePaid, totals.total, draft.meta?.processing)
+ const preservedPayment = draft.meta?.payment
+ const payment = preservedPayment === 'REFUNDED' || preservedPayment === 'PARTIALLY_REFUNDED'
+ ? preservedPayment
+ : derived.payment
 
-  return {
-    version: 1,
-    customerId: draft.customerId || undefined,
-    customerPhone: draft.customerPhone || undefined,
-    customerType: draft.customerType || undefined,
-    priority: draft.priority,
-    requestedDate: draft.requestedDate || undefined,
-    requestedTime: draft.requestedTime || undefined,
-    processing: derived.processing,
-    collection: derived.collection,
-    payment,
-    lines: draft.lines.map((line) => ({ ...line })),
-    collections: draft.meta?.collections ?? [],
-    audit: draft.meta?.audit ?? [],
-  }
+ return {
+ version: 1,
+ customerId: draft.customerId || undefined,
+ customerPhone: draft.customerPhone || undefined,
+ customerType: draft.customerType || undefined,
+ priority: draft.priority,
+ requestedDate: draft.requestedDate || undefined,
+ requestedTime: draft.requestedTime || undefined,
+ processing: derived.processing,
+ collection: derived.collection,
+ payment,
+ lines: draft.lines.map((line) => ({ ...line })),
+ collections: draft.meta?.collections ?? [],
+ audit: draft.meta?.audit ?? [],
+ }
 }
 
 export function withAudit(
-  meta: PosOrderMeta,
-  actor: string,
-  action: string,
-  detail: string,
+ meta: PosOrderMeta,
+ actor: string,
+ action: string,
+ detail: string,
 ): PosOrderMeta {
-  const entry: PosAuditEntry = {
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    at: new Date().toISOString(),
-    actor,
-    action,
-    detail,
-  }
-  return { ...meta, audit: [entry, ...meta.audit].slice(0, 100) }
+ const entry: PosAuditEntry = {
+ id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+ at: new Date().toISOString(),
+ actor,
+ action,
+ detail,
+ }
+ return { ...meta, audit: [entry, ...meta.audit].slice(0, 100) }
 }
 
 export function buildShopBillPayload(draft: PosDraft, lifetimePaid = 0): Record<string, unknown> {
-  const meta = buildMeta(draft, lifetimePaid)
-  const deliveryDate = draft.requestedDate
-    ? new Date(`${draft.requestedDate}T${draft.requestedTime || '09:00'}`)
-    : undefined
+ const meta = buildMeta(draft, lifetimePaid)
+ const deliveryDate = draft.requestedDate
+ ? new Date(`${draft.requestedDate}T${draft.requestedTime || '09:00'}`)
+ : undefined
 
-  return {
-    client_name: draft.customerName.trim(),
-    quotation_id: draft.quotationId || undefined,
-    items: draft.lines.map((line) => ({
-      item_name: `${line.itemName}${line.service ? ` · ${line.service}` : ''}`,
-      specification: line.service || undefined,
-      category: line.category || undefined,
-      unit_price: nonNegative(line.unitPrice),
-      quantity: Math.max(1, Math.round(nonNegative(line.quantity) || 1)),
-      discount: nonNegative(line.discount),
-      discount_type: line.discountType,
-      line_total: lineTotal(line),
-    })),
-    notes: serialisePosNotes(draft.instructions, meta),
-    delivery_date: deliveryDate && !Number.isNaN(deliveryDate.getTime())
-      ? deliveryDate.toISOString()
-      : undefined,
-    discounts: nonNegative(draft.discount),
-    transport_fee: nonNegative(draft.extraCharges),
-    taxes: 0,
-    tags: ['POS', draft.priority],
-  }
+ return {
+ client_name: draft.customerName.trim(),
+ quotation_id: draft.quotationId || undefined,
+ items: draft.lines.map((line) => ({
+ item_name: `${line.itemName}${line.service ? ` · ${line.service}` : ''}`,
+ specification: line.service || undefined,
+ category: line.category || undefined,
+ unit_price: nonNegative(line.unitPrice),
+ quantity: Math.max(1, Math.round(nonNegative(line.quantity) || 1)),
+ discount: nonNegative(line.discount),
+ discount_type: line.discountType,
+ line_total: lineTotal(line),
+ })),
+ notes: serialisePosNotes(draft.instructions, meta),
+ delivery_date: deliveryDate && !Number.isNaN(deliveryDate.getTime())
+ ? deliveryDate.toISOString()
+ : undefined,
+ discounts: nonNegative(draft.discount),
+ transport_fee: nonNegative(draft.extraCharges),
+ taxes: 0,
+ tags: ['POS', draft.priority],
+ }
 }
 
 export function billStatusFor(meta: PosOrderMeta): string {
-  if (meta.collection === 'FULLY_COLLECTED') return 'DELIVERED'
-  if (meta.processing === 'COMPLETED') return 'READY_FOR_DELIVERY'
-  if (meta.processing === 'PENDING') return 'PENDING'
-  return 'PROCESSING'
+ if (meta.collection === 'FULLY_COLLECTED') return 'DELIVERED'
+ if (meta.processing === 'COMPLETED') return 'READY_FOR_DELIVERY'
+ if (meta.processing === 'PENDING') return 'PENDING'
+ return 'PROCESSING'
 }
 
 export function draftFromBill(bill: ShopBill): PosDraft {
-  const { instructions, meta } = parsePosNotes(bill.notes)
-  const normalised = normaliseMeta(meta)
-  const metaLines = normalised.lines
-  const deliveryDate = bill.delivery_date ? String(bill.delivery_date).slice(0, 10) : ''
+ const { instructions, meta } = parsePosNotes(bill.notes)
+ const normalised = normaliseMeta(meta)
+ const metaLines = normalised.lines
+ const deliveryDate = bill.delivery_date ? String(bill.delivery_date).slice(0, 10) : ''
 
-  const lines: PosLine[] = (bill.items ?? []).map((item, index) => {
-    const stored = metaLines[index]
-    const rawName = item.item_name || stored?.itemName || `Item ${index + 1}`
-    const service = item.specification || stored?.service || ''
-    const name = service && rawName.endsWith(` · ${service}`)
-      ? rawName.slice(0, -(service.length + 3))
-      : rawName
-    return {
-      ...emptyLine(stored?.id || `${bill.id}-line-${index}`),
-      ...stored,
-      id: stored?.id || `${bill.id}-line-${index}`,
-      itemId: stored?.itemId,
-      itemName: name,
-      service,
-      category: item.category || stored?.category || '',
-      quantity: Number(item.quantity) || 1,
-      unitPrice: Number(item.unit_price) || 0,
-      discount: Number(item.discount) || 0,
-      discountType: item.discount_type === 'PERCENT' ? 'PERCENT' : 'FIXED',
-      notes: stored?.notes ?? '',
-      completedQty: Number(stored?.completedQty) || 0,
-      readyQty: Number(stored?.readyQty) || 0,
-      collectedQty: Number(stored?.collectedQty) || 0,
-    }
-  })
+ const lines: PosLine[] = (bill.items ?? []).map((item, index) => {
+ const stored = metaLines[index]
+ const rawName = item.item_name || stored?.itemName || `Item ${index + 1}`
+ const service = item.specification || stored?.service || ''
+ const name = service && rawName.endsWith(` · ${service}`)
+ ? rawName.slice(0, -(service.length + 3))
+ : rawName
+ return {
+ ...emptyLine(stored?.id || `${bill.id}-line-${index}`),
+ ...stored,
+ id: stored?.id || `${bill.id}-line-${index}`,
+ itemId: stored?.itemId,
+ itemName: name,
+ service,
+ category: item.category || stored?.category || '',
+ quantity: Number(item.quantity) || 1,
+ unitPrice: Number(item.unit_price) || 0,
+ discount: Number(item.discount) || 0,
+ discountType: item.discount_type === 'PERCENT' ? 'PERCENT' : 'FIXED',
+ notes: stored?.notes ?? '',
+ completedQty: Number(stored?.completedQty) || 0,
+ readyQty: Number(stored?.readyQty) || 0,
+ collectedQty: Number(stored?.collectedQty) || 0,
+ }
+ })
 
-  const derived = deriveStatuses(
-    lines,
-    Number(bill.paid_amount) || 0,
-    Number(bill.grand_total) || sumLines(lines),
-    normalised.processing,
-  )
-  const preservedPayment = normalised.payment
-  const payment = preservedPayment === 'REFUNDED' || preservedPayment === 'PARTIALLY_REFUNDED'
-    ? preservedPayment
-    : derived.payment
+ const derived = deriveStatuses(
+ lines,
+ Number(bill.paid_amount) || 0,
+ Number(bill.grand_total) || sumLines(lines),
+ normalised.processing,
+ )
+ const preservedPayment = normalised.payment
+ const payment = preservedPayment === 'REFUNDED' || preservedPayment === 'PARTIALLY_REFUNDED'
+ ? preservedPayment
+ : derived.payment
 
-  return {
-    customerId: normalised.customerId || '',
-    customerName: bill.client_name || '',
-    customerPhone: normalised.customerPhone || '',
-    customerType: normalised.customerType || 'INDIVIDUAL',
-    lines,
-    discount: Number(bill.discounts) || 0,
-    extraCharges: Number(bill.transport_fee) || 0,
-    amountPaid: 0,
-    paymentMethod: 'CASH',
-    priority: normalised.priority,
-    requestedDate: normalised.requestedDate || deliveryDate,
-    requestedTime: normalised.requestedTime || '',
-    instructions,
-    billId: String(bill.id),
-    billNumber: bill.bill_number,
-    quotationId: bill.quotation_id,
-    meta: { ...normalised, payment },
-  }
+ return {
+ customerId: normalised.customerId || '',
+ customerName: bill.client_name || '',
+ customerPhone: normalised.customerPhone || '',
+ customerType: normalised.customerType || 'INDIVIDUAL',
+ lines,
+ discount: Number(bill.discounts) || 0,
+ extraCharges: Number(bill.transport_fee) || 0,
+ amountPaid: 0,
+ paymentMethod: 'CASH',
+ priority: normalised.priority,
+ requestedDate: normalised.requestedDate || deliveryDate,
+ requestedTime: normalised.requestedTime || '',
+ instructions,
+ billId: String(bill.id),
+ billNumber: bill.bill_number,
+ quotationId: bill.quotation_id,
+ meta: { ...normalised, payment },
+ }
 }
 
 export interface PosBillView {
-  bill: ShopBill
-  meta: PosOrderMeta
+ bill: ShopBill
+ meta: PosOrderMeta
 }
 
 function startOfDay(date: Date): number {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+ return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
 }
 
 function daysBetween(date: Date, now: Date): number {
-  const day = 24 * 60 * 60 * 1000
-  return Math.round((startOfDay(date) - startOfDay(now)) / day)
+ const day = 24 * 60 * 60 * 1000
+ return Math.round((startOfDay(date) - startOfDay(now)) / day)
 }
 
 export function attentionBucket(view: PosBillView, now = new Date()): AttentionBucket {
-  const { meta } = view
-  if (meta.collection === 'FULLY_COLLECTED') return 'COMPLETED'
-  if (meta.priority === 'ASAP' && meta.processing !== 'COMPLETED') return 'ASAP'
+ const { meta } = view
+ if (meta.collection === 'FULLY_COLLECTED') return 'COMPLETED'
+ if (meta.priority === 'ASAP' && meta.processing !== 'COMPLETED') return 'ASAP'
 
-  const due = meta.requestedDate || view.bill.delivery_date
-  const dueDate = due ? new Date(due) : undefined
-  if (dueDate && !Number.isNaN(dueDate.getTime())) {
-    const days = daysBetween(dueDate, now)
-    if (days < 0) return 'OVERDUE'
-    if (meta.collection === 'PARTIALLY_COLLECTED') return 'PARTIAL'
-    if (meta.processing === 'COMPLETED') return 'READY'
-    if (days === 0) return 'TODAY'
-    if (days === 1) return 'TOMORROW'
-    if (days <= 7) return 'UPCOMING'
-  }
+ const due = meta.requestedDate || view.bill.delivery_date
+ const dueDate = due ? new Date(due) : undefined
+ if (dueDate && !Number.isNaN(dueDate.getTime())) {
+ const days = daysBetween(dueDate, now)
+ if (days < 0) return 'OVERDUE'
+ if (meta.collection === 'PARTIALLY_COLLECTED') return 'PARTIAL'
+ if (meta.processing === 'COMPLETED') return 'READY'
+ if (days === 0) return 'TODAY'
+ if (days === 1) return 'TOMORROW'
+ if (days <= 7) return 'UPCOMING'
+ }
 
-  if (meta.collection === 'PARTIALLY_COLLECTED') return 'PARTIAL'
-  if (meta.processing === 'COMPLETED') return 'READY'
-  return 'UPCOMING'
+ if (meta.collection === 'PARTIALLY_COLLECTED') return 'PARTIAL'
+ if (meta.processing === 'COMPLETED') return 'READY'
+ return 'UPCOMING'
 }
 
 export function validateDraft(draft: PosDraft): string[] {
-  const errors: string[] = []
-  if (!draft.customerName.trim()) errors.push('Search for or register a customer before saving.')
-  if (draft.lines.length === 0) errors.push('Add at least one clothing or service item.')
-  draft.lines.forEach((line, index) => {
-    if (!line.itemName.trim()) errors.push(`Line ${index + 1} needs an item name.`)
-    if (!nonNegative(line.quantity)) errors.push(`Line ${index + 1} needs a quantity above zero.`)
-    if (!nonNegative(line.unitPrice)) errors.push(`Line ${index + 1} needs a unit price.`)
-    if (line.collectedQty > line.quantity) {
-      errors.push(`Line ${index + 1} cannot have more collected than ordered items.`)
-    }
-    if (line.completedQty > line.quantity) {
-      errors.push(`Line ${index + 1} cannot have more completed than ordered items.`)
-    }
-  })
-  if (draft.priority === 'NORMAL' && !draft.requestedDate) {
-    errors.push('Choose an expected completion date, or mark the order ASAP.')
-  }
-  if (draft.discount > sumLines(draft.lines)) {
-    errors.push('Bill discount cannot exceed the subtotal.')
-  }
-  return errors
+ const errors: string[] = []
+ if (!draft.customerName.trim()) errors.push('Search for or register a customer before saving.')
+ if (draft.lines.length === 0) errors.push('Add at least one clothing or service item.')
+ draft.lines.forEach((line, index) => {
+ if (!line.itemName.trim()) errors.push(`Line ${index + 1} needs an item name.`)
+ if (!nonNegative(line.quantity)) errors.push(`Line ${index + 1} needs a quantity above zero.`)
+ if (!nonNegative(line.unitPrice)) errors.push(`Line ${index + 1} needs a unit price.`)
+ if (line.collectedQty > line.quantity) {
+ errors.push(`Line ${index + 1} cannot have more collected than ordered items.`)
+ }
+ if (line.completedQty > line.quantity) {
+ errors.push(`Line ${index + 1} cannot have more completed than ordered items.`)
+ }
+ })
+ if (draft.priority === 'NORMAL' && !draft.requestedDate) {
+ errors.push('Choose an expected completion date, or mark the order ASAP.')
+ }
+ if (draft.discount > sumLines(draft.lines)) {
+ errors.push('Bill discount cannot exceed the subtotal.')
+ }
+ return errors
 }
 
 export function availableQty(line: PosLine): number {
-  return Math.max(0, nonNegative(line.quantity) - nonNegative(line.collectedQty))
+ return Math.max(0, nonNegative(line.quantity) - nonNegative(line.collectedQty))
 }
 
 export function qaId(prefix: string, value: string | number): string {
-  return `${prefix}-${String(value).replace(/[^a-zA-Z0-9_-]/g, '-')}`
+ return `${prefix}-${String(value).replace(/[^a-zA-Z0-9_-]/g, '-')}`
 }

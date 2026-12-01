@@ -9,47 +9,47 @@ import { cn } from '../../lib/utils'
  * elsewhere: the trigger still needs its own `aria-label` or `title`.
  */
 export function Tooltip({
-  content,
-  side = 'top',
-  children,
-  className,
+ content,
+ side = 'top',
+ children,
+ className,
 }: {
-  content: React.ReactNode
-  side?: 'top' | 'bottom' | 'left' | 'right'
-  children: React.ReactElement
-  className?: string
+ content: React.ReactNode
+ side?: 'top' | 'bottom' | 'left' | 'right'
+ children: React.ReactElement
+ className?: string
 }) {
-  const tooltipId = React.useId()
-  if (!content) return children
+ const tooltipId = React.useId()
+ if (!content) return children
 
-  const child = children as React.ReactElement<Record<string, unknown>>
-  const pos: Record<string, string> = {
-    top: 'bottom-full left-1/2 -translate-x-1/2 mb-1.5',
-    bottom: 'top-full left-1/2 -translate-x-1/2 mt-1.5',
-    left: 'top-1/2 right-full -translate-y-1/2 mr-1.5',
-    right: 'top-1/2 left-full -translate-y-1/2 ml-1.5',
-  }
+ const child = children as React.ReactElement<Record<string, unknown>>
+ const pos: Record<string, string> = {
+ top: 'bottom-full left-1/2 -translate-x-1/2 mb-1.5',
+ bottom: 'top-full left-1/2 -translate-x-1/2 mt-1.5',
+ left: 'top-1/2 right-full -translate-y-1/2 mr-1.5',
+ right: 'top-1/2 left-full -translate-y-1/2 ml-1.5',
+ }
 
-  const trigger = React.cloneElement(child, {
-    'aria-describedby': [child.props['aria-describedby'], tooltipId].filter(Boolean).join(' ') || undefined,
-  })
+ const trigger = React.cloneElement(child, {
+ 'aria-describedby': [child.props['aria-describedby'], tooltipId].filter(Boolean).join(' ') || undefined,
+ })
 
-  return (
-    <span className={cn('group/tt relative inline-flex min-w-0', className)}>
-      {trigger}
-      <span
-        id={tooltipId}
-        role="tooltip"
-        className={cn(
-          'pointer-events-none absolute z-50 w-max max-w-[220px] rounded-md border border-[var(--border)] px-2 py-1',
-          'text-[11.5px] leading-[1.4] font-medium text-[var(--text-primary)]',
-          'bg-[color-mix(in_srgb,var(--surface-3)_92%,transparent)] shadow-[var(--shadow-pop)] backdrop-blur-md',
-          'opacity-0 transition-opacity duration-100 group-hover/tt:opacity-100 group-focus-within/tt:opacity-100',
-          pos[side],
-        )}
-      >
-        {content}
-      </span>
-    </span>
-  )
+ return (
+ <span className={cn('group/tt relative inline-flex min-w-0', className)}>
+ {trigger}
+ <span
+ id={tooltipId}
+ role="tooltip"
+ className={cn(
+ 'pointer-events-none absolute z-50 w-max max-w-[220px] rounded-md border border-[var(--border)] px-2 py-1',
+ 'text-[11.5px] leading-[1.4] font-medium text-[var(--text-primary)]',
+ 'bg-[color-mix(in_srgb,var(--surface-3)_92%,transparent)] shadow-[var(--shadow-pop)] backdrop-blur-md',
+ 'opacity-0 transition-opacity duration-100 group-hover/tt:opacity-100 group-focus-within/tt:opacity-100',
+ pos[side],
+ )}
+ >
+ {content}
+ </span>
+ </span>
+ )
 }

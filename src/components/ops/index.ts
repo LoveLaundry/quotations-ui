@@ -4,7 +4,7 @@ export { DefaultsProvider } from './defaults-provider'
 export { useDefaults } from './defaults-context'
 export { SmartConfirm, type ConfirmChange } from './smart-confirm'
 export {
-  FastEntryTable,
-  type FastEntryApi,
-  type FastEntryColumn,
+ FastEntryTable,
+ type FastEntryApi,
+ type FastEntryColumn,
 } from './fast-entry-table'

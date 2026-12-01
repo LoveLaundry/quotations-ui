@@ -5,5 +5,5 @@ import { AccessRoute } from './access-route'
  * Delegates to AccessRoute so the rule matches `canAccess` everywhere.
  */
 export function AdminRoute() {
-  return <AccessRoute spec={{ roles: ['ADMIN', 'PLATFORM_ADMIN'] }} />
+ return <AccessRoute spec={{ roles: ['ADMIN', 'PLATFORM_ADMIN'] }} />
 }

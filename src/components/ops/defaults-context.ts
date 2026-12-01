@@ -6,15 +6,15 @@ import { createContext, useContext } from 'react'
  * typing saver in the daily entry flows.
  */
 export interface DefaultsContextValue {
-  all: Record<string, string>
-  get: (key: string) => string | undefined
-  set: (key: string, value: string) => void
+ all: Record<string, string>
+ get: (key: string) => string | undefined
+ set: (key: string, value: string) => void
 }
 
 export const DefaultsContext = createContext<DefaultsContextValue | null>(null)
 
 export function useDefaults(): DefaultsContextValue {
-  const ctx = useContext(DefaultsContext)
-  if (!ctx) throw new Error('useDefaults must be used within a DefaultsProvider')
-  return ctx
+ const ctx = useContext(DefaultsContext)
+ if (!ctx) throw new Error('useDefaults must be used within a DefaultsProvider')
+ return ctx
 }

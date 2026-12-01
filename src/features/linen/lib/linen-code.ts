@@ -21,54 +21,54 @@ const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g
 
 /** Two check letters: weighted mod-676 over the tag base, same as both APIs. */
 export function checkLetters(base: string): string {
-  const text = base.replace(/-/g, '').toUpperCase()
-  let total = 0
-  for (let index = 0; index < text.length; index += 1) {
-    total += (index + 1) * text.charCodeAt(index)
-  }
-  const value = total % 676
-  return String.fromCharCode(65 + Math.floor(value / 26), 65 + (value % 26))
+ const text = base.replace(/-/g, '').toUpperCase()
+ let total = 0
+ for (let index = 0; index < text.length; index += 1) {
+ total += (index + 1) * text.charCodeAt(index)
+ }
+ const value = total % 676
+ return String.fromCharCode(65 + Math.floor(value / 26), 65 + (value % 26))
 }
 
 export function isValidStructuredId(value: string): boolean {
-  const match = STRUCTURED_ID.exec(value.trim().toUpperCase())
-  if (!match) return false
-  const [, prefix, series, digits, check] = match
-  const number = Number(digits)
-  if (number < 1 || number > 9999) return false
-  return check === checkLetters(`${prefix}-${series}${digits}`)
+ const match = STRUCTURED_ID.exec(value.trim().toUpperCase())
+ if (!match) return false
+ const [, prefix, series, digits, check] = match
+ const number = Number(digits)
+ if (number < 1 || number > 9999) return false
+ return check === checkLetters(`${prefix}-${series}${digits}`)
 }
 
 export function parseLinenCode(raw: string | null | undefined): string | null {
-  const original = (raw ?? '').replace(CONTROL_CHARS, ' ').replace(WRAPPERS, '').trim()
-  if (!original) return null
+ const original = (raw ?? '').replace(CONTROL_CHARS, ' ').replace(WRAPPERS, '').trim()
+ if (!original) return null
 
-  const fromUrl = original.includes('://') || original.toLowerCase().startsWith('www.')
-  let candidate = original
+ const fromUrl = original.includes('://') || original.toLowerCase().startsWith('www.')
+ let candidate = original
 
-  const param = CODE_PARAM.exec(original)
-  if (param) {
-    candidate = percentDecode(param[1])
-  } else if (fromUrl) {
-    // In a deep link the code is the last path segment; anything after a query
-    // string or fragment belongs to the link, not to the tag.
-    const segments = original.split(/[?#]/)[0].split('/').filter(Boolean)
-    if (segments.length) candidate = percentDecode(segments[segments.length - 1])
-  }
+ const param = CODE_PARAM.exec(original)
+ if (param) {
+ candidate = percentDecode(param[1])
+ } else if (fromUrl) {
+ // In a deep link the code is the last path segment; anything after a query
+ // string or fragment belongs to the link, not to the tag.
+ const segments = original.split(/[?#]/)[0].split('/').filter(Boolean)
+ if (segments.length) candidate = percentDecode(segments[segments.length - 1])
+ }
 
-  candidate = candidate.replace(CONTROL_CHARS, ' ').replace(WRAPPERS, '').trim().toUpperCase()
-  if (isValidStructuredId(candidate)) return candidate
+ candidate = candidate.replace(CONTROL_CHARS, ' ').replace(WRAPPERS, '').trim().toUpperCase()
+ if (isValidStructuredId(candidate)) return candidate
 
-  // A partly-read tag still identifies the piece: pull the code out of the
-  // surrounding label text instead of rejecting the whole scan.
-  const embedded = TAG_TOKEN.exec(original.toUpperCase())
-  return embedded && isValidStructuredId(embedded[0]) ? embedded[0] : null
+ // A partly-read tag still identifies the piece: pull the code out of the
+ // surrounding label text instead of rejecting the whole scan.
+ const embedded = TAG_TOKEN.exec(original.toUpperCase())
+ return embedded && isValidStructuredId(embedded[0]) ? embedded[0] : null
 }
 
 function percentDecode(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
+ try {
+ return decodeURIComponent(value)
+ } catch {
+ return value
+ }
 }

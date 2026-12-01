@@ -11,18 +11,18 @@ import { landingPathFor } from '../../lib/access'
  * operator back to the only page that session can safely render.
  */
 export function EntitySupportRoute({ kind }: { kind: 'hotels' | 'shops' }) {
-  const { user, support, isAuthenticated } = useAuth()
-  const { entityId } = useParams()
-  const location = useLocation()
+ const { user, support, isAuthenticated } = useAuth()
+ const { entityId } = useParams()
+ const location = useLocation()
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
-  }
+ if (!isAuthenticated) {
+ return <Navigate to="/login" replace state={{ from: location.pathname }} />
+ }
 
-  const expectedKind = kind === 'hotels' ? 'hotel' : 'shop'
-  if (!support || support.kind !== expectedKind || support.entityId !== entityId) {
-    return <Navigate to={landingPathFor(user, support)} replace />
-  }
+ const expectedKind = kind === 'hotels' ? 'hotel' : 'shop'
+ if (!support || support.kind !== expectedKind || support.entityId !== entityId) {
+ return <Navigate to={landingPathFor(user, support)} replace />
+ }
 
-  return <Outlet />
+ return <Outlet />
 }
