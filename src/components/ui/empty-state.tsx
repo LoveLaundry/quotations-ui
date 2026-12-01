@@ -55,7 +55,7 @@ export function EmptyState({
     <Wrapper
       className={cn(
         'empty-state flex flex-col items-center justify-center px-6 py-10 text-center',
-        !bare && 'rounded-xl border border-[var(--border)] bg-[var(--surface-2)] shadow-[var(--shadow-xs)]',
+        !bare && 'bg-[var(--surface-2)]',
         className,
       )}
     >

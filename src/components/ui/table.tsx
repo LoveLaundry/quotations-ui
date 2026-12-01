@@ -53,7 +53,7 @@ export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTabl
 export function TableFooter({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <tfoot
-      className={cn('border-t-2 border-[var(--border-2)] bg-[var(--surface-2)] font-medium', className)}
+      className={cn('border-t-2 border-[var(--border-2)] font-medium', className)}
       {...props}
     />
   )
