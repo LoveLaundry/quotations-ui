@@ -20,20 +20,20 @@ const STATUS_LABEL: Record<string, string> = {
   ON_LEAVE: 'Paid Leave', UNPAID_LEAVE: 'Unpaid Leave', ABSENT: 'Absent',
 }
 const STATUS_STYLE: Record<string, string> = {
-  PRESENT: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-  HALF_DAY: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
-  PAID_LEAVE: 'bg-zinc-100 text-zinc-900 dark:bg-zinc-950/30 dark:text-zinc-300',
-  ON_LEAVE: 'bg-zinc-100 text-zinc-900 dark:bg-zinc-950/30 dark:text-zinc-300',
-  UNPAID_LEAVE: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
-  ABSENT: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+  PRESENT: 'bg-[var(--success-soft)] text-[var(--success-text)]',
+  HALF_DAY: 'bg-[var(--warning-soft)] text-[var(--warning-text)]',
+  PAID_LEAVE: 'bg-[var(--info-soft)] text-[var(--info-text)]',
+  ON_LEAVE: 'bg-[var(--info-soft)] text-[var(--info-text)]',
+  UNPAID_LEAVE: 'bg-[var(--danger-soft)] text-[var(--danger-text)]',
+  ABSENT: 'bg-[var(--danger-soft)] text-[var(--danger-text)]',
 }
 const CELL_STYLE: Record<string, string> = {
-  PRESENT: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300',
-  HALF_DAY: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
-  PAID_LEAVE: 'bg-zinc-100 text-zinc-900 dark:bg-zinc-950/40 dark:text-zinc-300',
-  ON_LEAVE: 'bg-zinc-100 text-zinc-900 dark:bg-zinc-950/40 dark:text-zinc-300',
-  UNPAID_LEAVE: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
-  ABSENT: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+  PRESENT: 'bg-[var(--success-soft)] text-[var(--success-text)]',
+  HALF_DAY: 'bg-[var(--warning-soft)] text-[var(--warning-text)]',
+  PAID_LEAVE: 'bg-[var(--info-soft)] text-[var(--info-text)]',
+  ON_LEAVE: 'bg-[var(--info-soft)] text-[var(--info-text)]',
+  UNPAID_LEAVE: 'bg-[var(--danger-soft)] text-[var(--danger-text)]',
+  ABSENT: 'bg-[var(--danger-soft)] text-[var(--danger-text)]',
 }
 const CELL_CODE: Record<string, string> = {
   PRESENT: 'P', HALF_DAY: 'H', PAID_LEAVE: 'L', ON_LEAVE: 'L', UNPAID_LEAVE: 'U', ABSENT: 'A',
@@ -228,63 +228,68 @@ export default function AttendancePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Attendance Entry</h1>
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Attendance Entry</h1>
+          <p className="text-[13px] text-[var(--text-muted)] mt-1">Track daily attendance, leave and overtime by employee or across the whole staff.</p>
+        </div>
       </div>
 
       {/* Summary card */}
       {summary && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border p-4">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-sm font-semibold text-gray-600 dark:text-gray-300">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-[13px] font-medium text-[var(--text-muted)]">
               {summary.start_date} → {summary.end_date}
             </span>
           </div>
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-3 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
-              { label: 'Worked', value: summary.worked_days, color: 'text-green-600' },
-              { label: 'Half Days', value: summary.half_days, color: 'text-red-600' },
-              { label: 'Paid Leave', value: summary.paid_leave_days, color: 'text-zinc-800' },
-              { label: 'Unpaid', value: summary.unpaid_leave_days + summary.absent_days, color: 'text-red-600' },
-              { label: 'OT (hrs)', value: summary.overtime_hours, color: 'text-zinc-800' },
-              { label: 'Holidays', value: summary.holiday_count, color: 'text-zinc-800' },
+              { label: 'Worked', value: summary.worked_days, color: 'text-[var(--success-text)]' },
+              { label: 'Half Days', value: summary.half_days, color: 'text-[var(--warning-text)]' },
+              { label: 'Paid Leave', value: summary.paid_leave_days, color: 'text-[var(--text-primary)]' },
+              { label: 'Unpaid', value: summary.unpaid_leave_days + summary.absent_days, color: 'text-[var(--danger-text)]' },
+              { label: 'OT (hrs)', value: summary.overtime_hours, color: 'text-[var(--text-primary)]' },
+              { label: 'Holidays', value: summary.holiday_count, color: 'text-[var(--text-muted)]' },
             ].map(({ label, value, color }) => (
-              <div key={label}>
-                <div className={`text-xl font-bold ${color}`}>{value}</div>
-                <div className="text-xs text-gray-400">{label}</div>
+              <div key={label} className="rounded-lg bg-[var(--surface-2)] px-3 py-3 text-center">
+                <div className={`text-xl font-bold tabular-nums ${color}`}>{value}</div>
+                <div className="text-[11px] font-medium text-[var(--text-muted)] mt-0.5">{label}</div>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      <div className="bg-white dark:bg-gray-800 rounded-xl border p-6 space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
-            <CalendarDays size={20} /> Monthly Attendance
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-base font-semibold flex items-center gap-2 text-[var(--text-primary)]">
+            <CalendarDays size={18} className="text-[var(--text-muted)]" /> Monthly Attendance
           </h2>
-          <div className="flex items-center gap-1.5">
-            <div className="flex items-center gap-1 border rounded-lg p-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-0.5">
               <button
                 onClick={() => setViewMode('single')}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${viewMode === 'single' ? 'bg-zinc-800 text-white' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                className={`px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors ${viewMode === 'single' ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
                 Single
               </button>
               <button
                 onClick={() => setViewMode('all')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${viewMode === 'all' ? 'bg-zinc-800 text-white' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors ${viewMode === 'all' ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
                 <Table2 size={14} /> All Staff
               </button>
             </div>
-            <button onClick={goPrev} aria-label="Previous month" className="p-2 border rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-700" title="Previous month">
-              <ChevronLeft size={16} />
-            </button>
-            <button onClick={goToday} className="px-3 py-2 border rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700" title="Jump to today">
-              Today
-            </button>
-            <button onClick={goNext} aria-label="Next month" className="p-2 border rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-700" title="Next month">
-              <ChevronRight size={16} />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button onClick={goPrev} aria-label="Previous month" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]" title="Previous month">
+                <ChevronLeft size={16} />
+              </button>
+              <button onClick={goToday} className="h-9 px-3 rounded-lg border border-[var(--border)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-2)]" title="Jump to today">
+                Today
+              </button>
+              <button onClick={goNext} aria-label="Next month" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]" title="Next month">
+                <ChevronRight size={16} />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -320,13 +325,13 @@ export default function AttendancePage() {
         </div>
 
         {viewMode === 'single' ? (<>
-        <div className="overflow-x-auto rounded-xl border">
-          <div onKeyDown={grid.handleKeyDown} className="grid grid-cols-7 gap-px bg-gray-200 dark:bg-gray-700 min-w-[560px]">
+        <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+          <div onKeyDown={grid.handleKeyDown} className="grid grid-cols-7 gap-px bg-[var(--border)] min-w-[640px]">
             {DAY_NAMES.map(dn => (
-              <div key={dn} className="bg-gray-50 dark:bg-gray-800 px-2 py-2 text-center text-xs font-semibold text-gray-500 uppercase">{dn}</div>
+              <div key={dn} className="bg-[var(--surface-2)] px-2 py-2.5 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide">{dn}</div>
             ))}
             {Array.from({ length: firstDow }).map((_, i) => (
-              <div key={`blank-${i}`} className="bg-white dark:bg-gray-800 min-h-20" />
+              <div key={`blank-${i}`} className="bg-[var(--surface-2)] min-h-24" />
             ))}
             {days.map((d: string, i: number) => {
               const rec = byDate[d]
@@ -336,77 +341,81 @@ export default function AttendancePage() {
               const isWeekend = dow === 0 || dow === 6
               const isToday = d === todayStr
               const cellBg = isHoliday
-                ? 'bg-zinc-50 dark:bg-zinc-950/20' : isWeekend
-                ? 'bg-gray-50 dark:bg-gray-800/50' : 'bg-white dark:bg-gray-800'
+                ? 'bg-[var(--warning-soft)]'
+                : isWeekend
+                ? 'bg-[var(--surface-2)]'
+                : 'bg-[var(--surface)]'
               return (
                 <div key={d} onClick={() => togglePick(d)}
                   ref={grid.registerCell(Math.floor(i / 7), i % 7)} tabIndex={0}
-                  className={`${cellBg} min-h-20 p-1.5 cursor-pointer flex flex-col gap-1 ${picked ? 'ring-2 ring-zinc-700' : ''} ${isToday ? 'ring-2 ring-red-400' : ''}`}>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className={`font-medium ${isToday ? 'bg-red-600 text-white rounded-full px-1.5 py-px' : ''}`}>{Number(d.slice(8))}</span>
-                    <div className="flex items-center gap-1">
-                      {isHoliday && <span className="text-[9px] text-zinc-700 font-medium">H</span>}
-                      {rec ? (
-                        <button
-                          onClick={e => { e.stopPropagation(); openEdit(d, rec) }}
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${STATUS_STYLE[rec.status] || STATUS_STYLE.ABSENT}`}>
-                          {STATUS_LABEL[rec.status] || rec.status}
-                        </button>
-                      ) : (
-                        <button
-                          onClick={e => { e.stopPropagation(); setQuickDate(d); setQuickOt(0) }}
-                          className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-950/40 dark:hover:text-zinc-300 font-medium"
-                          title="Quick save status">
-                          <Plus size={10} className="inline mr-0.5 -mt-px" /> Add
-                        </button>
-                      )}
-                    </div>
+                  className={`${cellBg} min-h-24 p-2 cursor-pointer flex flex-col gap-1.5 border-0 ${picked ? 'ring-2 ring-[var(--brand)] ring-inset' : ''} ${isToday ? 'ring-2 ring-[var(--danger)] ring-inset' : ''}`}>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className={`inline-flex min-w-6 items-center justify-center text-[13px] font-semibold leading-none ${isToday ? 'rounded-full bg-[var(--danger)] px-1.5 py-1 text-white' : 'text-[var(--text-primary)]'}`}>
+                      {Number(d.slice(8))}
+                    </span>
+                    {isHoliday && <span className="text-[10px] font-semibold text-[var(--warning-text)]">Holiday</span>}
                   </div>
-                  {rec?.overtime_hours > 0 && (
-                    <span className="text-[10px] text-zinc-800 dark:text-zinc-600">OT {rec.overtime_hours}h</span>
-                  )}
-                  {picked && <span className="text-[10px] text-zinc-800 flex items-center gap-1"><Check size={10} /> Selected</span>}
+                  <div className="mt-auto flex flex-col items-start gap-1">
+                    {rec ? (
+                      <button
+                        onClick={e => { e.stopPropagation(); openEdit(d, rec) }}
+                        className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${STATUS_STYLE[rec.status] || STATUS_STYLE.ABSENT}`}>
+                        {STATUS_LABEL[rec.status] || rec.status}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={e => { e.stopPropagation(); setQuickDate(d); setQuickOt(0) }}
+                        className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--text-muted)] hover:bg-[var(--surface-3)] hover:text-[var(--text-primary)] font-medium"
+                        title="Quick save status">
+                        <Plus size={11} /> Add
+                      </button>
+                    )}
+                    {rec?.overtime_hours > 0 && (
+                      <span className="text-[11px] text-[var(--text-muted)]">OT {rec.overtime_hours}h</span>
+                    )}
+                    {picked && <span className="text-[11px] text-[var(--brand-text)] flex items-center gap-1"><Check size={11} /> Selected</span>}
+                  </div>
                 </div>
               )
             })}
           </div>
         </div>
 
-        {attLoading && <p className="text-sm text-gray-500">Loading attendance...</p>}
+        {attLoading && <p className="text-sm text-[var(--text-muted)]">Loading attendance...</p>}
 
-        <div className="flex flex-wrap items-end gap-3 border-t pt-4">
+        <div className="flex flex-wrap items-end gap-3 border-t border-[var(--border)] pt-4">
           <div>
-            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Bulk status</label>
+            <label className="text-sm font-medium text-[var(--text-muted)]">Bulk status</label>
             <div className="relative">
               <select value={bulkStatus} onChange={e => setBulkStatus(e.target.value)}
-                className="w-40 mt-1 px-3 py-2 border rounded-lg text-sm appearance-none pr-8">
+                className="w-40 mt-1 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)] appearance-none pr-8">
                 {STATUSES.map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
               </select>
-              <ChevronDown size={16} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+              <ChevronDown size={16} className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-faint)] pointer-events-none" />
             </div>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Overtime hrs</label>
+            <label className="text-sm font-medium text-[var(--text-muted)]">Overtime hrs</label>
             <input type="number" value={bulkOt}
               onChange={e => setBulkOt(Number(e.target.value) || 0)}
-              className="w-24 mt-1 px-3 py-2 border rounded-lg text-sm" />
+              className="w-24 mt-1 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
           </div>
           <button onClick={() => bulkMut.mutate()}
             disabled={!selectedEmp || pickedDates.size === 0 || bulkMut.isPending}
-            className="px-4 py-2 bg-zinc-800 text-white rounded-lg hover:bg-zinc-900 disabled:opacity-50 text-sm font-medium">
+            className="px-4 py-2 bg-[var(--brand)] text-white rounded-lg hover:opacity-90 disabled:opacity-50 text-sm font-medium">
             Apply to {pickedDates.size} selected day(s)
           </button>
           {pickedDates.size > 0 && (
             <button onClick={() => setPickedDates(new Set())}
-              className="px-3 py-2 border rounded-lg text-sm text-gray-500"><X size={16} /></button>
+              className="px-3 py-2 border border-[var(--border)] rounded-lg text-sm text-[var(--text-muted)] hover:bg-[var(--surface-2)]"><X size={16} /></button>
           )}
         </div>
 
-        <div className="flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-gray-400 pt-2 border-t">
-          <span className="text-zinc-800 font-medium">H</span> = Holiday
-          <span className="text-gray-500">■</span> = Weekend
-          {STATUSES.map((s, i) => (
-            <span key={i} className={`px-1.5 py-0.5 rounded ${STATUS_STYLE[s]}`}>{STATUS_LABEL[s]}</span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[var(--text-muted)] pt-3 border-t border-[var(--border)]">
+          <span className="inline-flex items-center gap-1"><span className="font-semibold text-[var(--warning-text)]">Holiday</span></span>
+          <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-[var(--surface-2)] border border-[var(--border)]" /> Weekend</span>
+          {STATUSES.map((s) => (
+            <span key={s} className={`px-2 py-0.5 rounded-full font-medium ${STATUS_STYLE[s]}`}>{STATUS_LABEL[s]}</span>
           ))}
         </div>
         </>) : (
@@ -424,14 +433,14 @@ export default function AttendancePage() {
               <div className="overflow-x-auto rounded-xl border">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-gray-500 border-b">
-                      <th className="px-4 py-2.5 font-medium">Employee</th>
-                      <th className="px-3 py-2.5 font-medium text-center">Worked</th>
-                      <th className="px-3 py-2.5 font-medium text-center">Half Days</th>
-                      <th className="px-3 py-2.5 font-medium text-center">Paid Leave</th>
-                      <th className="px-3 py-2.5 font-medium text-center">Unpaid/Absent</th>
-                      <th className="px-3 py-2.5 font-medium text-center">OT hrs</th>
-                      <th className="px-3 py-2.5 font-medium text-center">Forecast (month)</th>
+                    <tr className="text-left text-[var(--text-muted)] border-b border-[var(--border)] bg-[var(--surface-2)]">
+                      <th className="px-4 py-3 font-medium">Employee</th>
+                      <th className="px-3 py-3 font-medium text-center">Worked</th>
+                      <th className="px-3 py-3 font-medium text-center">Half Days</th>
+                      <th className="px-3 py-3 font-medium text-center">Paid Leave</th>
+                      <th className="px-3 py-3 font-medium text-center">Unpaid/Absent</th>
+                      <th className="px-3 py-3 font-medium text-center">OT hrs</th>
+                      <th className="px-3 py-3 font-medium text-center">Forecast (month)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -439,19 +448,19 @@ export default function AttendancePage() {
                       const s = allByEmp[e.id] || { worked_days: 0, half_days: 0, paid_leave_days: 0, unpaid_days: 0, overtime_hours: 0, holiday_count: 0 }
                       const forecast = buildSalaryForecast(e, s.overtime_hours, { year, month, holidays: holidaysData })
                       return (
-                        <tr key={e.id} className="border-b last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/40">
-                          <td className="px-4 py-2">
-                            <p className="font-medium leading-tight">{e.name}</p>
-                            <p className="text-xs text-gray-400">{e.employee_code ? `#${e.employee_code}` : ''} {e.department || ''}</p>
+                        <tr key={e.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-2)]/60">
+                          <td className="px-4 py-3">
+                            <p className="font-medium leading-tight text-[var(--text-primary)]">{e.name}</p>
+                            <p className="text-xs text-[var(--text-muted)]">{e.employee_code ? `#${e.employee_code}` : ''} {e.department || ''}</p>
                           </td>
-                          <td className="px-3 py-2 text-center font-semibold text-green-700 dark:text-green-400">{s.worked_days}</td>
-                          <td className="px-3 py-2 text-center text-red-700 dark:text-red-400">{s.half_days}</td>
-                          <td className="px-3 py-2 text-center text-zinc-900 dark:text-zinc-600">{s.paid_leave_days}</td>
-                          <td className="px-3 py-2 text-center text-red-700 dark:text-red-400">{s.unpaid_days}</td>
-                          <td className="px-3 py-2 text-center text-zinc-900 dark:text-zinc-600">{s.overtime_hours || 0}</td>
-                          <td className="px-3 py-2 text-center">
-                            <span className="font-bold tabular-nums">LKR {forecast.projected.toLocaleString()}</span>
-                            <span className="block text-[10px] text-gray-400" title={`Base ${forecast.base.toLocaleString()} + allowance ${forecast.allowance.toLocaleString()} + OT ${forecast.overtime.toLocaleString()} − EPF ${forecast.epf.toLocaleString()} (${forecast.method})`}>
+                          <td className="px-3 py-3 text-center font-semibold text-[var(--success-text)]">{s.worked_days}</td>
+                          <td className="px-3 py-3 text-center text-[var(--warning-text)]">{s.half_days}</td>
+                          <td className="px-3 py-3 text-center text-[var(--text-primary)]">{s.paid_leave_days}</td>
+                          <td className="px-3 py-3 text-center text-[var(--danger-text)]">{s.unpaid_days}</td>
+                          <td className="px-3 py-3 text-center text-[var(--text-primary)]">{s.overtime_hours || 0}</td>
+                          <td className="px-3 py-3 text-center">
+                            <span className="font-bold tabular-nums text-[var(--text-primary)]">LKR {forecast.projected.toLocaleString()}</span>
+                            <span className="block text-[10px] text-[var(--text-muted)]" title={`Base ${forecast.base.toLocaleString()} + allowance ${forecast.allowance.toLocaleString()} + OT ${forecast.overtime.toLocaleString()} − EPF ${forecast.epf.toLocaleString()} (${forecast.method})`}>
                               if all remaining days attended
                             </span>
                           </td>
@@ -463,17 +472,17 @@ export default function AttendancePage() {
               </div>
 
               {/* Monthly matrix: each employee × each day */}
-              <div className="overflow-x-auto rounded-xl border">
+              <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
                 <div className="min-w-fit">
-                  <div className="grid" style={{ gridTemplateColumns: `150px repeat(${days.length}, 34px)` }}>
-                    <div className="sticky left-0 top-0 z-10 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs font-semibold text-gray-500 uppercase border-b border-r">Employee</div>
+                  <div className="grid" style={{ gridTemplateColumns: `160px repeat(${days.length}, 38px)` }}>
+                    <div className="sticky left-0 top-0 z-20 bg-[var(--surface-2)] px-3 py-2 text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide border-b border-r border-[var(--border)]">Employee</div>
                     {days.map((d: string) => {
                       const dow = weekdayOfISO(d)
                       const isHoliday = holidaySet.has(d)
                       const isWeekend = dow === 0 || dow === 6
                       const isToday = d === todayStr
                       return (
-                        <div key={d} className={`border-b border-r text-center text-[11px] font-medium py-1.5 ${isToday ? 'bg-red-50 text-red-600 font-bold dark:bg-red-900/20' : isHoliday ? 'bg-zinc-50 text-zinc-800 dark:bg-zinc-950/20' : isWeekend ? 'bg-gray-50 text-gray-400 dark:bg-gray-800/50' : 'bg-gray-50 text-gray-500 dark:bg-gray-800'}`}>
+                        <div key={d} className={`sticky top-0 z-10 border-b border-r border-[var(--border)] text-center text-[12px] font-semibold py-2 ${isToday ? 'bg-[var(--danger-soft)] text-[var(--danger-text)]' : isHoliday ? 'bg-[var(--warning-soft)] text-[var(--warning-text)]' : isWeekend ? 'bg-[var(--surface-2)] text-[var(--text-faint)]' : 'bg-[var(--surface-2)] text-[var(--text-muted)]'}`}>
                           {Number(d.slice(8))}{isHoliday ? '·H' : ''}
                         </div>
                       )
@@ -482,23 +491,23 @@ export default function AttendancePage() {
                   {activeStaff.map((e: any) => {
                     const dayMap = empDayMap[e.id] || {}
                     return (
-                      <div key={e.id} className="grid" style={{ gridTemplateColumns: `150px repeat(${days.length}, 34px)` }}>
-                        <div className="sticky left-0 z-10 flex items-center gap-2 border-b border-r px-3 py-1.5 bg-white dark:bg-gray-800">
-                          <span className="truncate text-[12px] font-medium">{e.name}</span>
+                      <div key={e.id} className="grid" style={{ gridTemplateColumns: `160px repeat(${days.length}, 38px)` }}>
+                        <div className="sticky left-0 z-10 flex items-center gap-2 border-b border-r border-[var(--border)] px-3 py-2 bg-[var(--surface)]">
+                          <span className="truncate text-[12px] font-medium text-[var(--text-primary)]">{e.name}</span>
                         </div>
                         {days.map((d: string) => {
                           const rec = dayMap[d]
                           const dow = weekdayOfISO(d)
                           const isHoliday = holidaySet.has(d)
                           const isWeekend = dow === 0 || dow === 6
-                          const bg = isHoliday ? 'bg-zinc-50 dark:bg-zinc-950/10' : isWeekend ? 'bg-gray-50 dark:bg-gray-800/40' : ''
+                          const bg = isHoliday ? 'bg-[var(--warning-soft)]' : isWeekend ? 'bg-[var(--surface-2)]' : 'bg-[var(--surface)]'
                           return (
                             <div key={d} title={rec ? `${e.name} · ${d} · ${STATUS_LABEL[rec.status] || rec.status}${rec.overtime_hours > 0 ? ` · OT ${rec.overtime_hours}h` : ''}` : `${e.name} · ${d}`}
-                              className={`relative border-b border-r flex items-center justify-center text-[11px] font-bold py-1 ${rec ? (CELL_STYLE[rec.status] || '') : bg}`}>
+                              className={`relative border-b border-r border-[var(--border)] flex items-center justify-center text-[12px] font-semibold py-2 ${rec ? (CELL_STYLE[rec.status] || '') : bg}`}>
                               {rec ? (<>
                                 {CELL_CODE[rec.status] || rec.status}
-                                {rec.overtime_hours > 0 && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-zinc-700" />}
-                              </>) : <span className="text-gray-300 dark:text-gray-600">·</span>}
+                                {rec.overtime_hours > 0 && <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]" />}
+                              </>) : <span className="text-[var(--text-faint)]">·</span>}
                             </div>
                           )
                         })}
@@ -506,16 +515,16 @@ export default function AttendancePage() {
                     )
                   })}
                 </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 py-2 border-t text-[11px] text-gray-400">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2.5 border-t border-[var(--border)] text-[11px] text-[var(--text-muted)]">
                   {STATUSES.map(s => (
-                    <span key={s} className="inline-flex items-center gap-1">
-                      <span className={`inline-block h-3.5 w-3.5 rounded text-center text-[9px] font-bold leading-[14px] ${CELL_STYLE[s]}`}>{CELL_CODE[s]}</span>
+                    <span key={s} className="inline-flex items-center gap-1.5">
+                      <span className={`inline-flex h-4 w-4 items-center justify-center rounded text-[9px] font-bold ${CELL_STYLE[s]}`}>{CELL_CODE[s]}</span>
                       {STATUS_LABEL[s]}
                     </span>
                   ))}
-                  <span className="text-zinc-700">H</span> = Holiday
-                  <span className="text-gray-400">■</span> = Weekend
-                  <span className="text-zinc-700">●</span> = OT
+                  <span className="inline-flex items-center gap-1"><span className="font-semibold text-[var(--warning-text)]">·H</span> Holiday</span>
+                  <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-[var(--surface-2)] border border-[var(--border)]" /> Weekend</span>
+                  <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]" /> OT</span>
                 </div>
               </div>
             </>
@@ -526,13 +535,13 @@ export default function AttendancePage() {
 
       {/* Edit modal */}
       {editDate && editForm && (
-        <Portal><div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={() => setEditDate(null)}>
-          <div className="bg-white dark:bg-gray-800 rounded-lg border p-6 w-[380px] max-w-[calc(100vw-24px)] space-y-4 shadow-xl" onClick={e => e.stopPropagation()} ref={editFlow.ref} onKeyDown={editFlow.handleKeyDown}>
+        <Portal><div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={() => setEditDate(null)}>
+          <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-5 sm:p-6 w-full max-w-[420px] space-y-4 shadow-[var(--shadow-lg)]" onClick={e => e.stopPropagation()} ref={editFlow.ref} onKeyDown={editFlow.handleKeyDown}>
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold flex items-center gap-2">
+              <h3 className="text-base font-semibold flex items-center gap-2 text-[var(--text-primary)]">
                 <Pencil size={16} /> {editDate}
               </h3>
-              <button onClick={() => setEditDate(null)} className="text-gray-400 hover:text-gray-600"><X size={18} /></button>
+              <button onClick={() => setEditDate(null)} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"><X size={18} /></button>
             </div>
 
             <div>
@@ -578,13 +587,13 @@ export default function AttendancePage() {
             <div className="flex items-center gap-2 pt-2">
               <button onClick={saveEdit}
                 disabled={updateMut.isPending || createMut.isPending}
-                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 disabled:opacity-50">
+                className="flex-1 px-4 py-2 bg-[var(--danger)] text-white rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50">
                 Save
               </button>
               {byDate[editDate]?.id && (
                 <button onClick={() => setDeleteTarget(byDate[editDate].id)}
                   disabled={deleteMut.isPending}
-                  className="px-4 py-2 bg-white border border-red-300 text-red-600 rounded-lg text-sm font-medium hover:bg-red-50 disabled:opacity-50 flex items-center gap-1">
+                  className="px-4 py-2 bg-[var(--surface)] border border-[var(--danger-border)] text-[var(--danger-text)] rounded-lg text-sm font-medium hover:bg-[var(--danger-soft)] disabled:opacity-50 flex items-center gap-1">
                   <Trash2 size={14} /> Delete
                 </button>
               )}
@@ -594,13 +603,13 @@ export default function AttendancePage() {
       )}
     {/* Quick save card */}
       {quickDate && (
-        <Portal><div className="fixed inset-0 bg-black/20 flex items-center justify-center z-40" onClick={() => setQuickDate(null)}>
-          <div className="bg-white dark:bg-gray-800 rounded-xl border p-5 w-[300px] max-w-[calc(100vw-24px)] space-y-3 shadow-xl" onClick={e => e.stopPropagation()}>
+        <Portal><div className="fixed inset-0 bg-black/30 flex items-center justify-center z-40 p-4" onClick={() => setQuickDate(null)}>
+          <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-5 w-full max-w-[320px] space-y-3 shadow-[var(--shadow-lg)]" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold flex items-center gap-2 text-sm">
-                <Check size={15} className="text-green-600" /> Quick save — {quickDate}
+              <h3 className="font-semibold flex items-center gap-2 text-sm text-[var(--text-primary)]">
+                <Check size={15} className="text-[var(--success-text)]" /> Quick save — {quickDate}
               </h3>
-              <button onClick={() => setQuickDate(null)} className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
+              <button onClick={() => setQuickDate(null)} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--surface-2)]"><X size={16} /></button>
             </div>
             <div className="grid grid-cols-1 gap-2">
               {STATUSES.map(s => (
