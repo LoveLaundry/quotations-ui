@@ -550,7 +550,7 @@ export default function PlatformHierarchyPage() {
 
       {/* ── Main Tree Canvas ───────────────────────────────────────────────────── */}
       {isLoading ? (
-        <div className="flex min-h-[340px] items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface-1)] p-12 text-center">
+        <div className="flex min-h-[340px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-1)] p-12 text-center">
           <div className="space-y-3">
             <RefreshCw size={28} className="mx-auto animate-spin text-[var(--brand)]" />
             <p className="text-[14px] font-medium text-[var(--text-primary)]">
@@ -562,7 +562,7 @@ export default function PlatformHierarchyPage() {
           </div>
         </div>
       ) : !filteredData?.laundries.length ? (
-        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface-1)] p-12 text-center">
+        <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-1)] p-12 text-center">
           <ShieldCheck size={36} className="mx-auto text-[var(--text-muted)] opacity-60" />
           <h3 className="mt-3 text-[15px] font-semibold text-[var(--text-primary)]">
             No matching connections found

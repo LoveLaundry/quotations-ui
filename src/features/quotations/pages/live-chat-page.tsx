@@ -30,7 +30,7 @@ function MessageBubble({ msg }: { msg: ConversationDetail['messages'][number] })
   if (msg.sender === 'admin') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[80%] rounded-2xl rounded-br-md bg-[var(--danger)] px-4 py-2.5 text-[13px] leading-relaxed text-white">
+        <div className="max-w-[80%] rounded-2xl bg-[var(--danger)] px-4 py-2.5 text-[13px] leading-relaxed text-white">
           <p className="mb-0.5 text-[10px] font-semibold text-white/70">
             You ({msg.sender_name ?? 'Admin'})
           </p>
@@ -46,7 +46,7 @@ function MessageBubble({ msg }: { msg: ConversationDetail['messages'][number] })
       <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--danger-soft)] text-[var(--danger-text)]">
         {isBot ? <Robot size={15} /> : <UserCircle size={15} />}
       </div>
-      <div className="max-w-[80%] rounded-2xl rounded-bl-md bg-[var(--surface-3)] px-4 py-2.5 text-[13px] leading-relaxed text-[var(--text-primary)]">
+      <div className="max-w-[80%] rounded-2xl bg-[var(--surface-3)] px-4 py-2.5 text-[13px] leading-relaxed text-[var(--text-primary)]">
         <p className="mb-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
           {isBot ? 'Bot' : msg.sender_name ?? 'Guest'}
         </p>

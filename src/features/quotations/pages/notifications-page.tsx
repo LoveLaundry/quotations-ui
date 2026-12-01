@@ -161,7 +161,7 @@ export default function NotificationsPage() {
             : "You're all caught up. No gate pass items pending to be sent or quotations waiting to be billed."}
         />
       ) : (
-        <div className="rounded-2xl border border-[var(--border)] bg-white overflow-hidden shadow-sm divide-y divide-[var(--border)]">
+        <div className="rounded-xl border border-[var(--border)] bg-white overflow-hidden shadow-sm divide-y divide-[var(--border)]">
           {filtered.map((row, idx) => {
             if (row.kind === 'gatepass_pending') {
               const e = row.entry

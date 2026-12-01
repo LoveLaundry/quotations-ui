@@ -630,7 +630,7 @@ export default function LinenSession() {
       >
         {camera.active && (
           <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-            <div className="h-52 w-52 rounded-2xl border-2 border-white/60" />
+            <div className="h-52 w-52 rounded-lg border-2 border-white/60" />
           </div>
         )}
         {camera.active && (

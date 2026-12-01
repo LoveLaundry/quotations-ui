@@ -85,7 +85,7 @@ function KpiCard({ label, value, icon, accent, delta, to }: KpiProps) {
           navigate(to!)
         }
       } : undefined}
-      className={`rounded-2xl border border-[var(--border)] bg-white p-5 shadow-sm transition-all hover:shadow-md ${
+      className={`rounded-xl border border-[var(--border)] bg-white p-5 shadow-sm transition-all hover:shadow-md ${
         clickable ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700/40 hover:border-[var(--border)]' : ''
       }`}
     >
@@ -630,21 +630,21 @@ export default function BusinessDashboardPage() {
 
       {/* Clients summary footer */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[var(--border)] bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-[var(--border)] bg-white p-5 shadow-sm">
           <div className="flex items-center gap-2 text-[var(--text-muted)]">
             <Users size={16} />
             <p className="text-[12px] font-semibold uppercase tracking-wide">Active Clients</p>
           </div>
           <p className="mt-2 text-[24px] font-bold text-[var(--text-primary)]">{fmtNum(current.activeClients)}</p>
         </div>
-        <div className="rounded-2xl border border-[var(--border)] bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-[var(--border)] bg-white p-5 shadow-sm">
           <div className="flex items-center gap-2 text-[var(--text-muted)]">
             <UserPlus size={16} />
             <p className="text-[12px] font-semibold uppercase tracking-wide">New Clients</p>
           </div>
           <p className="mt-2 text-[24px] font-bold text-[var(--text-primary)]">{fmtNum(current.newClients)}</p>
         </div>
-        <div className="rounded-2xl border border-[var(--border)] bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-[var(--border)] bg-white p-5 shadow-sm">
           <div className="flex items-center gap-2 text-[var(--text-muted)]">
             <TrendingUp size={16} />
             <p className="text-[12px] font-semibold uppercase tracking-wide">Avg Bill Value</p>

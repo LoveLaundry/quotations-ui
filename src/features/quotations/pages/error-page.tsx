@@ -37,7 +37,7 @@ export default function ErrorPage() {
 
     return (
         <div className="min-h-screen bg-[var(--surface-2)] flex items-center justify-center p-4">
-            <div className="max-w-md w-full rounded-2xl border border-[var(--border)] bg-white shadow-lg p-8 text-center">
+            <div className="max-w-md w-full rounded-xl border border-[var(--border)] bg-white shadow-lg p-8 text-center">
                 <div className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border ${iconBg}`}>
                     {icon}
                 </div>

@@ -398,7 +398,7 @@ export default function UsersPage() {
                             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                             className="fixed inset-0 z-50 flex items-center justify-center p-4"
                         >
-                            <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-white shadow-2xl overflow-hidden">
+                            <div className="w-full max-w-md rounded-xl border border-[var(--border)] bg-white shadow-2xl overflow-hidden">
                                 {/* Modal header */}
                                 <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
                                     <div className="flex items-center gap-3">
@@ -679,7 +679,7 @@ function ManageLaundriesModal({
                         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                         className="fixed inset-0 z-50 flex items-center justify-center p-4"
                     >
-                        <div className="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-white shadow-2xl overflow-hidden">
+                        <div className="w-full max-w-lg rounded-xl border border-[var(--border)] bg-white shadow-2xl overflow-hidden">
                             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
                                 <div className="flex items-center gap-3 min-w-0">
                                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--text-primary)] text-white">

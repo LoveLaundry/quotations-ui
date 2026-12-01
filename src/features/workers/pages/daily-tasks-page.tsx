@@ -256,7 +256,7 @@ export function DailyTasksPage() {
           </div>
         ) : filteredLogs.length === 0 ? (
           <div className="rounded-xl border border-[var(--border)] bg-white px-6 py-16 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface-3)] mb-4">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-[var(--surface-3)] mb-4">
               <ClipboardText size={24} className="text-[var(--text-faint)]" />
             </div>
             <p className="text-[14px] font-medium text-[var(--text-primary)]">

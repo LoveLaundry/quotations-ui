@@ -247,7 +247,7 @@ export default function LinenScanner() {
         )}
         {cameraActive && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-            <div className="w-56 h-56 border-2 border-white/60 rounded-2xl" />
+            <div className="w-56 h-56 border-2 border-white/60 rounded-lg" />
           </div>
         )}
         {cameraActive && (

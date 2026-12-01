@@ -73,7 +73,7 @@ export function ScanSelectHero({
       initial={reduceMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.42, ease: EASE }}
-      className="scan-hero relative isolate overflow-hidden rounded-2xl px-5 py-7 text-center sm:px-8 sm:py-9"
+      className="scan-hero relative isolate overflow-hidden rounded-xl px-5 py-7 text-center sm:px-8 sm:py-9"
     >
       <span className="scan-hero-grid" aria-hidden="true" />
       <span className="scan-hero-orb scan-hero-orb--one" aria-hidden="true" />
@@ -139,7 +139,7 @@ export function CustodyGroupPanel({
       initial={reduceMotion ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.36, delay: reduceMotion ? 0 : 0.08 + index * 0.09, ease: EASE }}
-      className="scan-group relative overflow-hidden rounded-2xl border border-[var(--border)] p-4 shadow-[var(--shadow-sm)] sm:p-5"
+      className="scan-group relative overflow-hidden rounded-xl border border-[var(--border)] p-4 shadow-[var(--shadow-sm)] sm:p-5"
     >
       <span className="scan-group-orb" aria-hidden="true" />
       <div className="relative z-10 mb-4 flex flex-wrap items-center gap-3">

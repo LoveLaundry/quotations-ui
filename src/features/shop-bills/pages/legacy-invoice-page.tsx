@@ -272,7 +272,7 @@ export default function LegacyInvoicePage() {
       {/* Header */}
       <div className="print:hidden">
         <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Shop Bills', href: '/shop-bills' }, { label: 'Legacy Invoice' }]} />
-        <div className="mt-3 flex flex-col gap-4 rounded-2xl border border-[var(--border)] bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="h-12 w-12 shrink-0 rounded-full border-2 border-[var(--danger)] bg-white p-1 flex items-center justify-center">
               <img src="/icon.png" alt="Love Laundry" className="h-full w-full rounded-full object-contain" />
