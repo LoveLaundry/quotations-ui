@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useDataGrid } from '../../../hooks/use-data-grid'
 import { transactionsApi, customersApi, itemsApi } from '../api/management-api'
@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Plus, Copy, Trash2, Save, ArrowDown } from 'lucide-react'
 import { todayISO } from '../../../lib/time'
 import { invalidateResource } from '../../../cache/invalidation'
+import { Button, PageHeader, TableFrame } from '../../../components/ui'
 
 const LIST_LIMIT = 500
 
@@ -46,7 +47,6 @@ function newRow(): Row {
 export default function HistoricalEntry() {
  const qc = useQueryClient()
  const [rows, setRows] = useState<Row[]>([newRow()])
- const tableRef = useRef<HTMLDivElement>(null)
 
  const { data: customersData = { items: [] } } = useQuery({
  queryKey: ['mgmt-customers-list'],
@@ -174,31 +174,37 @@ export default function HistoricalEntry() {
  const totalCost = rows.reduce((s, r) => s + (r.qty_washed || r.qty_received) * r.cost, 0)
 
  return (
- <div className="space-y-4">
- <div className="flex items-center justify-between flex-wrap gap-3">
- <h1 className="text-2xl font-bold">Historical Data Entry</h1>
- <div className="flex gap-2 flex-wrap">
- <button onClick={() => copyRow(Math.max(0, grid.active?.row ?? 0))} className="flex items-center gap-1.5 px-3 py-2 text-sm bg-[var(--surface-3)] rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600">
+ <div className="min-w-0 space-y-4">
+ <PageHeader
+ title="Historical Data Entry"
+ subtitle="Paste or enter historical transactions in the compact ledger below."
+ actions={
+ <>
+ <Button onClick={() => copyRow(Math.max(0, grid.active?.row ?? 0))} variant="secondary" size="sm">
  <Copy size={14} /> Copy Row
- </button>
- <button onClick={duplicatePrevDay} className="flex items-center gap-1.5 px-3 py-2 text-sm bg-[var(--surface-3)] rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600">
+ </Button>
+ <Button onClick={duplicatePrevDay} variant="secondary" size="sm">
  <ArrowDown size={14} /> Duplicate Prev
- </button>
- <button onClick={addRow} className="flex items-center gap-1.5 px-3 py-2 text-sm bg-[var(--surface-3)] rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600">
+ </Button>
+ <Button onClick={addRow} variant="secondary" size="sm">
  <Plus size={14} /> Add Row
- </button>
- <button onClick={handleSave} disabled={bulkMut.isPending} className="flex items-center gap-1.5 px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
- {bulkMut.isPending ? <div className="animate-spin rounded-full h-4 w-4 border-2 border-white" /> : <Save size={14} />}
- Save All ({rows.length} rows)
- </button>
- </div>
- </div>
+ </Button>
+ <Button onClick={handleSave} variant="danger" size="sm" loading={bulkMut.isPending}>
+ <Save size={14} /> Save All ({rows.length} rows)
+ </Button>
+ </>
+ }
+ />
 
- <p className="text-sm text-[var(--text-muted)]">Use <kbd className="px-1.5 py-0.5 bg-[var(--surface-3)] rounded text-xs">Tab</kbd>/<kbd className="px-1.5 py-0.5 bg-[var(--surface-3)] rounded text-xs">Enter</kbd> to move between cells, <kbd className="px-1.5 py-0.5 bg-[var(--surface-3)] rounded text-xs">↑</kbd>/<kbd className="px-1.5 py-0.5 bg-[var(--surface-3)] rounded text-xs">↓</kbd> for next/prev row, paste from Excel with <kbd className="px-1.5 py-0.5 bg-[var(--surface-3)] rounded text-xs">Ctrl+V</kbd></p>
+ <p className="max-w-full text-[12.5px] leading-5 text-[var(--text-muted)]">
+ Use <kbd className="rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px]">Tab</kbd>/<kbd className="rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px]">Enter</kbd> to move between cells,
+ <kbd className="rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px]">↑</kbd>/<kbd className="rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px]">↓</kbd> for next/prev row,
+ or paste Excel rows with <kbd className="rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px]">Ctrl+V</kbd>.
+ </p>
 
- <div ref={tableRef} className="overflow-x-auto rounded-xl border">
- <table className="w-full text-sm" onKeyDown={grid.handleKeyDown}>
- <thead className="bg-[var(--surface-2)] sticky top-0">
+ <TableFrame className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]" aria-label="Historical transaction ledger">
+ <table className="ledger min-w-[1180px] text-sm" onKeyDown={grid.handleKeyDown}>
+ <thead className="sticky top-0 bg-[var(--surface-2)]">
  <tr>
  <th className="px-2 py-2 text-left w-8">#</th>
  <th className="px-2 py-2 text-left min-w-[120px]">Date</th>
@@ -219,17 +225,19 @@ export default function HistoricalEntry() {
  </thead>
  <tbody>
  {rows.map((row, ri) => (
- <tr key={row.id} className={`border-t ${grid.active?.row === ri ? 'bg-red-50 dark:bg-red-900/20' : 'hover:bg-[var(--surface-2)] /50'}`}>
+ <tr key={row.id} className={`border-t ${grid.active?.row === ri ? 'bg-[var(--brand-soft)]' : 'hover:bg-[var(--surface-hover)]'}`}>
  <td className="px-2 py-1 text-[var(--text-faint)] text-xs">{ri + 1}</td>
  <td className="px-1 py-0.5">
  <input type="date" value={row.date} onChange={e => updateRow(ri, 'date', e.target.value)}
  ref={grid.registerCell(ri, 0)}
- className="w-full px-2 py-1.5 text-sm border-0 bg-transparent focus:ring-1 focus:ring-red-500 rounded" />
+ aria-label={`Row ${ri + 1} date`}
+ className="w-full rounded border-0 bg-transparent px-2 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]" />
  </td>
  <td className="px-1 py-0.5">
  <select value={row.customer_id} onChange={e => updateRow(ri, 'customer_id', e.target.value)}
  ref={grid.registerCell(ri, 1)}
- className="w-full px-2 py-1.5 text-sm border-0 bg-transparent focus:ring-1 focus:ring-red-500 rounded">
+ aria-label={`Row ${ri + 1} customer`}
+ className="w-full rounded border-0 bg-transparent px-2 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]">
  <option value="">Select...</option>
  {customerOpts}
  </select>
@@ -237,12 +245,14 @@ export default function HistoricalEntry() {
  <td className="px-1 py-0.5">
  <input value={row.invoice_number} onChange={e => updateRow(ri, 'invoice_number', e.target.value)}
  ref={grid.registerCell(ri, 2)}
- className="w-full px-2 py-1.5 text-sm border-0 bg-transparent focus:ring-1 focus:ring-red-500 rounded" placeholder="INV-" />
+ aria-label={`Row ${ri + 1} invoice number`}
+ className="w-full rounded border-0 bg-transparent px-2 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]" placeholder="INV-" />
  </td>
  <td className="px-1 py-0.5">
  <select value={row.item_id} onChange={e => updateRow(ri, 'item_id', e.target.value)}
  ref={grid.registerCell(ri, 3)}
- className="w-full px-2 py-1.5 text-sm border-0 bg-transparent focus:ring-1 focus:ring-red-500 rounded">
+ aria-label={`Row ${ri + 1} item`}
+ className="w-full rounded border-0 bg-transparent px-2 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]">
  <option value="">Select...</option>
  {itemOpts}
  </select>
@@ -252,7 +262,8 @@ export default function HistoricalEntry() {
  <input type="number" value={row[field]} onChange={e => updateRow(ri, field, parseFloat(e.target.value) || 0)}
  ref={grid.registerCell(ri, ci + 4)}
  onPaste={e => handlePaste(e, ri)}
- className="w-full px-2 py-1.5 text-sm border-0 bg-transparent focus:ring-1 focus:ring-red-500 rounded text-right" min={0} step={field === 'rate' || field === 'cost' ? 0.01 : 1} />
+ aria-label={`Row ${ri + 1} ${field.replace('qty_', 'quantity ').replaceAll('_', ' ')}`}
+ className="w-full rounded border-0 bg-transparent px-2 py-1.5 text-sm text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]" min={0} step={field === 'rate' || field === 'cost' ? 0.01 : 1} />
  </td>
  ))}
  <td className="px-2 py-1.5 text-right font-medium text-sm">
@@ -261,10 +272,13 @@ export default function HistoricalEntry() {
  <td className="px-1 py-0.5">
  <input value={row.notes} onChange={e => updateRow(ri, 'notes', e.target.value)}
  ref={grid.registerCell(ri, 11)}
- className="w-full px-2 py-1.5 text-sm border-0 bg-transparent focus:ring-1 focus:ring-red-500 rounded" placeholder="Notes" />
+ aria-label={`Row ${ri + 1} notes`}
+ className="w-full rounded border-0 bg-transparent px-2 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]" placeholder="Notes" />
  </td>
  <td className="px-1 py-0.5">
- <button onClick={() => removeRow(ri)} className="p-1 text-[var(--text-faint)] hover:text-red-500"><Trash2 size={14} /></button>
+ <Button onClick={() => removeRow(ri)} variant="danger-ghost" size="icon-sm" aria-label={`Remove row ${ri + 1}`} title="Remove row">
+ <Trash2 size={14} />
+ </Button>
  </td>
  </tr>
  ))}
@@ -277,13 +291,13 @@ export default function HistoricalEntry() {
  </tr>
  </tfoot>
  </table>
- </div>
+ </TableFrame>
 
- <div className="text-sm text-[var(--text-muted)] flex gap-4">
- <span>Rows: {rows.length}</span>
- <span>Total Amount: LKR {totalAmt.toLocaleString()}</span>
- <span>Total Cost: LKR {totalCost.toLocaleString()}</span>
- <span>Profit: LKR {(totalAmt - totalCost).toLocaleString()}</span>
+ <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[var(--text-muted)]">
+ <span>Rows: <strong className="font-semibold tabular-nums text-[var(--text-primary)]">{rows.length}</strong></span>
+ <span>Total Amount: <strong className="font-semibold tabular-nums text-[var(--text-primary)]">LKR {totalAmt.toLocaleString()}</strong></span>
+ <span>Total Cost: <strong className="font-semibold tabular-nums text-[var(--text-primary)]">LKR {totalCost.toLocaleString()}</strong></span>
+ <span>Profit: <strong className="font-semibold tabular-nums text-[var(--text-primary)]">LKR {(totalAmt - totalCost).toLocaleString()}</strong></span>
  </div>
  </div>
  )
