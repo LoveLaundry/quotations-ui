@@ -253,7 +253,7 @@ export default function ExtraWorkPage() {
  </div>
  <div>
  <label className="text-xs text-[var(--text-muted)]">Amount</label>
- <div className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)] bg-[var(--surface-2)] text-[var(--text-faint)]">
+ <div className="w-full px-3 py-2 rounded-lg text-sm bg-[var(--surface-2)] text-[var(--text-muted)]">
  Auto (rate × units)
  </div>
  </div>
