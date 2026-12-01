@@ -64,6 +64,9 @@ entry, Ctrl/Cmd+S → save; help overlay added. Remaining: F8 hold/resume.
    created by Rasindu Dulshan Siriwardhana); print size chooser (60/80/100/120 mm, A4,
    A3, A5) with per-size receipt width + `@page` size; multiple same-item lines already
    supported via additive order lines.
+4. **F8 hold/resume — DONE this batch.** Held carts persist via
+   `ll-pos-held-carts-v1`; F8 holds the current order (clears to new draft); header
+   "Hold cart" opens a resume/discard dialog; resume restores the parked draft.
 
 ## Phase 5 — Money + calculation layer
 

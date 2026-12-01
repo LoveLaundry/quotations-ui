@@ -31,6 +31,7 @@ import {
   emptyDraft,
   emptyLine,
   entryNumber,
+  formatRs,
   keypadKey,
   normaliseMeta,
   parsePosNotes,
@@ -90,6 +91,8 @@ export default function PosPage() {
   const [printRequested, setPrintRequested] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [printSize, setPrintSize] = useState<PosPrintSize>('80mm')
+  const [heldCarts, setHeldCarts] = usePersistentState<PosDraft[]>('ll-pos-held-carts-v1', [])
+  const [heldOpen, setHeldOpen] = useState(false)
 
   const saveKeyRef = useRef<string | null>(null)
   const paymentKeyRef = useRef<string | null>(null)
@@ -197,6 +200,24 @@ export default function PosPage() {
     saveKeyRef.current = null
     paymentKeyRef.current = null
     setTab('order')
+  }
+
+  const holdCart = () => {
+    if (draft.lines.length === 0) return
+    setHeldCarts((current) => [...current, draft])
+    setDraft(emptyDraft())
+  }
+
+  const resumeHeldCart = (index: number) => {
+    const held = heldCarts[index]
+    if (!held) return
+    setDraft(held)
+    setHeldCarts((current) => current.filter((_, i) => i !== index))
+    setTab('order')
+  }
+
+  const discardHeldCart = (index: number) => {
+    setHeldCarts((current) => current.filter((_, i) => i !== index))
   }
 
   const addItem = (item: PosCatalogItem, service: string) => {
@@ -473,6 +494,11 @@ export default function PosPage() {
         focusField({ kind: 'amountPaid' }, draft.amountPaid)
         return
       }
+      if (event.key === 'F8') {
+        event.preventDefault()
+        holdCart()
+        return
+      }
       if (event.key === 'Escape') {
         event.preventDefault()
         const key = keypadKey(field)
@@ -543,6 +569,9 @@ export default function PosPage() {
               </button>
             ))}
           </div>
+          <Button type="button" size="xs" variant="secondary" onClick={() => setHeldOpen(true)}>
+            Hold cart{heldCarts.length > 0 ? ` (${heldCarts.length})` : ''}
+          </Button>
           <Button type="button" size="xs" variant="ghost" onClick={() => setShortcutsOpen(true)} aria-label="Open keyboard shortcuts">
             <Keyboard size={14} aria-hidden="true" /> Shortcuts
           </Button>
@@ -652,6 +681,52 @@ export default function PosPage() {
           </div>
           <DialogFooter className="gap-2">
             <Button type="button" size="sm" variant="secondary" onClick={() => setShortcutsOpen(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={heldOpen} onOpenChange={setHeldOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader className="text-left">
+            <DialogTitle>Held carts</DialogTitle>
+            <DialogDescription>Resume a held order or discard it.</DialogDescription>
+          </DialogHeader>
+          <div className="max-h-72 space-y-2 overflow-y-auto">
+            {heldCarts.length === 0 ? (
+              <p className="text-[13px] text-[var(--text-muted)]">No held carts. Press Hold (F8) to park the current order.</p>
+            ) : (
+              heldCarts.map((held, index) => {
+                const heldTotals = computeTotals(held, 0)
+                return (
+                  <div key={index} className="rounded-lg border border-[var(--border)] p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-semibold text-[var(--text-primary)]">{held.customerName || 'Walk-in customer'}</p>
+                        <p className="text-[11px] text-[var(--text-faint)]">
+                          {held.lines.length} line{held.lines.length === 1 ? '' : 's'} · {formatRs(heldTotals.total)}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <Button size="xs" variant="secondary" onClick={() => { resumeHeldCart(index); setHeldOpen(false) }}>
+                          Resume
+                        </Button>
+                        <Button size="xs" variant="ghost" onClick={() => discardHeldCart(index)}>
+                          Discard
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })
+            )}
+          </div>
+          <DialogFooter className="justify-between">
+            <Button size="sm" variant="ghost" onClick={() => setHeldCarts([])} disabled={heldCarts.length === 0}>
+              Clear all
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => setHeldOpen(false)}>
               Close
             </Button>
           </DialogFooter>
