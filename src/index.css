@@ -3762,3 +3762,9 @@ body,
     box-shadow: none !important;
   }
 }
+
+.login-page :where(a, button, summary, [tabindex], input, select, textarea):focus-visible,
+.about-page :where(a, button, summary, [tabindex], input, select, textarea):focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}

@@ -170,5 +170,18 @@ export function entityService(kind: EntityKind) {
  }
 }
 
-export const hotelRegistry = entityService('hotels')
+const hotels = entityService('hotels')
+export const hotelRegistry = {
+  ...hotels,
+  listAvailable: (params: RegistryListParams = {}) =>
+    authApi
+      .get<{ items: RegistryEntity[]; total: number }>('/hotels/available', {
+        params: {
+          search: params.search || undefined,
+          limit: params.limit ?? 20,
+          offset: params.offset ?? 0,
+        },
+      })
+      .then((r) => r.data),
+}
 export const shopRegistry = entityService('shops')

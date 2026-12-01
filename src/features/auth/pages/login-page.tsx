@@ -19,6 +19,7 @@ import {
 import {
  normalizeError, validateRegistration, type FieldErrors,
 } from '../../feature-pack/utils'
+import { useDocumentTitle } from '../../feature-pack/hooks'
 
 /**
  * Login — a single column form on a neutral surface.
@@ -36,6 +37,7 @@ export default function LoginPage() {
  const usernameRef = useRef<HTMLInputElement>(null)
 
  const [mode, setMode] = useState<'signin' | 'setup'>('signin')
+ useDocumentTitle(mode === 'setup' ? 'Create admin account' : 'Sign in')
  const [username, setUsername] = useState('')
  const [displayName, setDisplayName] = useState('')
  const [password, setPassword] = useState('')
@@ -151,6 +153,7 @@ export default function LoginPage() {
  <p className="login-story-copy">
  Bring quotations, linen activity and billing together in a workspace built for the people who keep every order moving.
  </p>
+ <a className="login-story-form-link" href="#login-form">Jump to sign in</a>
  <div className="login-story-points">
  <div><span aria-hidden="true">01</span><strong>Quotations</strong><small>Prepare and manage proposals.</small></div>
  <div><span aria-hidden="true">02</span><strong>Operations</strong><small>Keep linen and account activity in view.</small></div>
@@ -158,7 +161,7 @@ export default function LoginPage() {
  </div>
  </section>
 
- <div className="login-form-column w-full max-w-[400px]">
+ <div id="login-form" className="login-form-column w-full max-w-[400px]" tabIndex={-1}>
  <div className="mb-7 flex justify-center">
  <Logo size="lg" />
  </div>

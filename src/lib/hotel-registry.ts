@@ -22,7 +22,7 @@ type HotelLister = (params: RegistryListParams) => Promise<{
  * page uses so every hotel is available to the quotation form and tag picker.
  */
 export async function listAllHotels(
-  list: HotelLister = hotelRegistry.list,
+  list: HotelLister = hotelRegistry.listAvailable,
 ): Promise<RegistryEntity[]> {
   const items: RegistryEntity[] = []
   let offset = 0

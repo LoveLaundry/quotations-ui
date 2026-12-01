@@ -562,3 +562,20 @@
     backdrop-filter: none;
   }
 }
+
+.login-story-form-link {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .login-story-form-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    color: var(--brand-text);
+    font-size: 0.85rem;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}

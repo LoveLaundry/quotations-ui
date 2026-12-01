@@ -3,14 +3,16 @@ import { ArrowLeft, Building2, UserRound } from 'lucide-react'
 import { Logo } from '../../../components/brand/logo'
 import { BeyondCredit } from '../../../components/brand/beyond-credit'
 import { useAuth } from '../../../context/AuthContext'
+import { useDocumentTitle } from '../../feature-pack/hooks'
 
 export default function AboutPage() {
  const { user } = useAuth()
+ useDocumentTitle('About')
  const returnTo = user ? '/' : '/login'
  const returnLabel = user ? 'Back to workspace' : 'Sign in'
 
  return (
-  <div className="min-h-dvh bg-[var(--bg)] text-[var(--text-primary)]">
+  <div className="about-page min-h-dvh bg-[var(--bg)] text-[var(--text-primary)]">
    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
     <Logo size="md" tagline="About LoveLaundry" />
     <Link

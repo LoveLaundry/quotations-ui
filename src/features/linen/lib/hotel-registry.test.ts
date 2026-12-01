@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { HOTEL_PAGE_SIZE, listAllHotels } from './hotel-registry'
-import type { RegistryEntity, RegistryListParams } from '../../platform/services/entity-registry.service'
+import { hotelRegistry, type RegistryEntity, type RegistryListParams } from '../../platform/services/entity-registry.service'
 
 function hotel(id: string, name: string, code = id.toUpperCase()): RegistryEntity {
  return {
@@ -14,6 +14,19 @@ function hotel(id: string, name: string, code = id.toUpperCase()): RegistryEntit
 }
 
 describe('hotel list for the tag generator', () => {
+ it('loads from the authenticated available-hotels endpoint by default', async () => {
+  const listAvailable = vi.spyOn(hotelRegistry, 'listAvailable').mockResolvedValue({
+   items: [hotel('hotel-one', 'Hotel One')],
+   total: 1,
+  })
+
+  const result = await listAllHotels()
+
+  expect(result.map(item => item.hotel_id)).toEqual(['hotel-one'])
+  expect(listAvailable).toHaveBeenCalledWith({ limit: HOTEL_PAGE_SIZE, offset: 0 })
+  listAvailable.mockRestore()
+ })
+
  it('pages the hotels endpoint with the API-supported limit', async () => {
  const seen: RegistryListParams[] = []
  const list = vi.fn(async ({ offset }: RegistryListParams) => {

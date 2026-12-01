@@ -720,7 +720,13 @@ export default function QuotationFormPage() {
  className="flex h-10 w-full rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-[14px] ring-offset-white focus:outline-none focus:ring-2 focus:ring-[var(--success)] focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50"
  >
  <option value="">
- {hotelsLoading ? 'Loading hotels…' : hotelsError ? 'Hotels unavailable' : 'Select a hotel from the list'}
+ {hotelsLoading
+  ? 'Loading hotels…'
+  : hotelsError
+    ? 'Hotels unavailable'
+    : hotels.length === 0
+      ? 'No active hotels available for this laundry'
+      : 'Select a hotel from the list'}
  </option>
  {hotels.map((hotel) => (
  <option key={entityId(hotel)} value={entityId(hotel)}>
