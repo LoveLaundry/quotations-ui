@@ -1,6 +1,6 @@
 import { useMemo, useState, type Dispatch, type FormEvent, type Ref, type SetStateAction } from 'react'
 import {
-  AlertTriangle, Check, Clock, FileText, Minus, Plus, Search, Shirt, Trash2, UserPlus, Users,
+  AlertTriangle, Check, Clock, FileText, Minus, Plus, Search, Shirt, Trash2, UserPlus, Users, X,
 } from 'lucide-react'
 import { Button } from '../../../components/ui/button'
 import { FormMessage } from '../../../components/ui/form-message'
@@ -86,9 +86,32 @@ export function PosOrderWorkspace({
   const [showRegister, setShowRegister] = useState(false)
   const [manualName, setManualName] = useState('')
   const [manualPrice, setManualPrice] = useState('')
+  const [itemQuery, setItemQuery] = useState('')
+  const [category, setCategory] = useState<string>('ALL')
 
   const rateMap = useMemo(() => new Map(rates.map((rate) => [rate.itemId, rate.rate])), [rates])
   const selectedCustomer = customers.find((customer) => customer.id === draft.customerId)
+
+  const categories = useMemo(() => {
+    const names = new Map<string, string>()
+    items.forEach((item) => {
+      const name = item.categoryName || 'Uncategorised'
+      if (!names.has(name)) names.set(name, name)
+    })
+    return Array.from(names.values())
+  }, [items])
+
+  const visibleItems = useMemo(() => {
+    const query = itemQuery.trim().toLowerCase()
+    return items.filter((item) => {
+      const inCategory = category === 'ALL' || (item.categoryName || '') === category
+      const matches =
+        !query ||
+        item.name.toLowerCase().includes(query) ||
+        item.id.toLowerCase().includes(query)
+      return inCategory && matches
+    })
+  }, [items, itemQuery, category])
 
   const previousOrders = useMemo(() => {
     const name = draft.customerName.trim().toLowerCase()
@@ -304,17 +327,63 @@ export function PosOrderWorkspace({
             ))}
           </div>
 
+          <div className="pos-item-search">
+            <div className="pos-item-search__row">
+              <Search size={14} aria-hidden="true" />
+              <input
+                className="pos-input"
+                value={itemQuery}
+                onChange={(event) => setItemQuery(event.target.value)}
+                placeholder="Search items, services or codes…"
+                aria-label="Search items"
+              />
+              {itemQuery ? (
+                <button
+                  type="button"
+                  className="pos-item-search__clear"
+                  onClick={() => setItemQuery('')}
+                  aria-label="Clear item search"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+            {categories.length > 0 ? (
+              <div className="pos-chip-row" role="group" aria-label="Filter items by category">
+                <button
+                  type="button"
+                  className={`pos-chip pos-chip--button ${category === 'ALL' ? 'is-active' : ''}`}
+                  onClick={() => setCategory('ALL')}
+                  aria-pressed={category === 'ALL'}
+                >
+                  All
+                </button>
+                {categories.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    className={`pos-chip pos-chip--button ${category === name ? 'is-active' : ''}`}
+                    onClick={() => setCategory(name)}
+                    aria-pressed={category === name}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
           {catalogLoading ? (
             <FormMessage tone="info" heading="CATALOG" title="Loading items from this tenant's catalogue.">
               <p>You can still add a manual item while the catalogue loads.</p>
             </FormMessage>
-          ) : items.length === 0 ? (
-            <FormMessage tone="warning" heading="CATALOG" title="No catalogue items are configured for this laundry.">
-              <p>Add a manual item below, or configure items in Items &amp; Categories.</p>
+          ) : visibleItems.length === 0 ? (
+            <FormMessage tone="warning" heading="CATALOG" title={itemQuery ? `No items match "${itemQuery}".` : 'No catalogue items are configured for this laundry.'}>
+              <p>{itemQuery ? 'Try a different search term or category.' : 'Add a manual item below, or configure items in Items &amp; Categories.'}</p>
             </FormMessage>
           ) : (
             <div className="pos-item-grid" aria-label="Clothing items" ref={productGridRef} tabIndex={-1}>
-              {items.map((item) => {
+              {visibleItems.map((item) => {
                 const rate = rateMap.get(item.id)
                 return (
                   <button

@@ -554,6 +554,77 @@ textarea.pos-input {
   color: var(--brand-text, var(--brand, #164b7a));
 }
 
+/* ── Instant item search + category chips ────────────────────────────────── */
+
+.pos-item-search {
+  margin-bottom: 9px;
+}
+
+.pos-item-search__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border: var(--pos-line);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--text-muted, #667085);
+}
+
+.pos-item-search__row:focus-within {
+  border-color: var(--brand, #164b7a);
+  outline: 2px solid var(--ring, var(--brand, #164b7a));
+  outline-offset: -1px;
+}
+
+.pos-item-search__row .pos-input {
+  height: 34px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pos-item-search__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #667085);
+  cursor: pointer;
+}
+
+.pos-item-search__clear:hover {
+  color: var(--text-primary, #101828);
+}
+
+.pos-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.pos-chip--button {
+  padding: 4px 10px;
+  border: 1px solid var(--border, #d8dce3);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--text-secondary, #344054);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pos-chip--button.is-active {
+  border-color: var(--brand, #164b7a);
+  background: var(--brand-soft, #eff6ff);
+  color: var(--brand-text, var(--brand, #164b7a));
+}
+
 .pos-lines {
   display: flex;
   flex-direction: column;
