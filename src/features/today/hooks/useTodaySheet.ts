@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { expensesApi } from '../../management/api/management-api'
 import { invalidateDeliveryData } from '../../quotations/hooks/useGatePasses'
+import { invalidateResource } from '../../../cache/invalidation'
 import {
  todaySheetApi,
  type TodayExpenseInput,
@@ -119,12 +120,15 @@ export function useSaveTodaySheet() {
  saved: Boolean(commit || expenses.length),
  }
  },
- onSuccess: result => {
+ onSuccess: (result, variables) => {
  if (!result.saved) return
  // Refresh even on partial success: committed rows belong in history.
  qc.invalidateQueries({ queryKey: todaySheetKeys.all })
  qc.invalidateQueries({ queryKey: ['ops'] })
  invalidateDeliveryData(qc)
+ if (variables.expenses.length > result.failedExpenseIndexes.length) {
+  invalidateResource(qc, 'expenses')
+ }
  },
  })
 }

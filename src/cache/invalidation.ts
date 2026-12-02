@@ -75,6 +75,7 @@ export const RESOURCE_KEYS = {
   gatepasses: [
     'gatepasses',
     'deliveries',
+    'today-sheet',
     'bills',
     'shop-bills',
     'payments',
@@ -89,6 +90,7 @@ export const RESOURCE_KEYS = {
   // those flips their statuses, so both directions of that link are invalidated.
   monthly: [
     'monthly',
+    'today-sheet',
     'gatepasses',
     'deliveries',
     'bills',
@@ -96,7 +98,7 @@ export const RESOURCE_KEYS = {
     'returns',
     'events',
   ],
-  returns: ['returns', 'events', 'ops', 'deliveries', 'monthly'],
+  returns: ['returns', 'events', 'ops', 'deliveries', 'monthly', 'today-sheet', 'gatepasses'],
   loyalty: ['loyalty', 'shop-bills'],
   linen: ['linens', 'linen-flow', 'workers', 'daily-logs'],
   workers: ['workers', 'linens', 'daily-logs'],

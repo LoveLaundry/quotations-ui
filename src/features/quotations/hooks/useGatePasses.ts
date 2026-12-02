@@ -26,6 +26,7 @@ export const DELIVERY_DEPENDENT_KEYS = [
  ['gatepasses'],
  ['deliveries'],
  ['monthly'],
+ ['today-sheet'],
  ['dashboard'],
  ['reports'],
  ['notifications'],

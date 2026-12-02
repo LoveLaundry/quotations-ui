@@ -98,6 +98,31 @@ export const STALE_TIMES: Record<string, number> = {
   holidays: 1_800_000,
 }
 
+/**
+ * Operational data can be changed by another screen, browser tab, or device.
+ * Poll active queries so those independently-open workspaces converge on the
+ * shared API state without requiring a manual refresh.
+ */
+export const LIVE_SYNC_INTERVALS: Record<string, number> = {
+  'today-sheet': 10_000,
+  monthly: 10_000,
+  gatepasses: 10_000,
+  deliveries: 10_000,
+  bills: 15_000,
+  payments: 15_000,
+  'shop-bills': 15_000,
+  returns: 15_000,
+  'mgmt-expenses': 15_000,
+  dispatch: 15_000,
+  ops: 15_000,
+  events: 15_000,
+  dashboard: 20_000,
+  reports: 20_000,
+  notifications: 20_000,
+  'client-summary': 20_000,
+  statement: 20_000,
+}
+
 /** Persist only whitelisted queries that actually hold data. */
 export function shouldPersistQuery(query: Query): boolean {
   const first = Array.isArray(query.queryKey) ? String(query.queryKey[0] ?? '') : String(query.queryKey ?? '')
@@ -117,5 +142,11 @@ export function stalenessFor(queryKey: readonly unknown[]): number {
 export function configureQueryDefaults(queryClient: QueryClient): void {
   for (const [resource, staleTime] of Object.entries(STALE_TIMES)) {
     queryClient.setQueryDefaults([resource], { staleTime })
+  }
+  for (const [resource, refetchInterval] of Object.entries(LIVE_SYNC_INTERVALS)) {
+    queryClient.setQueryDefaults([resource], {
+      refetchInterval,
+      refetchIntervalInBackground: false,
+    })
   }
 }
