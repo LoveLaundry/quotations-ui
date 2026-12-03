@@ -29,7 +29,7 @@ export default function AboutPage() {
      <DialogTitle>About this system</DialogTitle>
     </DialogHeader>
 
-    <DialogBody className="grid gap-5">
+    <DialogBody id="main-content" className="grid gap-5">
      <section className="rounded-xl border border-[var(--border)] p-6 sm:p-8">
       <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--text-primary)]">LoveLaundry Operations</h2>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-muted)]">
