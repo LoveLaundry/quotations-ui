@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { expensesApi } from '../api/management-api'
+import { expensesApi, employeesApi } from '../api/management-api'
+import { useAuth } from '../../../context/AuthContext'
 import { toast } from 'sonner'
-import { Plus, Pencil, Trash2, X, Receipt } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Receipt, Fuel } from 'lucide-react'
 import { PageHeader } from '../../../components/ui/page-header'
 import { FilterBar } from '../../../components/ui/filter-bar'
 import { DataTable } from '../../../components/ui/data-table'
@@ -21,10 +22,16 @@ import { Portal } from '../../../components/ui/portal'
 const PAGE_SIZE = 20
 
 const PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER', 'CHEQUE', 'CARD', 'ONLINE']
+const EXPENSE_KINDS = [{ value: 'GENERAL', label: 'General' }, { value: 'FUEL', label: 'Fuel' }] as const
+const FUEL_TYPES = ['DIESEL', 'PETROL', 'ELECTRIC', 'OTHER']
+const isFuel = (e: any) => (e?.expense_kind || 'GENERAL') === 'FUEL' || (e?.category_name || '').trim().toLowerCase() === 'fuel'
 
 export default function ManagementExpenses() {
  const qc = useQueryClient()
  const defaults = useDefaults()
+ const { user } = useAuth()
+ const laundryId = (user?.laundry_id as string | null | undefined) || undefined
+ const [kind, setKind] = useState<'GENERAL'|'FUEL'>('GENERAL')
  const [showForm, setShowForm] = useState(false)
  const [categoryId, setCategoryId] = useState('')
  const [showNewCategory, setShowNewCategory] = useState(false)
@@ -34,13 +41,14 @@ export default function ManagementExpenses() {
  const [startDate, setStartDate] = useState('')
  const [endDate, setEndDate] = useState('')
  const [catFilter, setCatFilter] = useState('')
+ const [kindFilter, setKindFilter] = useState('')
  const [offset, setOffset] = useState(0)
  const limit = PAGE_SIZE
  const flow = useEnterFlow()
 
  useEffect(() => {
  setOffset(0)
- }, [startDate, endDate, catFilter])
+ }, [startDate, endDate, catFilter, kindFilter])
 
  useEscape(showForm, useCallback(() => { setShowForm(false); setEditing(null) }, []))
 
@@ -75,6 +83,17 @@ export default function ManagementExpenses() {
  onError: (e: any) => toast.error(e.response?.data?.detail || 'Failed to create category'),
  })
 
+ const { data: employees = [] } = useQuery({
+ queryKey: ['employees-list', 'fuel'],
+ queryFn: () => employeesApi.list('').then(r => r.data as any[]),
+ })
+
+ // full-range (not paginated) for accurate fuel + day-average totals
+ const { data: rangeExpenses = [] } = useQuery({
+ queryKey: ['mgmt-expenses-range', startDate, endDate, catFilter, kindFilter, laundryId],
+ queryFn: () => expensesApi.list({ start_date: startDate, end_date: endDate, category_id: catFilter, limit: 500, offset: 0 }).then(r => (r.data.items || []) as any[]),
+ })
+
  const pageExpenses = expensesData.items
 
  const { data: summary = [] } = useQuery({
@@ -83,8 +102,26 @@ export default function ManagementExpenses() {
  })
 
  const totalExpenses = summary.reduce((s: number, item: any) => s + (item.total || 0), 0)
+
+ // ── Fuel expenses + summary + day average (per laundry, current range) ──────
+ const filtered = rangeExpenses.filter((e: any) => !kindFilter || (e.expense_kind || 'GENERAL') === kindFilter)
+ const fuelExpenses = filtered.filter(isFuel)
+ const fuelTotal = fuelExpenses.reduce((s: number, e: any) => s + Number(e.amount || 0), 0)
+ const rangeTotal = filtered.reduce((s: number, e: any) => s + Number(e.amount || 0), 0)
+ const countTotal = filtered.length
+ // day average: span of days in range, else distinct active days, min 1
+ const distinctDays = new Set(filtered.map((e: any) => (e.date || '').slice(0, 10)).filter(Boolean)).size
+ let days = distinctDays || 1
+ if (startDate && endDate) {
+ const a = new Date(startDate).getTime(); const b = new Date(endDate).getTime()
+ if (!isNaN(a) && !isNaN(b) && b >= a) days = Math.floor((b - a) / 86400000) + 1
+ }
+ const dayAverage = rangeTotal / days
+ const fuelDayAverage = fuelTotal / days
+ const fmtLKR = (n: number) => `LKR ${(Number.isFinite(n) ? n : 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
  const openExpenseForm = (expense: any = null) => {
  setEditing(expense)
+ setKind((expense?.expense_kind || 'GENERAL') as 'GENERAL'|'FUEL')
  setCategoryId(expense?.category_id || defaults.get('exp_category') || '')
  setShowNewCategory(false)
  setNewCategoryName('')
@@ -117,6 +154,8 @@ export default function ManagementExpenses() {
  const expenseColumns = [
  { key: 'date', header: 'Date' },
  { key: 'category_name', header: 'Category', render: (e: any) => <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">{e.category_name}</span> },
+ { key: 'expense_kind', header: 'Type', render: (e: any) => isFuel(e) ? <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-[var(--surface-3)]"><Fuel size={11} aria-hidden />Fuel</span> : <span className="text-xs text-[var(--text-faint)]">General</span> },
+ { key: 'taken_by_employee_name', header: 'Taken by', render: (e: any) => <span className="text-xs">{e.taken_by_employee_name || '—'}</span> },
  { key: 'description', header: 'Description' },
  { key: 'amount', header: 'Amount', align: 'right' as const, render: (e: any) => <span className="font-medium">LKR {e.amount.toLocaleString()}</span> },
  { key: 'payment_method', header: 'Payment', render: (e: any) => <span className="text-xs px-2 py-0.5 rounded bg-[var(--surface-3)]">{e.payment_method}</span> },
@@ -138,6 +177,8 @@ export default function ManagementExpenses() {
  { key: 'description', label: 'Description' },
  { key: 'amount', label: 'Amount' },
  { key: 'payment_method', label: 'Payment' },
+ { key: 'expense_kind', label: 'Type' },
+ { key: 'taken_by_employee_name', label: 'Taken by' },
  { key: 'reference', label: 'Reference' },
  ]
 
@@ -166,6 +207,11 @@ export default function ManagementExpenses() {
  <label className="text-xs text-[var(--text-muted)]">To</label>
  <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="block px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
  </div>
+ <select value={kindFilter} onChange={e => setKindFilter(e.target.value)} className="px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">
+ <option value="">All types</option>
+ <option value="GENERAL">General</option>
+ <option value="FUEL">Fuel</option>
+ </select>
  <select value={catFilter} onChange={e => setCatFilter(e.target.value)} className="px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">
  <option value="">All Categories</option>
  {categories.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -177,12 +223,33 @@ export default function ManagementExpenses() {
  )}
  </FilterBar>
 
- <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+ <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
  <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
  <p className="text-sm text-[var(--text-muted)]">Total Expenses</p>
  <p className="text-xl font-bold">LKR {totalExpenses.toLocaleString()}</p>
+ <p className="text-xs text-[var(--text-faint)]">{expensesData.total} entries · this laundry</p>
  </div>
- {summary.slice(0, 3).map((s: any, i: number) => (
+ <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
+ <p className="text-sm text-[var(--text-muted)]">Day average</p>
+ <p className="text-xl font-bold">{fmtLKR(dayAverage)}</p>
+ <p className="text-xs text-[var(--text-faint)]">over {days} day{days === 1 ? '' : 's'}</p>
+ </div>
+ <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
+ <p className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)]"><Fuel size={14} aria-hidden /> Fuel expenses</p>
+ <p className="text-xl font-bold">{fmtLKR(fuelTotal)}</p>
+ <p className="text-xs text-[var(--text-faint)]">{fuelExpenses.length} fuel {fuelExpenses.length === 1 ? 'entry' : 'entries'}</p>
+ </div>
+ <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
+ <p className="text-sm text-[var(--text-muted)]">Fuel day average</p>
+ <p className="text-xl font-bold">{fmtLKR(fuelDayAverage)}</p>
+ <p className="text-xs text-[var(--text-faint)]">per day · this laundry</p>
+ </div>
+ <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
+ <p className="text-sm text-[var(--text-muted)]">Filtered total</p>
+ <p className="text-xl font-bold">{fmtLKR(rangeTotal)}</p>
+ <p className="text-xs text-[var(--text-faint)]">{countTotal} entries in range</p>
+ </div>
+ {summary.slice(0, 4).map((s: any, i: number) => (
  <div key={i} className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
  <p className="text-sm text-[var(--text-muted)]">{s.category}</p>
  <p className="text-xl font-bold">LKR {s.total.toLocaleString()}</p>
@@ -214,8 +281,21 @@ export default function ManagementExpenses() {
  <form onSubmit={e => {
  e.preventDefault()
  const fd = new FormData(e.currentTarget)
- const data = Object.fromEntries(fd)
+ const data: Record<string, any> = Object.fromEntries(fd)
  data.amount = String(parseFloat(data.amount as string) || 0)
+ data.expense_kind = kind
+ // person who took fuel money, chosen from employees list
+ if (kind === 'FUEL') {
+ const empId = (data.taken_by_employee_id as string) || ''
+ const emp = employees.find((e: any) => e.id === empId || e._id === empId)
+ data.taken_by_employee_id = empId || null
+ data.taken_by_employee_name = emp ? (emp.name || emp.full_name || '') : (data.taken_by_employee_name || null)
+ data.fuel_quantity = data.fuel_quantity ? String(parseFloat(data.fuel_quantity as string) || 0) : null
+ data.fuel_unit_price = data.fuel_unit_price ? String(parseFloat(data.fuel_unit_price as string) || 0) : null
+ } else {
+ data.taken_by_employee_id = null; data.taken_by_employee_name = null
+ data.fuel_type = null; data.fuel_quantity = null; data.fuel_unit_price = null; data.vehicle = null
+ }
  if (editing) updateMut.mutate({ id: editing.id, data })
  else createMut.mutate(data)
  }} ref={flow.ref} onKeyDown={flow.handleKeyDown} className="space-y-3">
@@ -260,7 +340,49 @@ export default function ManagementExpenses() {
  + Create expense category
  </button>
  )}
- <input name="amount" type="number" step="0.01" defaultValue={editing?.amount} placeholder="Amount *" required className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
+ <div className="grid grid-cols-2 gap-3">
+ <div>
+ <label className="text-xs text-[var(--text-muted)]">Expense type</label>
+ <select name="expense_kind" value={kind} onChange={e => setKind(e.target.value as 'GENERAL'|'FUEL')} className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">
+ {EXPENSE_KINDS.map(k => <option key={k.value} value={k.value}>{k.label}</option>)}
+ </select>
+ </div>
+ <div className="flex items-end text-xs text-[var(--text-muted)]">Laundry: <span className="ml-1 font-medium text-[var(--text-primary)]">{laundryId || 'current laundry'}</span></div>
+ </div>
+ {kind === 'FUEL' && (
+ <div className="space-y-3 rounded-lg border border-[var(--border)] p-3 bg-[var(--surface-2,var(--surface))]">
+ <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-text)]"><Fuel size={14} aria-hidden /> Fuel details</p>
+ <div className="grid grid-cols-2 gap-3">
+ <div>
+ <label className="text-xs text-[var(--text-muted)]">Fuel type</label>
+ <select name="fuel_type" defaultValue={editing?.fuel_type || 'DIESEL'} className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">
+ {FUEL_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+ </select>
+ </div>
+ <div>
+ <label className="text-xs text-[var(--text-muted)]">Vehicle</label>
+ <input name="vehicle" defaultValue={editing?.vehicle} placeholder="Vehicle / plate" className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
+ </div>
+ <div>
+ <label className="text-xs text-[var(--text-muted)]">Quantity (L)</label>
+ <input name="fuel_quantity" type="number" step="0.01" min="0" defaultValue={editing?.fuel_quantity} placeholder="0.00" className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
+ </div>
+ <div>
+ <label className="text-xs text-[var(--text-muted)]">Unit price</label>
+ <input name="fuel_unit_price" type="number" step="0.01" min="0" defaultValue={editing?.fuel_unit_price} placeholder="0.00" className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
+ </div>
+ </div>
+ <div>
+ <label className="text-xs text-[var(--text-muted)]">Person who took fuel money *</label>
+ <select name="taken_by_employee_id" defaultValue={editing?.taken_by_employee_id || ''} required className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">
+ <option value="">Select employee…</option>
+ {employees.map((emp: any) => { const id = emp.id || emp._id; return <option key={id} value={id}>{emp.name || emp.full_name || id}</option> })}
+ </select>
+ {employees.length === 0 && <p className="text-xs text-[var(--text-muted)]">No employees found. Add employees first.</p>}
+ </div>
+ </div>
+ )}
+<input name="amount" type="number" step="0.01" defaultValue={editing?.amount} placeholder="Amount *" required className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
  <input name="description" defaultValue={editing?.description} placeholder="Description" className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]" />
  <div className="grid grid-cols-2 gap-3">
  <select name="payment_method" defaultValue={editing?.payment_method || defaults.get('exp_method') || 'CASH'} className="px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">
