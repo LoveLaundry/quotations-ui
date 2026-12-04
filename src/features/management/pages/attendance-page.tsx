@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { employeesApi, attendanceApi, holidaysApi } from '../api/management-api'
+import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/react-query'
+import { employeesApi, attendanceApi, holidaysApi, salaryApi } from '../api/management-api'
 import { toast } from 'sonner'
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Trash2, X, Pencil, Plus, Table2 } from 'lucide-react'
 import { useDataGrid } from '../../../hooks/use-data-grid'
@@ -133,6 +133,21 @@ export default function AttendancePage() {
  () => (employees as any[]).filter(e => e.is_active !== false && e.attendance_required !== false),
  [employees],
  )
+
+ // Calculated salary (actual earned this month, per employee) from the SAME salary engine
+ // as salary slips: days worked - advances + extra work + allowances/bonuses - EPF/deductions = net.
+ const salaryCalcResults = useQueries({
+ queries: activeStaff.map((e: any) => ({
+ queryKey: ['salary-calc-attendance', e.id, year, month],
+ queryFn: () => salaryApi.calculate(e.id, year, month).then((r: any) => r.data),
+ staleTime: 60_000,
+ })),
+ })
+ const calcByEmp = useMemo(() => {
+ const m: Record<string, any> = {}
+ activeStaff.forEach((e: any, i: number) => { m[e.id] = salaryCalcResults[i]?.data })
+ return m
+ }, [salaryCalcResults, activeStaff])
 
  const empDayMap = useMemo(() => {
  const map: Record<string, Record<string, any>> = {}
@@ -455,6 +470,7 @@ export default function AttendancePage() {
  <th className="px-3 py-3 font-medium text-center">Paid Leave</th>
  <th className="px-3 py-3 font-medium text-center">Unpaid/Absent</th>
  <th className="px-3 py-3 font-medium text-center">OT hrs</th>
+ <th className="px-3 py-3 font-medium text-center">Calculated salary</th>
  <th className="px-3 py-3 font-medium text-center">Forecast (month)</th>
  </tr>
  </thead>
@@ -473,6 +489,23 @@ export default function AttendancePage() {
  <td className="px-3 py-3 text-center text-[var(--text-primary)]">{s.paid_leave_days}</td>
  <td className="px-3 py-3 text-center text-[var(--danger-text)]">{s.unpaid_days}</td>
  <td className="px-3 py-3 text-center text-[var(--text-primary)]">{s.overtime_hours || 0}</td>
+ <td className="px-3 py-3 text-center">
+ {(() => {
+ const calc = calcByEmp[e.id]
+ if (!calc) return <span className="text-[var(--text-faint)]">—</span>
+ const net = Number(calc.net_salary || 0)
+ return (
+ <>
+ <span className="font-bold tabular-nums text-[var(--text-primary)]" title={`gross ${Number(calc.gross_salary||0).toLocaleString()} − advances ${Number(calc.advance_deductions||0).toLocaleString()} − EPF ${Number(calc.epf_employee||0).toLocaleString()} + extra work ${Number(calc.extra_work_total||0).toLocaleString()} + overtime ${Number(calc.overtime_pay||0).toLocaleString()} + allowance ${Number(calc.allowance_for_period||0).toLocaleString()}`}>
+ LKR {net.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+ </span>
+ <span className="block text-[10px] text-[var(--text-muted)]">
+ worked {calc.worked_days ?? 0} · +extra {Number(calc.extra_work_total||0).toLocaleString()} · −adv {Number(calc.advance_deductions||0).toLocaleString()}
+ </span>
+ </>
+ )
+ })()}
+ </td>
  <td className="px-3 py-3 text-center">
  <span className="font-bold tabular-nums text-[var(--text-primary)]">LKR {forecast.projected.toLocaleString()}</span>
  <span className="block text-[10px] text-[var(--text-muted)]" title={`Base ${forecast.base.toLocaleString()} + allowance ${forecast.allowance.toLocaleString()} + OT ${forecast.overtime.toLocaleString()} − EPF ${forecast.epf.toLocaleString()} (${forecast.method})`}>
