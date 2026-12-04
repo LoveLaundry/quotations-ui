@@ -496,7 +496,7 @@ export default function AttendancePage() {
  const net = Number(calc.net_salary || 0)
  return (
  <>
- <span className="font-bold tabular-nums text-[var(--text-primary)]" title={`gross ${Number(calc.gross_salary||0).toLocaleString()} − advances ${Number(calc.advance_deductions||0).toLocaleString()} − EPF ${Number(calc.epf_employee||0).toLocaleString()} + extra work ${Number(calc.extra_work_total||0).toLocaleString()} + overtime ${Number(calc.overtime_pay||0).toLocaleString()} + allowance ${Number(calc.allowance_for_period||0).toLocaleString()}`}>
+ <span className="font-bold tabular-nums text-[var(--text-primary)]" title={`net = gross ${Number(calc.gross_salary||0).toLocaleString()} − total deductions ${Number(calc.total_deductions||0).toLocaleString()} (advances ${Number(calc.advance_deductions||0).toLocaleString()} + EPF ${Number(calc.epf_employee||0).toLocaleString()} + other ${Number(calc.other_deductions||0).toLocaleString()}) · base(worked ${calc.worked_days ?? 0}) ${Number(calc.base_salary_for_period||0).toLocaleString()} + extra work ${Number(calc.extra_work_total||0).toLocaleString()} + overtime ${Number(calc.overtime_pay||0).toLocaleString()} + allowance ${Number(calc.allowance_for_period||0).toLocaleString()} + bonus ${Number(calc.bonus||0).toLocaleString()}`}>
  LKR {net.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
  </span>
  <span className="block text-[10px] text-[var(--text-muted)]">
