@@ -262,7 +262,7 @@ export default function LoginPage() {
  onClick={() => setShowPw((v) => !v)}
  aria-label={showPw ? 'Hide password' : 'Show password'}
  aria-pressed={showPw}
- className="absolute top-1/2 right-1 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-[var(--text-faint)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+ className="absolute top-1/2 right-1 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-[var(--text-faint)] transition-colors duration-100 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
  >
  {showPw ? <EyeSlash size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
  </button>
