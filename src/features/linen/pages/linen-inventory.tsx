@@ -100,6 +100,7 @@ export default function LinenInventory() {
  qrSvg: qrSvgString(l.linen_id, resolvedPrintOptions.qrSize),
  barcodeSvg: barcodeSvgString(l.linen_id, 30),
  hotel_name: l.client_name,
+ logoText: (l.client_name.trim().charAt(0) || 'L').toUpperCase(),
  }))
  openTagPrintWindow(buildTagPrintHtml(
  printable,

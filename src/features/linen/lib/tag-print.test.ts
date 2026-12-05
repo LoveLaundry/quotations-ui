@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildTagPrintHtml, type PrintableTag } from './tag-print'
+import { buildTagPrintHtml, qrSvgString, type PrintableTag } from './tag-print'
 
 function tag(id: string): PrintableTag {
  return {
@@ -91,5 +91,47 @@ describe('batch tag printing', () => {
  const html = buildTagPrintHtml([tag('BSG-A0001XL')], 'today', 'Love Laundry — Linen Tags', { showId: false, showHotelName: false })
  expect(html).not.toContain('class="tag-id"')
  expect(html).not.toContain('class="tag-hotel"')
-})
+ })
+
+  it('reproduces the reference identification label: logo, ornaments, QR, CODE128, UID and org name', () => {
+    const html = buildTagPrintHtml([tag('LL-PBL565')], 'Printed 05 Dec 2026', 'LOVE RESORT — Linen Tags')
+    expect(html).toContain('data-template="love"')
+    expect(html).toContain('class="tag-logo-row"')
+    expect(html).toContain('class="tag-ornament"')
+    expect(html).toContain('class="tag-logo"')
+    expect(html).toContain('class="tag-qr"')
+    expect(html).toContain('class="tag-barcode"')
+    expect(html).toContain('class="tag-id"')
+    expect(html).toContain('class="tag-hotel"')
+    expect(html).toContain('border-radius: 2mm;')
+    expect(html).toContain('text-transform: uppercase')
+  })
+
+  it('defaults the branded label to the vertical reference proportions', () => {
+    const html = buildTagPrintHtml([tag('LL-PBL565')], 'today')
+    expect(html).toContain('width: 45mm; height: 70mm;')
+  })
+
+  it('can switch the branded label to the bare CODE128 medium', () => {
+    const html = buildTagPrintHtml([tag('LL-PBL565')], 'today', 'LOVE RESORT — Linen Tags', { template: 'love', middle: 'barcode' })
+    expect(html).toContain('<div class="tag-barcode">')
+    expect(html).not.toContain('<div class="tag-qr">')
+  })
+
+  it('can disable the decorative ornaments without breaking the label', () => {
+    const html = buildTagPrintHtml([tag('LL-PBL565')], 'today', 'Love Laundry — Linen Tags', { template: 'love', ornaments: false })
+    expect(html).not.toContain('class="tag-ornament"')
+    expect(html).toContain('data-template="love"')
+  })
+
+  it('renders the organisation initial inside the circular logo', () => {
+    const html = buildTagPrintHtml([{ linen_id: 'LL-PBL565', qrSvg: '', barcodeSvg: '', hotel_name: 'LOVE RESORT', logoText: 'R' }], 'today')
+    expect(html).toContain('class="tag-logo-mark">R</span>')
+  })
+
+  it('generates a high error correction QR code for the linen identification value', () => {
+    const svg = qrSvgString('LL-PBL565')
+    expect(svg).toContain('<svg')
+    expect(typeof svg).toBe('string')
+  })
 })

@@ -48,70 +48,96 @@ function previewTag(category: string, hotelCode: string, startNumber: number): s
  return base + checkLetters(base)
 }
 
-function TagBarcode({ value }: { value: string }) {
- const ref = useRef<SVGSVGElement>(null)
+function TagBarcode({ value, height = 30 }: { value: string; height?: number }) {
+  const ref = useRef<SVGSVGElement>(null)
 
- useEffect(() => {
- const svg = ref.current
- if (!svg) return
- while (svg.firstChild) svg.removeChild(svg.firstChild)
- svg.style.display = ''
- try {
- JsBarcode(svg, value, { format: 'CODE128', width: 1.5, height: 30, displayValue: false, margin: 0 })
- } catch {
- while (svg.firstChild) svg.removeChild(svg.firstChild)
- svg.style.display = 'none'
- }
- }, [value])
+  useEffect(() => {
+  const svg = ref.current
+  if (!svg) return
+  while (svg.firstChild) svg.removeChild(svg.firstChild)
+  svg.style.display = ''
+  try {
+  JsBarcode(svg, value, { format: 'CODE128', width: 1.5, height, displayValue: false, margin: 0 })
+  } catch {
+  while (svg.firstChild) svg.removeChild(svg.firstChild)
+  svg.style.display = 'none'
+  }
+  }, [value, height])
 
- return <svg ref={ref} style={{ width: '80%', height: 20 }} />
+  return <svg ref={ref} style={{ width: '80%', height }} />
 }
 
+const ORNAMENT_PETALS = [0, 60, 120, 180, 240, 300].map(
+  deg => <ellipse key={deg} cx="12" cy="4.6" rx="2.6" ry="5.4" transform={`rotate(${deg} 12 12)`} fill="#000" />,
+)
+
 function TagCard({ tag, options }: { tag: TagItem; options: TagPrintOptions }) {
- const r = resolveTagPrintOptions(options)
- const bottomPadding = r.tagPaddingMm + r.attachGapMm
- const style: CSSProperties = {
-  width: `${r.tagWidthMm}mm`,
-  height: `${r.tagHeightMm}mm`,
-  padding: `${r.tagPaddingMm}mm ${r.tagPaddingMm}mm ${bottomPadding}mm`,
-  marginRight: `${r.tagMarginRightMm}mm`,
-  marginBottom: `${r.tagMarginBottomMm}mm`,
-  border: r.border,
-  boxSizing: 'border-box',
-  background: '#FFF',
-  breakInside: 'avoid',
-  pageBreakInside: 'avoid',
- }
- const showQr = r.middle === 'qr'
- const showBarcode = r.middle === 'barcode' || (r.middle === 'qr' && r.showBarcode)
+  const r = resolveTagPrintOptions(options)
+  const bottomPadding = r.tagPaddingMm + r.attachGapMm
+  const style: CSSProperties = {
+    width: `${r.tagWidthMm}mm`,
+    height: `${r.tagHeightMm}mm`,
+    padding: `${r.tagPaddingMm}mm ${r.tagPaddingMm}mm ${bottomPadding}mm`,
+    marginRight: `${r.tagMarginRightMm}mm`,
+    marginBottom: `${r.tagMarginBottomMm}mm`,
+    border: r.border,
+    borderRadius: `${r.borderRadiusMm}mm`,
+    boxSizing: 'border-box',
+    background: '#FFF',
+    display: 'flex',
+    flexDirection: 'column',
+    breakInside: 'avoid',
+    pageBreakInside: 'avoid',
+  }
+  const showQr = r.middle === 'qr'
+  const showBarcode = r.middle === 'barcode' || (r.middle === 'qr' && r.showBarcode)
 
- if (r.template === 'love') {
-  return (
-   <div className="bg-white" style={style}>
-    <div className="flex h-full flex-col items-center gap-1">
-      <div className="flex h-8 w-8 items-center justify-center rounded border-2 bg-white" style={{ border: '2px solid #000' }}>
-        <span className="font-mono text-lg font-bold" style={{ fontFamily: "'Courier New', monospace" }}>L</span>
+  if (r.template === 'love') {
+    const qr = r.middle === 'qr'
+    const barcode = r.middle === 'barcode' || (qr && r.showBarcode)
+    const logoMark = (tag.client_name.trim().charAt(0) || 'L').toUpperCase()
+    return (
+      <div className="bg-white" style={style}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1mm', height: '100%' }}>
+          {r.ornaments && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2mm' }}>
+              <div style={{ width: '9mm', height: '9mm', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg viewBox="0 0 24 24" width="9mm" height="9mm" aria-hidden="true" style={{ width: '9mm', height: '9mm' }}>
+                  {ORNAMENT_PETALS}
+                  <circle cx="12" cy="12" r="2" fill="#000" />
+                </svg>
+              </div>
+              <div style={{ width: '7mm', height: '7mm', border: '1.5px solid #000', borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <span style={{ fontFamily: "'Courier New', monospace", fontWeight: 700, fontSize: '4mm', lineHeight: 1 }}>{logoMark}</span>
+              </div>
+              <div style={{ width: '9mm', height: '9mm', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg viewBox="0 0 24 24" width="9mm" height="9mm" aria-hidden="true" style={{ width: '9mm', height: '9mm' }}>
+                  {ORNAMENT_PETALS}
+                  <circle cx="12" cy="12" r="2" fill="#000" />
+                </svg>
+              </div>
+            </div>
+          )}
+          {qr && <QRCodeSVG value={tag.linen_id} size={r.qrSize} level="H" />}
+          {barcode && <TagBarcode value={tag.linen_id} height={r.middle === 'barcode' ? r.qrSize : 22} />}
+          {r.showId && <p style={{ fontFamily: "'Courier New', monospace", fontWeight: 700, fontSize: '8px', letterSpacing: '1px' }}>{tag.linen_id}</p>}
+          {r.showHotelName && tag.client_name && (
+            <p style={{ fontSize: '7px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px' }}>{tag.client_name}</p>
+          )}
+        </div>
       </div>
-      <p className="text-[8px] font-bold uppercase tracking-widest" style={{ fontFamily: "'Courier New', monospace" }}>LOVE LAUNDRY</p>
-      <p className="text-[6px] uppercase tracking-[2px]" style={{ color: '#444' }}>Linen Garment Tag</p>
-      {showQr && <QRCodeSVG value={tag.linen_id} size={r.qrSize} level="M" />}
-      {showBarcode && <TagBarcode value={tag.linen_id} />}
-      {r.showId && <p className="text-[8px] font-bold font-mono tracking-wider">{tag.linen_id}</p>}
-      {r.showHotelName && tag.client_name && <p className="text-[7px] uppercase" style={{ color: '#444' }}>{tag.client_name}</p>}
-    </div>
-   </div>
-  )
- }
+    )
+  }
 
- return (
-   <div className="border-2 bg-white p-3 flex flex-col items-center gap-1" style={style}>
-     <p className="text-[8px] font-bold uppercase tracking-widest">Love Laundry</p>
-     {showQr && <QRCodeSVG value={tag.linen_id} size={r.qrSize} level="M" />}
-     {showBarcode && <TagBarcode value={tag.linen_id} />}
-     {r.showId && <p className="text-[9px] font-bold font-mono tracking-wider">{tag.linen_id}</p>}
-     {r.showHotelName && tag.client_name && <p className="text-[8px] text-[var(--text-muted)]">{tag.client_name}</p>}
-   </div>
- )
+  return (
+    <div className="border-2 bg-white p-3 flex flex-col items-center gap-1" style={style}>
+      <p className="text-[8px] font-bold uppercase tracking-widest">Love Laundry</p>
+      {showQr && <QRCodeSVG value={tag.linen_id} size={r.qrSize} level="H" />}
+      {showBarcode && <TagBarcode value={tag.linen_id} height={r.middle === 'barcode' ? r.qrSize : 22} />}
+      {r.showId && <p className="text-[9px] font-bold font-mono tracking-wider">{tag.linen_id}</p>}
+      {r.showHotelName && tag.client_name && <p className="text-[8px] text-[var(--text-muted)]">{tag.client_name}</p>}
+    </div>
+  )
 }
 
 export default function LinenTagGenerator() {
@@ -168,6 +194,7 @@ export default function LinenTagGenerator() {
  qrSvg: qrSvgString(tag.linen_id, resolved.qrSize),
  barcodeSvg: barcodeSvgString(tag.linen_id, 30),
  hotel_name: tag.client_name,
+ logoText: (tag.client_name.trim().charAt(0) || 'L').toUpperCase(),
  }))
  const html = buildTagPrintHtml(
  printable,
