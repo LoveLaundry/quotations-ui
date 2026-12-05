@@ -7,87 +7,274 @@
  * on"Loading..." forever. Here the print document is built from plain strings
  * in one pass: every tag goes into the same job, in order, with no dependency
  * on what the preview has rendered.
+ *
+ * The document is fully driven by {@link TagPrintOptions}: the operator can
+ * change the printing template (classic vs. the Love Laundry branded sheet),
+ * the tag dimension (mm), the QR/barcode size, the middle identifier medium,
+ * the printed hotel name, the page size/margins and the border. Defaults are
+ * the original production layout, so older callers keep printing identically.
  */
 
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { QRCodeSVG } from 'qrcode.react'
+import JsBarcode from 'jsbarcode'
+
 export interface PrintableTag {
- linen_id: string
- /** Static SVG markup for the QR code (generated outside this helper). */
- qrSvg: string
- /** Static SVG markup for the CODE128 barcode. */
- barcodeSvg: string
+  linen_id: string
+  /** Static SVG markup for the QR code (generated outside this helper). */
+  qrSvg: string
+  /** Static SVG markup for the CODE128 barcode. */
+  barcodeSvg: string
+  /** Hotel / owner name printed under the UID. */
+  hotel_name?: string
+}
+
+export type TagPrintTemplate = 'classic' | 'love'
+
+export type TagPrintMiddle = 'qr' | 'barcode'
+
+export const TAG_PAGE_SIZES = ['A4', 'A5', 'Letter'] as const
+export type TagPageSize = (typeof TAG_PAGE_SIZES)[number]
+
+export interface TagPrintOptions {
+  /** `classic` keeps the original plain black-sheet layout; `love` is the
+   *  Love Laundry branded sheet (logo at top, QR/barcode middle, UID + hotel). */
+  template?: TagPrintTemplate
+  printedDate?: string
+  title?: string
+  /** Tag sheet dimension in millimetres (width x height). */
+  tagWidthMm?: number
+  tagHeightMm?: number
+  /** Inner padding of a tag card in mm. */
+  tagPaddingMm?: number
+  /** Horizontal gap between tags in mm. */
+  tagMarginRightMm?: number
+  /** Vertical gap between tags in mm. */
+  tagMarginBottomMm?: number
+  /** Extra bottom space in a tag card for attaching the label to linen. */
+  attachGapMm?: number
+  /** QR code size in px (the SVG scales from its viewBox). */
+  qrSize?: number
+  /** Middle identifier medium: the QR code or the CODE128 barcode. */
+  middle?: TagPrintMiddle
+  /** Print the CODE128 strip next to the QR when the middle medium is the QR. */
+  showBarcode?: boolean
+  /** Print the hotel / owner name under the UID. */
+  showHotelName?: boolean
+  /** Print the UID (string + number id) line. */
+  showId?: boolean
+  pageSize?: TagPageSize
+  /** @page margin in mm. */
+  marginMm?: number
+  /** CSS border shorthand for the tag card. */
+  border?: string
+}
+
+interface ResolvedTagPrintOptions extends Required<TagPrintOptions> {
+  printedDate: string
+  title: string
+}
+
+export function resolveTagPrintOptions(options: TagPrintOptions = {}): ResolvedTagPrintOptions {
+  return {
+    template: options.template ?? 'classic',
+    printedDate: options.printedDate ?? '',
+    title: options.title ?? 'Love Laundry — Linen Tags',
+    tagWidthMm: options.tagWidthMm ?? 63,
+    tagHeightMm: options.tagHeightMm ?? 33,
+    tagPaddingMm: options.tagPaddingMm ?? 2.5,
+    tagMarginRightMm: options.tagMarginRightMm ?? 1,
+    tagMarginBottomMm: options.tagMarginBottomMm ?? 2.5,
+    attachGapMm: options.attachGapMm ?? 0,
+    qrSize: options.qrSize ?? 50,
+    middle: options.middle ?? 'qr',
+    showBarcode: options.showBarcode ?? true,
+    showHotelName: options.showHotelName ?? true,
+    showId: options.showId ?? true,
+    pageSize: options.pageSize ?? 'A4',
+    marginMm: options.marginMm ?? 8,
+    border: options.border ?? '2px solid #000000',
+  }
 }
 
 /** Escape text before it is written into the print document. */
 function escapeHtml(value: string): string {
- return value
- .replace(/&/g, '&amp;')
- .replace(/</g, '&lt;')
- .replace(/>/g, '&gt;')
- .replace(/"/g, '&quot;')
- .replace(/'/g, '&#39;')
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+/** Render the QR code to a static SVG string (browser + node SSR both work). */
+export function qrSvgString(value: string, size = 50): string {
+  return renderToStaticMarkup(createElement(QRCodeSVG, { value, size, level: 'M' }))
+}
+
+/** Render a CODE128 barcode to a static SVG string (browser only input element). */
+export function barcodeSvgString(value: string, height = 30): string {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  JsBarcode(svg, value, { format: 'CODE128', width: 1.5, height, displayValue: false, margin: 0 })
+  return svg.outerHTML
+}
+
+/**
+ * Send the finished print document to the system print dialog. `window.open`
+ * keeps the operator's context; a hidden off-screen iframe is the fallback when
+ * the popup is blocked, and the guard inside the document prevents double-sends.
+ */
+export function openTagPrintWindow(html: string): boolean {
+  const printWindow = window.open('', '_blank')
+  if (printWindow) {
+    printWindow.document.open()
+    printWindow.document.write(html)
+    printWindow.document.close()
+    return true
+  }
+  const frame = document.createElement('iframe')
+  frame.setAttribute('aria-hidden', 'true')
+  frame.style.position = 'fixed'
+  frame.style.width = '0'
+  frame.style.height = '0'
+  frame.style.border = '0'
+  document.body.appendChild(frame)
+  const frameDocument = frame.contentWindow?.document
+  if (!frameDocument) {
+    frame.remove()
+    return false
+  }
+  frameDocument.open()
+  frameDocument.write(html)
+  frameDocument.close()
+  frame.contentWindow?.focus()
+  frame.contentWindow?.addEventListener('afterprint', () => frame.remove(), { once: true })
+  return true
+}
+
+/** One printable label. */
+function tagCardHtml(tag: PrintableTag, resolved: ResolvedTagPrintOptions): string {
+  const qrBlock = resolved.middle === 'qr' ? `<div class="tag-qr">${tag.qrSvg}</div>` : ''
+  const barcodeBlock =
+    resolved.middle === 'barcode' || (resolved.middle === 'qr' && resolved.showBarcode)
+      ? `<div class="tag-barcode">${tag.barcodeSvg}</div>`
+      : ''
+  const middle = [qrBlock, barcodeBlock].filter(Boolean).join('\n  ')
+  const idLine = resolved.showId
+    ? `<div class="tag-id">${escapeHtml(tag.linen_id)}</div>`
+    : ''
+  const hotelLine = resolved.showHotelName && tag.hotel_name
+    ? `<div class="tag-hotel">${escapeHtml(tag.hotel_name)}</div>`
+    : ''
+
+  const templateAttr = resolved.template === 'love' ? ' data-template="love"' : ''
+  if (resolved.template === 'love') {
+    return `
+  <div class="tag-card"${templateAttr}>
+  <div class="tag-head">
+  <div class="tag-logo"><span class="tag-logo-mark">L</span></div>
+  <div class="tag-head-text">
+  <div class="tag-brand">LOVE LAUNDRY</div>
+  <div class="tag-tagline">LINEN GARMENT TAG</div>
+  </div>
+  </div>
+  ${middle}
+  ${idLine}
+  ${hotelLine}
+  </div>`
+  }
+
+  return `
+  <div class="tag-card">
+  <div class="tag-brand">LOVE LAUNDRY</div>
+  ${middle}
+  ${idLine}
+  ${hotelLine}
+  </div>`
+}
+
+function buildTagPrintStyle(resolved: ResolvedTagPrintOptions): string {
+  const bottomPadding = resolved.tagPaddingMm + resolved.attachGapMm
+  const identifierSvgWidth =
+    resolved.middle === 'barcode' ? '80%' : `${resolved.qrSize}px`
+  const barcodeHeight = resolved.middle === 'barcode' ? `${resolved.qrSize}px` : '22px'
+
+  const loveOverrides = `
+  .tag-card[data-template="love"] .tag-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1mm; margin-bottom: 1mm; }
+  .tag-card[data-template="love"] .tag-logo { width: 8mm; height: 8mm; border: 2px solid #000; border-radius: 2mm; display: flex; align-items: center; justify-content: center; }
+  .tag-card[data-template="love"] .tag-logo-mark { font-family: 'Courier New', monospace; font-weight: bold; font-size: 5mm; line-height: 1; }
+  .tag-card[data-template="love"] .tag-head-text { text-align: center; }
+  .tag-card[data-template="love"] .tag-tagline { font-size: 5px; letter-spacing: 2px; text-transform: uppercase; color: #444; margin-top: 0.5mm; }
+  .tag-card[data-template="love"] .tag-qr svg { width: ${resolved.qrSize}px; height: ${resolved.qrSize}px; }
+  .tag-card[data-template="love"] .tag-id { margin-top: 0.5mm; font-size: 8px; }
+  .tag-card[data-template="love"] .tag-hotel { margin-top: 0.5mm; font-size: 7px; }`
+
+  return ` @page { size: ${resolved.pageSize}; margin: ${resolved.marginMm}mm; }
+  body { margin: 0; font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+  .print-header {
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 2px solid #000; padding-bottom: 2mm; margin-bottom: 4mm;
+  font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .print-header .muted { font-weight: normal; color: #444; letter-spacing: 0; text-transform: none; }
+  /* Inline blocks paginate reliably; flex/grid rows are often clipped at a
+     page boundary by browser print engines. */
+  .tags-grid { font-size: 0; }
+  .tag-card {
+  display: inline-block; vertical-align: top;
+  width: ${resolved.tagWidthMm}mm; height: ${resolved.tagHeightMm}mm;
+  margin: 0 ${resolved.tagMarginRightMm}mm ${resolved.tagMarginBottomMm}mm 0;
+  padding: ${resolved.tagPaddingMm}mm ${resolved.tagPaddingMm}mm ${bottomPadding}mm;
+  border: ${resolved.border}; box-sizing: border-box; background: #FFF;
+  break-inside: avoid; page-break-inside: avoid;
+  }
+  .tag-brand { font-size: 7px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; font-family: 'Courier New', monospace; }
+  .tag-qr { line-height: 0; }
+  .tag-qr svg { display: block; width: ${resolved.qrSize}px; height: ${resolved.qrSize}px; }
+  .tag-barcode { width: ${identifierSvgWidth}; line-height: 0; }
+  .tag-barcode svg { width: 100%; height: ${barcodeHeight}; }
+  .tag-id { margin-top: 1mm; font-size: 9px; font-weight: bold; letter-spacing: 1px; font-family: 'Courier New', monospace; }
+  .tag-hotel { margin-top: 1mm; font-size: 8px; font-weight: normal; color: #444; letter-spacing: 0.5px; text-transform: uppercase; }
+  .page-note { clear: both; font-size: 8px; color: #666; margin-top: 4mm; }
+  ${loveOverrides}
+  </style>`
 }
 
 /**
  * Build a complete, self-contained HTML document containing all the tags.
  * Kept free of DOM and React so it can be unit tested and reused by the print
- * button and any future"download labels" action.
+ * button and any future "download labels" action.
  */
 export function buildTagPrintHtml(
- tags: PrintableTag[],
- printedDate: string,
- title = 'Love Laundry — Linen Tags',
+  tags: PrintableTag[],
+  printedDate: string,
+  title = 'Love Laundry — Linen Tags',
+  options: TagPrintOptions = {},
 ): string {
- const cards = tags.map(tag => `
- <div class="tag-card">
- <div class="tag-brand">LOVE LAUNDRY</div>
- <div class="tag-qr">${tag.qrSvg}</div>
- <div class="tag-barcode">${tag.barcodeSvg}</div>
- <div class="tag-id">${escapeHtml(tag.linen_id)}</div>
- </div>`).join('')
+  const resolved = resolveTagPrintOptions({ ...options, printedDate, title })
+  const cards = tags.map(tag => tagCardHtml(tag, resolved)).join('')
 
- return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html><head><title>Linen Tags</title>
 <style>
- @page { size: A4; margin: 8mm; }
- body { margin: 0; font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
- .print-header {
- display: flex; justify-content: space-between; align-items: center;
- border-bottom: 2px solid #000; padding-bottom: 2mm; margin-bottom: 4mm;
- font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;
- }
- .print-header .muted { font-weight: normal; color: #444; letter-spacing: 0; text-transform: none; }
- /* Inline blocks paginate reliably; flex/grid rows are often clipped at a
- page boundary by browser print engines. Three 63mm cards fit an A4 page. */
- .tags-grid { font-size: 0; }
- .tag-card {
- display: inline-block; vertical-align: top;
- width: 63mm; height: 33mm; margin: 0 1mm 2.5mm 0; padding: 2.5mm;
- border: 2px solid #000; box-sizing: border-box; background: #FFF;
- break-inside: avoid; page-break-inside: avoid;
- }
- .tag-brand { font-size: 7px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; font-family: 'Courier New', monospace; }
- .tag-qr { line-height: 0; }
- .tag-qr svg { display: block; }
- .tag-barcode { width: 80%; line-height: 0; }
- .tag-barcode svg { width: 100%; height: 22px; }
- .tag-id { margin-top: 1mm; font-size: 9px; font-weight: bold; letter-spacing: 1px; font-family: 'Courier New', monospace; }
- .page-note { clear: both; font-size: 8px; color: #666; margin-top: 4mm; }
+${buildTagPrintStyle(resolved)}
 </style></head><body>
-<div class="print-header"><span>${escapeHtml(title)}</span><span class="muted">${escapeHtml(printedDate)} · ${tags.length} tag${tags.length === 1 ? '' : 's'}</span></div>
+<div class="print-header"><span>${escapeHtml(resolved.title)}</span><span class="muted">${escapeHtml(resolved.printedDate)} · ${tags.length} tag${tags.length === 1 ? '' : 's'}</span></div>
 <div class="tags-grid">${cards}
 </div>
 <div class="page-note">One label per linen item. Scan only tags carrying a current checksummed ID.</div>
 <script>
- // Inline SVGs need no network load; one print call covers the whole batch.
- // The guard makes sure the batch is never sent to the printer twice.
- var llPrinted = false;
- function llPrintAll() {
- if (llPrinted) return;
- llPrinted = true;
- window.print();
- }
- if (document.readyState === 'complete') llPrintAll();
- else window.addEventListener('load', llPrintAll);
- setTimeout(llPrintAll, 1500);
+// Inline SVGs need no network load; one print call covers the whole batch.
+// The guard makes sure the batch is never sent to the printer twice.
+var llPrinted = false;
+function llPrintAll() {
+if (llPrinted) return;
+llPrinted = true;
+window.print();
+}
+if (document.readyState === 'complete') llPrintAll();
+else window.addEventListener('load', llPrintAll);
+setTimeout(llPrintAll, 1500);
 <\/script></body></html>`
 }

@@ -6,6 +6,7 @@ function tag(id: string): PrintableTag {
  linen_id: id,
  qrSvg: `<svg data-qr="${id}"></svg>`,
  barcodeSvg: `<svg data-barcode="${id}"></svg>`,
+ hotel_name: 'The Pearl Hotel',
  }
 }
 
@@ -54,8 +55,41 @@ describe('batch tag printing', () => {
  linen_id: '<script>alert(1)</script>',
  qrSvg: '',
  barcodeSvg: '',
+ hotel_name: '',
  }], 'today')
  expect(html).not.toContain('<script>alert(1)</script>')
  expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
  })
+
+ it('prints the hotel name under the UID by default', () => {
+ const html = buildTagPrintHtml([tag('BSG-A0001XL')], 'today')
+ expect(html).toContain('class="tag-hotel"')
+ expect(html).toContain('The Pearl Hotel')
+ expect(html).toContain('class="tag-id">BSG-A0001XL</div>')
+ })
+
+ it('honours a changed printing template, dimension, QR size and page size', () => {
+ const html = buildTagPrintHtml(
+ [tag('BSG-A0001XL')],
+ 'Printed 05 Dec 2026',
+ 'The Pearl Hotel — Linen Tags',
+ { template: 'love', tagWidthMm: 40, tagHeightMm: 60, tagPaddingMm: 3, tagMarginRightMm: 2, tagMarginBottomMm: 3, attachGapMm: 2, qrSize: 80, middle: 'barcode', showHotelName: true, showId: true, pageSize: 'A5', marginMm: 6, border: '2px solid #111111' },
+ )
+ expect(html).toContain('@page { size: A5; margin: 6mm; }')
+ expect(html).toContain('width: 40mm; height: 60mm;')
+ expect(html).toContain('margin: 0 2mm 3mm 0;')
+ expect(html).toContain('padding: 3mm 3mm 5mm;')
+ expect(html).toContain('border: 2px solid #111111;')
+ expect(html).toContain('width: 80px; height: 80px;')
+ expect(html).toContain('<div class="tag-barcode">')
+ expect(html).not.toContain('<div class="tag-qr">')
+ expect(html).toContain('data-template="love"')
+ expect(html).toContain('.tag-card[data-template="love"]')
+ })
+
+ it('can hide the UID or the hotel name when the template demands it', () => {
+ const html = buildTagPrintHtml([tag('BSG-A0001XL')], 'today', 'Love Laundry — Linen Tags', { showId: false, showHotelName: false })
+ expect(html).not.toContain('class="tag-id"')
+ expect(html).not.toContain('class="tag-hotel"')
+})
 })

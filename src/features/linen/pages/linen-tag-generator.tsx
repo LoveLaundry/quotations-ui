@@ -1,16 +1,25 @@
-import { useState, useRef, useEffect, useCallback, createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import JsBarcode from 'jsbarcode'
 import { useGenerateTags } from '../hooks/useLinen'
+import { useTagPrintOptions } from '../hooks/useTagPrintOptions'
 import { checkLetters } from '../lib/linen-code'
-import { buildTagPrintHtml, type PrintableTag } from '../lib/tag-print'
+import {
+ buildTagPrintHtml,
+ openTagPrintWindow,
+ qrSvgString,
+ barcodeSvgString,
+ resolveTagPrintOptions,
+ type PrintableTag,
+ type TagPrintOptions,
+} from '../lib/tag-print'
 import { entityId, type RegistryEntity } from '../../platform/services/entity-registry.service'
 import { listAllHotels } from '../lib/hotel-registry'
 import { LINEN_CATEGORIES } from '../../../types/linen'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { TagPrintDialog } from '../components/tag-print-dialog'
 import { Printer, Plus, CheckCircle } from 'lucide-react'
 import { formatDayMonthYear, todayISO } from '../../../lib/time'
 
@@ -39,73 +48,89 @@ function previewTag(category: string, hotelCode: string, startNumber: number): s
  return base + checkLetters(base)
 }
 
-function generateBarcodeSvgString(value: string): string {
- const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
- JsBarcode(svg, value, { format: 'CODE128', width: 1.5, height: 30, displayValue: false, margin: 0 })
- return svg.outerHTML
-}
-
-function TagCard({ tag }: { tag: TagItem }) {
- const barcodeRef = useRef<SVGSVGElement>(null)
+function TagBarcode({ value }: { value: string }) {
+ const ref = useRef<SVGSVGElement>(null)
 
  useEffect(() => {
- if (barcodeRef.current) {
- JsBarcode(barcodeRef.current, tag.linen_id, {
- format: 'CODE128',
- width: 1.5,
- height: 30,
- displayValue: false,
- margin: 0,
- })
+ const svg = ref.current
+ if (!svg) return
+ while (svg.firstChild) svg.removeChild(svg.firstChild)
+ svg.style.display = ''
+ try {
+ JsBarcode(svg, value, { format: 'CODE128', width: 1.5, height: 30, displayValue: false, margin: 0 })
+ } catch {
+ while (svg.firstChild) svg.removeChild(svg.firstChild)
+ svg.style.display = 'none'
  }
- }, [tag.linen_id])
+ }, [value])
+
+ return <svg ref={ref} style={{ width: '80%', height: 20 }} />
+}
+
+function TagCard({ tag, options }: { tag: TagItem; options: TagPrintOptions }) {
+ const r = resolveTagPrintOptions(options)
+ const bottomPadding = r.tagPaddingMm + r.attachGapMm
+ const style: CSSProperties = {
+  width: `${r.tagWidthMm}mm`,
+  height: `${r.tagHeightMm}mm`,
+  padding: `${r.tagPaddingMm}mm ${r.tagPaddingMm}mm ${bottomPadding}mm`,
+  marginRight: `${r.tagMarginRightMm}mm`,
+  marginBottom: `${r.tagMarginBottomMm}mm`,
+  border: r.border,
+  boxSizing: 'border-box',
+  background: '#FFF',
+  breakInside: 'avoid',
+  pageBreakInside: 'avoid',
+ }
+ const showQr = r.middle === 'qr'
+ const showBarcode = r.middle === 'barcode' || (r.middle === 'qr' && r.showBarcode)
+
+ if (r.template === 'love') {
+  return (
+   <div className="bg-white" style={style}>
+    <div className="flex h-full flex-col items-center gap-1">
+      <div className="flex h-8 w-8 items-center justify-center rounded border-2 bg-white" style={{ border: '2px solid #000' }}>
+        <span className="font-mono text-lg font-bold" style={{ fontFamily: "'Courier New', monospace" }}>L</span>
+      </div>
+      <p className="text-[8px] font-bold uppercase tracking-widest" style={{ fontFamily: "'Courier New', monospace" }}>LOVE LAUNDRY</p>
+      <p className="text-[6px] uppercase tracking-[2px]" style={{ color: '#444' }}>Linen Garment Tag</p>
+      {showQr && <QRCodeSVG value={tag.linen_id} size={r.qrSize} level="M" />}
+      {showBarcode && <TagBarcode value={tag.linen_id} />}
+      {r.showId && <p className="text-[8px] font-bold font-mono tracking-wider">{tag.linen_id}</p>}
+      {r.showHotelName && tag.client_name && <p className="text-[7px] uppercase" style={{ color: '#444' }}>{tag.client_name}</p>}
+    </div>
+   </div>
+  )
+ }
 
  return (
- <div className="border-2 border-black p-3 flex flex-col items-center gap-1 bg-white" style={{ width: '70mm', height: '38mm', pageBreakInside: 'avoid' }}>
- <p className="text-[8px] font-bold uppercase tracking-widest">Love Laundry</p>
- <QRCodeSVG value={tag.linen_id} size={50} level="M" />
- <svg ref={barcodeRef} style={{ width: '80%', height: 20 }} />
- <p className="text-[9px] font-bold font-mono tracking-wider">{tag.linen_id}</p>
- </div>
+   <div className="border-2 bg-white p-3 flex flex-col items-center gap-1" style={style}>
+     <p className="text-[8px] font-bold uppercase tracking-widest">Love Laundry</p>
+     {showQr && <QRCodeSVG value={tag.linen_id} size={r.qrSize} level="M" />}
+     {showBarcode && <TagBarcode value={tag.linen_id} />}
+     {r.showId && <p className="text-[9px] font-bold font-mono tracking-wider">{tag.linen_id}</p>}
+     {r.showHotelName && tag.client_name && <p className="text-[8px] text-[var(--text-muted)]">{tag.client_name}</p>}
+   </div>
  )
 }
 
 export default function LinenTagGenerator() {
  const [category, setCategory] = useState('BEDSHEET')
  const [itemType, setItemType] = useState('')
+ const [size, setSize] = useState('')
+ const [color, setColor] = useState('')
+ const [department, setDepartment] = useState('')
  const [hotels, setHotels] = useState<RegistryEntity[]>([])
  const [loadingHotels, setLoadingHotels] = useState(true)
  const [hotelsError, setHotelsError] = useState('')
  const [selectedHotelId, setSelectedHotelId] = useState('')
  const [quantity, setQuantity] = useState(10)
  const [startNumber, setStartNumber] = useState(1)
- const [size, setSize] = useState('')
- const [color, setColor] = useState('')
- const [department, setDepartment] = useState('')
  const [generatedTags, setGeneratedTags] = useState<TagItem[]>([])
  const generateMutation = useGenerateTags()
 
- useEffect(() => {
- let active = true
- setLoadingHotels(true)
- setHotelsError('')
- listAllHotels()
- .then(data => {
- if (!active) return
- setHotels(data)
- setLoadingHotels(false)
- })
- .catch(() => {
- if (!active) return
- setHotels([])
- setHotelsError('Could not load hotels. Check the hotels list and try again.')
- setLoadingHotels(false)
- })
- return () => { active = false }
- }, [])
-
- const selectedHotel = hotels.find(hotel => entityId(hotel) === selectedHotelId)
- const hotelCode = selectedHotel?.hotel_code?.trim().toUpperCase() || ''
+ const [printOpen, setPrintOpen] = useState(false)
+ const { options: printOptions, setOptions: setPrintOptions, resolved: resolvedPrintOptions } = useTagPrintOptions()
 
  const handleGenerate = () => {
  if (!itemType || !selectedHotel || !hotelCode || quantity <= 0) return
@@ -131,56 +156,49 @@ export default function LinenTagGenerator() {
  client_name: i.client_name,
  })))
  },
- }
+ },
  )
  }
 
  const handlePrint = useCallback(() => {
  if (!generatedTags.length) return
-
- // Build the whole job up front from the generated IDs. No waiting for the
- // preview to render QR codes, so every tag prints in one go even for a
- // batch of thousands.
+ const resolved = resolvedPrintOptions
  const printable: PrintableTag[] = generatedTags.map(tag => ({
  linen_id: tag.linen_id,
- qrSvg: renderToStaticMarkup(
- createElement(QRCodeSVG, { value: tag.linen_id, size: 50, level: 'M' }),
- ),
- barcodeSvg: generateBarcodeSvgString(tag.linen_id),
+ qrSvg: qrSvgString(tag.linen_id, resolved.qrSize),
+ barcodeSvg: barcodeSvgString(tag.linen_id, 30),
+ hotel_name: tag.client_name,
  }))
  const html = buildTagPrintHtml(
  printable,
  `Printed ${formatDayMonthYear(todayISO())}`,
  `${generatedTags[0]?.client_name || 'Love Laundry'} — Linen Tags`,
+ printOptions,
  )
+ openTagPrintWindow(html)
+ }, [generatedTags, printOptions, resolvedPrintOptions])
 
- const printWindow = window.open('', '_blank')
- if (printWindow) {
- printWindow.document.open()
- printWindow.document.write(html)
- printWindow.document.close()
- return
- }
+ useEffect(() => {
+ let active = true
+ setLoadingHotels(true)
+ setHotelsError('')
+ listAllHotels()
+ .then(data => {
+ if (!active) return
+ setHotels(data)
+ setLoadingHotels(false)
+ })
+ .catch(() => {
+ if (!active) return
+ setHotels([])
+ setHotelsError('Could not load hotels. Check the hotels list and try again.')
+ setLoadingHotels(false)
+ })
+ return () => { active = false }
+ }, [])
 
- // Pop-up blocked: use a hidden same-origin frame for the same print job.
- const frame = document.createElement('iframe')
- frame.setAttribute('aria-hidden', 'true')
- frame.style.position = 'fixed'
- frame.style.width = '0'
- frame.style.height = '0'
- frame.style.border = '0'
- document.body.appendChild(frame)
- const frameDocument = frame.contentWindow?.document
- if (!frameDocument) {
- frame.remove()
- return
- }
- frameDocument.open()
- frameDocument.write(html)
- frameDocument.close()
- frame.contentWindow?.focus()
- frame.contentWindow?.addEventListener('afterprint', () => frame.remove(), { once: true })
- }, [generatedTags])
+ const selectedHotel = hotels.find(hotel => entityId(hotel) === selectedHotelId)
+ const hotelCode = selectedHotel?.hotel_code?.trim().toUpperCase() || ''
 
  return (
  <div className="space-y-5">
@@ -191,12 +209,10 @@ export default function LinenTagGenerator() {
  <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>Generate Linen Tags</h1>
  <p className="text-sm text-[var(--text-muted)]">Create linen IDs and preview printable tags</p>
  </div>
- {generatedTags.length > 0 && (
- <Button onClick={handlePrint}>
+ <Button onClick={() => setPrintOpen(true)}>
  <Printer size={16} className="mr-2" />
  Print all {generatedTags.length} tags
  </Button>
- )}
  </div>
 
  <div className="flex flex-col lg:flex-row gap-5">
@@ -279,7 +295,7 @@ export default function LinenTagGenerator() {
  </span>
  </div>
  <div className="flex flex-wrap gap-2">
- {generatedTags.map(tag => <TagCard key={tag.linen_id} tag={tag} />)}
+ {generatedTags.map(tag => <TagCard key={tag.linen_id} tag={tag} options={printOptions} />)}
  </div>
  </div>
  ) : (
@@ -292,6 +308,16 @@ export default function LinenTagGenerator() {
  )}
  </div>
  </div>
+
+ <TagPrintDialog
+ open={printOpen}
+ onOpenChange={setPrintOpen}
+ options={printOptions}
+ onOptionsChange={setPrintOptions}
+ count={generatedTags.length}
+ onPrint={handlePrint}
+ disabled={!generatedTags.length}
+ />
  </div>
  )
 }
