@@ -124,12 +124,15 @@ describe('batch tag printing', () => {
     expect(html).toContain('data-template="love"')
   })
 
-  it('renders the organisation initial inside the circular logo', () => {
-    const html = buildTagPrintHtml([{ linen_id: 'LL-PBL565', qrSvg: '', barcodeSvg: '', hotel_name: 'LOVE RESORT', logoText: 'R' }], 'today')
-    expect(html).toContain('class="tag-logo-mark">R</span>')
+  it('renders the red heart emblem with white L and red flourish in the circular logo', () => {
+    const html = buildTagPrintHtml([tag('LL-PBL565')], 'today', 'LOVE RESORT — Linen Tags')
+    expect(html).toContain('class="tag-logo"')
+    expect(html).toContain('class="tag-heart"')
+    expect(html).toContain('#FF0000')
+    expect(html).toContain('>L</text>')
   })
 
-  it('generates a high error correction QR code for the linen identification value', () => {
+  it('generates a high error correction QR code with quiet zone for the linen identification value', () => {
     const svg = qrSvgString('LL-PBL565')
     expect(svg).toContain('<svg')
     expect(typeof svg).toBe('string')

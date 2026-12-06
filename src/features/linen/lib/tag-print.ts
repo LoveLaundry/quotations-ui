@@ -171,7 +171,7 @@ function escapeHtml(value: string): string {
 
 /** Render the QR code to a static SVG string (browser + node SSR both work). */
 export function qrSvgString(value: string, size = 60, level: 'L' | 'M' | 'Q' | 'H' = 'H'): string {
-  return renderToStaticMarkup(createElement(QRCodeSVG, { value, size, level }))
+  return renderToStaticMarkup(createElement(QRCodeSVG, { value, size, level, includeMargin: true }))
 }
 
 /** Render a CODE128 barcode to a static SVG string (browser only input element). */
@@ -181,12 +181,24 @@ export function barcodeSvgString(value: string, height = 30): string {
   return svg.outerHTML
 }
 
-/** Symmetric floral/swirl ornament flanking the circular logo. */
-function ornamentSvg(): string {
-  const petals = [0, 60, 120, 180, 240, 300]
-    .map(deg => `<ellipse cx="12" cy="4.6" rx="2.6" ry="5.4" transform="rotate(${deg} 12 12)" fill="#000"/>`)
-    .join('')
-  return `<svg class="tag-ornament-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${petals}<circle cx="12" cy="12" r="2" fill="#000"/></svg>`
+/** Symmetrical black floral scrollwork flourish on one side of the circular
+ *  logo. The ornament begins near the logo and extends outward horizontally with
+ *  a curved scroll and leaf-like tip. */
+function ornamentSvg(side: 'left' | 'right'): string {
+  const left = `<path d="M20 11 C 13 13, 8 8, 10 2" fill="none" stroke="#000000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="11.6" cy="5.2" rx="2.4" ry="1.15" fill="#000000" transform="rotate(-38 11.6 5.2)"/>`
+  const right = `<path d="M20 11 C 27 13, 32 8, 30 2" fill="none" stroke="#000000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="18.4" cy="5.2" rx="2.4" ry="1.15" fill="#000000" transform="rotate(38 18.4 5.2)"/>`
+  const inner = side === 'left' ? left : right
+  return `<svg class="tag-ornament-svg" viewBox="0 0 40 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`
+}
+
+/** Red heart emblem with white "L" and red surround flourish — the Love Laundry
+ *  logo inside the thin black circular outline. */
+function heartSvg(): string {
+  return `<svg class="tag-heart" viewBox="0 0 24 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M12 18 C 7.5 13, 4 9.5, 4 6 C 4 3.2, 6.4 1.6, 9 1.6 C 10.5 1.6, 11.8 2.3, 12 3.5 C 12.2 2.3, 13.5 1.6, 15 1.6 C 17.6 1.6, 20 3.2, 20 6 C 20 9.5, 16.5 13, 12 18 Z" fill="#FF0000"/>
+  <path d="M12 16.4 C 8.4 14, 5.6 10.6, 6.6 7 C 7.6 3.6, 12.4 3.6, 13.4 7 C 14.4 10.6, 11.6 14, 12 16.4 Z" fill="none" stroke="#FF0000" stroke-width="0.9"/>
+  <text x="12" y="9.8" text-anchor="middle" dominant-baseline="central" font-family="Courier New, monospace" font-weight="bold" font-size="6" fill="#FFFFFF">L</text>
+</svg>`
 }
 
 /**
@@ -241,8 +253,8 @@ function tagCardHtml(tag: PrintableTag, resolved: ResolvedTagPrintOptions): stri
     const qr = resolved.middle === 'qr'
     const barcode = resolved.middle === 'barcode' || (qr && resolved.showBarcode)
     const ornaments = resolved.ornaments
-      ? `<div class="tag-logo-row"><div class="tag-ornament">${ornamentSvg()}</div><div class="tag-logo"><span class="tag-logo-mark">${escapeHtml(tag.logoText?.trim() || 'L')}</span></div><div class="tag-ornament">${ornamentSvg()}</div></div>`
-      : ''
+      ? `<div class="tag-logo-row"><div class="tag-ornament">${ornamentSvg('left')}</div><div class="tag-logo">${heartSvg()}</div><div class="tag-ornament">${ornamentSvg('right')}</div></div>`
+      : `<div class="tag-logo-row"><div class="tag-logo">${heartSvg()}</div></div>`
     const loveMiddle = [qr ? `<div class="tag-qr">${tag.qrSvg}</div>` : '', barcode ? `<div class="tag-barcode">${tag.barcodeSvg}</div>` : '']
       .filter(Boolean)
       .join('\n  ')
@@ -277,14 +289,14 @@ function buildTagPrintStyle(resolved: ResolvedTagPrintOptions): string {
   .tag-card[data-template="love"] .tag-logo-row { display: flex; align-items: center; justify-content: center; gap: 2mm; }
   .tag-card[data-template="love"] .tag-ornament { width: 9mm; height: 9mm; }
   .tag-card[data-template="love"] .tag-ornament svg { width: 100%; height: 100%; }
-  .tag-card[data-template="love"] .tag-logo { width: 7mm; height: 7mm; border: 1.5px solid #000; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
-  .tag-card[data-template="love"] .tag-logo-mark { font-family: 'Courier New', monospace; font-weight: bold; font-size: 4mm; line-height: 1; }
+  .tag-card[data-template="love"] .tag-logo { width: 7mm; height: 7mm; border: 1.5px solid #000; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .tag-card[data-template="love"] .tag-heart { width: 4.2mm; height: 4.2mm; display: block; }
   .tag-card[data-template="love"] .tag-qr { line-height: 0; }
   .tag-card[data-template="love"] .tag-qr svg { display: block; width: ${resolved.qrSize}px; height: ${resolved.qrSize}px; }
   .tag-card[data-template="love"] .tag-barcode { width: 70%; line-height: 0; }
   .tag-card[data-template="love"] .tag-barcode svg { width: 100%; height: 22px; }
-  .tag-card[data-template="love"] .tag-id { margin-top: 0.5mm; font-size: 8px; font-weight: bold; letter-spacing: 1px; font-family: 'Courier New', monospace; }
-  .tag-card[data-template="love"] .tag-hotel { margin-top: 0.5mm; font-size: 7px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+  .tag-card[data-template="love"] .tag-id { margin-top: 0.5mm; font-size: 8px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; font-family: 'Courier New', monospace; }
+  .tag-card[data-template="love"] .tag-hotel { margin-top: 0.5mm; font-size: 7px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; text-align: center; font-family: Georgia, 'Times New Roman', serif; }
   `
 
   return ` @page { size: ${resolved.pageSize}; margin: ${resolved.marginMm}mm; }
