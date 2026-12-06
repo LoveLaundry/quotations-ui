@@ -1,15 +1,20 @@
 import { useParams } from 'react-router-dom'
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Printer } from 'lucide-react'
 import { useLinen, useLinenEvents, useScanLinen } from '../hooks/useLinen'
 import { LinenTagFull } from '../components/linen-tag'
-import { LINEN_STATUS_CONFIG, SCAN_ACTIONS, type LinenStatus } from '../../../types/linen'
+import { TagPrintDialog } from '../components/tag-print-dialog'
+import { useTagPrintOptions } from '../hooks/useTagPrintOptions'
+import { SCAN_ACTIONS, LINEN_STATUS_CONFIG, type LinenStatus } from '../../../types/linen'
+import { buildTagPrintHtml, openTagPrintWindow, qrSvgString, barcodeSvgString, type PrintableTag } from '../lib/tag-print'
+import { markPrintedBatch } from '../lib/printed-tags'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
 import { formatDate } from '../../../lib/utils'
+import { formatDayMonthYear, todayISO } from '../../../lib/time'
 import { toast } from 'sonner'
 
 export default function LinenProfile() {
@@ -18,6 +23,8 @@ export default function LinenProfile() {
  const { data: events } = useLinenEvents(id)
  const scanMutation = useScanLinen()
  const [pendingAction, setPendingAction] = useState<string | null>(null)
+ const [printOpen, setPrintOpen] = useState(false)
+ const { options: printOptions, setOptions: setPrintOptions, resolved: resolvedPrintOptions } = useTagPrintOptions()
 
  if (isLoading) return (
  <div className="space-y-4">
@@ -31,6 +38,23 @@ export default function LinenProfile() {
  if (isError || !linen) return <ErrorState />
 
  const stCfg = LINEN_STATUS_CONFIG[linen.status as LinenStatus] ?? { label: linen.status, color: 'var(--text-muted)', bg: 'var(--surface-3)' }
+
+ const handlePrintLabel = () => {
+  if (!linen) return
+  const printable: PrintableTag[] = [{
+  linen_id: linen.linen_id,
+  qrSvg: qrSvgString(linen.linen_id, resolvedPrintOptions.qrSize),
+  barcodeSvg: barcodeSvgString(linen.linen_id, 30),
+  hotel_name: linen.client_name,
+  }]
+  openTagPrintWindow(buildTagPrintHtml(
+  printable,
+  `Printed ${formatDayMonthYear(todayISO())}`,
+  `${linen.client_name || 'Love Laundry'} — Linen Tags`,
+  printOptions,
+  ))
+  markPrintedBatch(printable)
+  }
 
  const handleQuickAction = (action: string) => {
  if (!id) return
@@ -81,6 +105,10 @@ export default function LinenProfile() {
  <Card className="border border-[var(--border)] shadow-sm">
  <CardContent className="p-4">
  <p className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-3">Quick Actions</p>
+ <Button onClick={() => setPrintOpen(true)} className="w-full min-h-11 mb-3" disabled={scanMutation.isPending}>
+ <Printer size={14} className="mr-2" />
+ Generate Label
+ </Button>
  <div className="grid grid-cols-2 gap-2">
  {SCAN_ACTIONS.map(sa => (
  <Button
@@ -100,6 +128,16 @@ export default function LinenProfile() {
  </CardContent>
  </Card>
  </div>
+
+  <TagPrintDialog
+  open={printOpen}
+  onOpenChange={setPrintOpen}
+  options={printOptions}
+  onOptionsChange={setPrintOptions}
+  count={1}
+  onPrint={handlePrintLabel}
+  disabled={false}
+  />
 
  {/* Right column — Details + History */}
  <div className="flex-1 space-y-4">
