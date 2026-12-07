@@ -804,13 +804,23 @@ export default function QuotationFormPage() {
  <Button type="button" variant="secondary" size="sm" onClick={() => append(newItem())}>
  <Plus className="h-3.5 w-3.5 text-[var(--danger-text)]" /> Add Item
  </Button>
+ <Button
+ type="button"
+ variant="ghost"
+ size="sm"
+ onClick={() => append({ ...newItem(), item_name: 'Not Specified Item' })}
+ title="Add a generic item that is not part of the priced catalogue — e.g. a pillow case with an unallocated price."
+ >
+ <Plus className="h-3.5 w-3.5" /> Add not specified item
+ </Button>
  </div>
  </CardHeader>
 
  <CardContent className="pt-4">
  <p className="mb-3 text-[11px] text-[var(--text-faint)]">
  Item names and rates come from the JSON template above. Add rows manually or upload
- a JSON quotation to replace all rows at once.
+ a JSON quotation to replace all rows at once. Use “Add not specified item” for generic
+ items that are not part of the priced catalogue.
  </p>
  <div className="hidden sm:grid sm:grid-cols-[28px_1fr_180px_120px_120px_36px] gap-2 mb-2 px-1">
  {['', 'Item Name', 'Category', `Unit Price (${activeTemplate.currency})`, 'Notes / Variant', ''].map(
