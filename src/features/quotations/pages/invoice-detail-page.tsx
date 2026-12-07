@@ -35,9 +35,15 @@ export default function InvoiceDetailPage() {
   const [includePaymentDetails, setIncludePaymentDetails] = useState<boolean>(() => getConsolidatedInvoice(id)?.includePaymentDetails !== false)
   const printRef = useRef<HTMLDivElement>(null)
 
-  // Refresh when local storage changes (other tabs / saves).
+  // Refresh when local storage changes (other tabs / saves) or id changes.
   useEffect(() => {
-    const refresh = () => setRecord(getConsolidatedInvoice(id))
+    const next = getConsolidatedInvoice(id)
+    setRecord(next)
+    setIncludePaymentDetails(next?.includePaymentDetails !== false)
+    const refresh = () => {
+      const latest = getConsolidatedInvoice(id)
+      setRecord(latest)
+    }
     window.addEventListener('storage', refresh)
     window.addEventListener('lovelaundry:consolidated-invoices', refresh)
     return () => {
