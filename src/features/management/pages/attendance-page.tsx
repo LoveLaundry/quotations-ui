@@ -204,7 +204,7 @@ export default function AttendancePage() {
  })
 
  const togglePick = (d: string) => {
- setPickedDates(prev => { const n = new Set(prev); n.has(d) ? n.delete(d) : n.add(d); return n })
+ setPickedDates(prev => { const n = new Set(prev); if (n.has(d)) n.delete(d); else n.add(d); return n })
  }
 
  const goPrev = () => {

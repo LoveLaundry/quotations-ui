@@ -25,7 +25,7 @@ export function RouteAccessProvider({ children }: { children: ReactNode }) {
     try {
       const data = await fetchRouteAccessOverrides()
       setOverrides(data || {})
-    } catch (e) {
+    } catch {
       // If not admin or endpoint fails, just use empty overrides
       setOverrides({})
     } finally {
