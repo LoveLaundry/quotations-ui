@@ -15,7 +15,7 @@ interface MonthlyOperationsReportProps {
 }
 
 const reportStyles = `
- @page { size: A4 portrait; margin: 12mm; }
+ @page { size: A4; margin: 12mm; }
  .mor-root { width: 190mm; margin: 0 auto; color: var(--brand-deep); background: #FFFFFF; font-family: Georgia, serif; }
  .mor-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 3px solid #FF0000; }
  .mor-brand { color: var(--danger-deep); font-size: 22px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
