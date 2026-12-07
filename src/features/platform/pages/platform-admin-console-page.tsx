@@ -50,6 +50,22 @@ function masked(url?: string) {
   return url || '••••'
 }
 
+type MfaStatusSnapshot = { mfa_required?: boolean; mfa_verified?: boolean; enrolled?: boolean }
+
+function describeAdminError(error: unknown, mfa?: MfaStatusSnapshot): string {
+  const err = error as { response?: { status?: number; headers?: Record<string, string> }; message?: string }
+  const status = err?.response?.status
+  if (status === 401) return 'Session expired or not authenticated. Sign in again.'
+  if (status === 403) {
+    if (mfa?.mfa_required && !mfa?.mfa_verified) return 'MFA verification required for platform admin.'
+    return 'Platform admin access required (or IP allowlist / permission denied).'
+  }
+  if (status === 404) return 'Admin console disabled (ADMIN_CONSOLE_ENABLED=true) or route/entity not found.'
+  if (status === 429) return 'Rate limit exceeded. Wait and retry.'
+  if (status === 503) return 'Database/query temporarily unavailable.'
+  return 'Unable to load. Check backend logs, admin flag, MFA, and database connection.'
+}
+
 function FeedRow({ item }: { item: LiveEvent }) {
   return (
     <li className="platform-feed-item">
@@ -275,6 +291,7 @@ export default function PlatformAdminConsolePage() {
           {mfaSetupBusy ? 'Verifying…' : 'Register MFA'}
         </button>
         {mfaSetupError && <span className="platform-error">{mfaSetupError}</span>}
+        {mfaStatusQ.error && <span className="platform-error">{describeAdminError(mfaStatusQ.error, mfaStatusQ.data)}</span>}
       </section>
 
       <PageHeader
@@ -303,7 +320,7 @@ export default function PlatformAdminConsolePage() {
               <p>Status, latency, pool, engine, masked URL, role, lag. Auto-refresh.</p>
             </div>
             {connectionsQ.isLoading ? <div className="platform-empty">Loading…</div>
-              : connectionsQ.error ? <div className="platform-error">Failed to load connections.</div>
+              : connectionsQ.error ? <div className="platform-error">{describeAdminError(connectionsQ.error, mfaStatusQ.data)}</div>
               : (connectionsQ.data?.items.length ?? 0) === 0 ? <div className="platform-empty">No connections.</div>
               : (
                 <table className="platform-table">
@@ -331,7 +348,7 @@ export default function PlatformAdminConsolePage() {
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter entity name" aria-label="Filter entity name" />
             </div>
             {entitiesQ.isLoading ? <div className="platform-empty">Loading…</div>
-              : entitiesQ.error ? <div className="platform-error">Failed to load entities.</div>
+              : entitiesQ.error ? <div className="platform-error">{describeAdminError(entitiesQ.error, mfaStatusQ.data)}</div>
               : filteredEntities.length === 0 ? <div className="platform-empty">No entities.</div>
               : (
                 <table className="platform-table">
@@ -352,7 +369,7 @@ export default function PlatformAdminConsolePage() {
               <div className="platform-entity-panel">
                 <div className="platform-section-head"><h3>{entity}</h3><p>Data (masked values shown as ••••; server-side pagination/sort/filter).</p></div>
                 {rowsQ.isLoading ? <div className="platform-empty">Loading…</div>
-                  : rowsQ.error ? <div className="platform-error">Failed to load rows.</div>
+                  : rowsQ.error ? <div className="platform-error">{describeAdminError(rowsQ.error, mfaStatusQ.data)}</div>
                   : (rowsQ.data?.items.length ?? 0) === 0 ? <div className="platform-empty">No rows.</div>
                   : (
                     <pre className="platform-json-viewer">{JSON.stringify(rowsQ.data?.items, null, 2)}</pre>
@@ -368,6 +385,7 @@ export default function PlatformAdminConsolePage() {
           <section id="audit" className="platform-section" aria-labelledby="audit-title">
             <div className="platform-section-head"><h2 id="audit-title">Audit</h2><p>Append-only access log; cannot be edited or deleted.</p></div>
             {auditQ.isLoading ? <div className="platform-empty">Loading…</div>
+              : auditQ.error ? <div className="platform-error">{describeAdminError(auditQ.error, mfaStatusQ.data)}</div>
               : (auditQ.data?.items.length ?? 0) === 0 ? <div className="platform-empty">No audit entries.</div>
               : (
                 <table className="platform-table">

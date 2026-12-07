@@ -22,6 +22,7 @@ interface QuickLink {
 
 const LINKS: QuickLink[] = [
  { to: '/platform/hierarchy', label: 'Connections', description: 'Live hierarchy of laundries, hotels, users, shops and contract links.', icon: Network, tone: 'accent' },
+ { to: '/platform/admin-console', label: 'Admin Console', description: 'Databases, connections, live audit, MFA, and platform inspection.', icon: ShieldCheck, tone: 'accent' },
  { to: '/laundries', label: 'Laundries', description: 'Tenant businesses, status and membership.', icon: Buildings, tone: 'brand' },
  { to: '/users', label: 'Users', description: 'Platform identities and role assignments.', icon: Users, tone: 'info' },
  { to: '/hotels', label: 'Hotels', description: 'Hotel accounts owned by your tenants.', icon: Hotel, tone: 'success' },
