@@ -122,7 +122,15 @@ export default function PlatformAdminConsolePage() {
 
   const mfaStatusQ = useQuery({
     queryKey: ['platform-admin', 'mfa-status'],
-    queryFn: async () => (await authApi.get<{ enrolled: boolean; mfa_verified: boolean; mfa_required: boolean }>('/platform-admin/mfa/status')).data,
+    queryFn: async () => (await authApi.get<{
+      enrolled: boolean
+      mfa_verified: boolean
+      mfa_required: boolean
+      recovery_codes_remaining?: number
+      recovery_codes_expires_at?: string | null
+      recovery_codes_expiring_soon?: boolean
+      recovery_codes_expired?: boolean
+    }>('/platform-admin/mfa/status')).data,
     retry: false,
   })
 
@@ -244,6 +252,7 @@ export default function PlatformAdminConsolePage() {
           {mfaStatusQ.data?.enrolled ? 'Enrolled' : 'Not enrolled'}
           {mfaStatusQ.data?.mfa_verified ? ' · session MFA verified' : ''}
           {mfaStatusQ.data?.mfa_required ? ' · required' : ''}
+          {mfaStatusQ.data?.recovery_codes_expired ? ' · recovery expired' : mfaStatusQ.data?.recovery_codes_expiring_soon ? ' · recovery expiring soon' : ''}
         </span>
         <button type="button" onClick={() => setMfaSecret(randomBase32(32))} disabled={mfaSetupBusy}>
           Generate secret
