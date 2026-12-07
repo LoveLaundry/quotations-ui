@@ -208,18 +208,18 @@ function AttentionQueue() {
  )}
  </CardHeader>
  <CardContent className="pt-4 space-y-4">
- {loadingAdj || loadingRecon ? (
- <div className="space-y-2">
- <Skeleton className="h-12 w-full" />
- <Skeleton className="h-12 w-full" />
- </div>
- ) : clear ? (
- <Notice tone="success" title="All clear">
- No pending adjustments and no reconciliation issues.
- </Notice>
- ) : (
- <>
- {pendingAdj.length > 0 && (
+ {loadingAdj && (
+          <div className="space-y-2">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        )}
+        {!loadingAdj && pendingAdj.length === 0 && !loadingRecon && issues.length === 0 && (
+          <Notice tone="success" title="All clear">
+            No pending adjustments and no reconciliation issues.
+          </Notice>
+        )}
+        {!loadingAdj && pendingAdj.length > 0 && (
  <div>
  <p className="section-label">Quantity adjustments awaiting approval</p>
  <div className="divide-y divide-[var(--border)] overflow-hidden rounded border border-[var(--border)]">
@@ -308,9 +308,12 @@ function AttentionQueue() {
  </ul>
  </div>
  )}
- </>
- )}
- </CardContent>
+        {loadingRecon && !loadingAdj && (
+          <div className="space-y-2">
+            <Skeleton className="h-12 w-full" />
+          </div>
+        )}
+      </CardContent>
 
  <SmartConfirm
  open={Boolean(confirm)}
