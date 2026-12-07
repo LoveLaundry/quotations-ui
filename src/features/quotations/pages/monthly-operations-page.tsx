@@ -14,8 +14,8 @@ import {
  useSaveDayQuantities,
  type MonthlyMatrixParams,
 } from '../hooks/useMonthly'
-import { useDeliveries } from '../hooks/useDeliveries'
-import { useGatePasses } from '../hooks/useGatePasses'
+import { useDeliveries, useUpdateDeliveryDate } from '../hooks/useDeliveries'
+import { useAdjustGatePass, useGatePasses, useUpdateGatePassDate } from '../hooks/useGatePasses'
 import { useQuotations } from '../hooks/useQuotations'
 import { billKeys, useUnbilledGatePasses } from '../hooks/useBills'
 import { billService } from '../services/bill.service'
@@ -300,6 +300,14 @@ function DayDialog({ params, day, dayState, rows, onClose }: DayDialogProps) {
  const cancelDay = useCancelMonthlyDay(params)
  const activateGp = useActivateGatePass()
  const activateDlv = useActivateDelivery()
+ const adjustGp = useAdjustGatePass()
+ const updateGpDate = useUpdateGatePassDate()
+ const updateDlvDate = useUpdateDeliveryDate()
+ const [amendQty, setAmendQty] = useState<Record<string, number>>({})
+ const [amendReason, setAmendReason] = useState<Record<string, string>>({})
+ const [amendDates, setAmendDates] = useState<Record<string, string>>({})
+ const [dlvDates, setDlvDates] = useState<Record<string, string>>({})
+ const [dlvReasons, setDlvReasons] = useState<Record<string, string>>({})
 
  // Record statuses drive whether"Activate" is offered at all.
  const { data: gatePassList = [] } = useGatePasses(params.clientName ? { client_name: params.clientName } : undefined)
@@ -424,6 +432,51 @@ function DayDialog({ params, day, dayState, rows, onClose }: DayDialogProps) {
  }
  }
 
+ const submitAdjust = (gatePassId: string, itemName: string, specification: string | null | undefined, correctedQty: number) => {
+ const key = `${gatePassId}||${itemName}||${specification ?? ''}`
+ const reason = (amendReason[key] ?? '').trim()
+ if (!reason) {
+ toast.error('An amendment reason is required before correcting a confirmed day')
+ return
+ }
+ adjustGp.mutate(
+ { id: gatePassId, item_name: itemName, specification: specification ?? '', corrected_qty: correctedQty, reason },
+ { onSuccess: () => setAmendReason((prev) => ({ ...prev, [key]: '' })) },
+ )
+ }
+
+ const submitGatePassDate = (gatePassId: string, receivingDate: string) => {
+ const reason = (amendReason[`${gatePassId}||date`] ?? '').trim()
+ if (!reason) {
+ toast.error('An amendment reason is required before changing a confirmed date')
+ return
+ }
+ if (!receivingDate) {
+ toast.error('Choose the corrected receiving date')
+ return
+ }
+ updateGpDate.mutate(
+ { id: gatePassId, receiving_date: receivingDate, reason },
+ { onSuccess: () => setAmendReason((prev) => ({ ...prev, [`${gatePassId}||date`]: '' })) },
+ )
+ }
+
+ const submitDeliveryDate = (deliveryId: string, deliveryDate: string) => {
+ const reason = (dlvReasons[deliveryId] ?? '').trim()
+ if (!reason) {
+ toast.error('An amendment reason is required before changing a delivery date')
+ return
+ }
+ if (!deliveryDate) {
+ toast.error('Choose the corrected delivery date')
+ return
+ }
+ updateDlvDate.mutate(
+ { id: deliveryId, delivery_date: deliveryDate, reason },
+ { onSuccess: () => setDlvReasons((prev) => ({ ...prev, [deliveryId]: '' })) },
+ )
+ }
+
  return (
  <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
  <DialogContent className="sm:max-w-4xl">
@@ -480,11 +533,93 @@ function DayDialog({ params, day, dayState, rows, onClose }: DayDialogProps) {
  )}
 
  {isConfirmed && (
- <Notice tone="info" title="Locked">
- This day is confirmed. To reverse it, cancel the {dayState?.gate_pass_ids.length || dayState?.delivery_ids.length || dayState?.rewash_ids.length || 0} record(s) below from their own pages — the
- monthly grid will not edit live quantities.
+ <Notice tone="info" title="Confirmed">
+ This day is confirmed. Its live quantities cannot be edited in the grid — record corrections as amendments below (each one requires a reason) or reverse through the records' own flows.
  </Notice>
  )}
+
+ {isConfirmed && params.kind === 'receiving' && dayState && dayState.gate_pass_ids.length > 0 && (
+ <div className="space-y-2 rounded border border-[var(--border)] p-3">
+ <p className="text-[12.5px] font-medium text-[var(--text-secondary)]">Amendments after confirm — a reason is required</p>
+ {dayState.gate_pass_ids.map((id) => {
+ const gp = gatePassList.find((g) => g.id === id)
+ if (!gp) return null
+ return (
+ <div key={id} className="space-y-2">
+ <p className="text-[12px] font-semibold text-[var(--text-primary)]">{gp.gate_pass_number}</p>
+ {gp.items.map((item) => {
+ const key = `${id}||${item.item_name}||${item.specification ?? ''}`
+ const correctedQty = Number(amendQty[key] ?? item.received_qty) || 0
+ return (
+ <div key={key} className="flex flex-wrap items-end gap-2">
+ <div className="min-w-[140px] flex-1">
+ <label className="mb-1 block text-[11px] font-semibold text-[var(--text-primary)]" htmlFor={`amend-qty-${key}`}>{item.item_name}{item.specification ? ` · ${item.specification}` : ''}</label>
+ <Input id={`amend-qty-${key}`} type="number" min={0} value={amendQty[key] ?? item.received_qty} onChange={(e) => setAmendQty((prev) => ({ ...prev, [key]: Number(e.target.value) || 0 }))} className="h-8" />
+ </div>
+ <div className="min-w-[180px] flex-1">
+ <label className="mb-1 block text-[11px] font-semibold text-[var(--text-primary)]" htmlFor={`amend-reason-${key}`}>Reason</label>
+ <Input id={`amend-reason-${key}`} value={amendReason[key] ?? ''} onChange={(e) => setAmendReason((prev) => ({ ...prev, [key]: e.target.value }))} placeholder="Why is this being corrected?" className="h-8" />
+ </div>
+ <Button
+ size="xs"
+ variant="secondary"
+ disabled={adjustGp.isPending}
+ onClick={() => submitAdjust(id, item.item_name, item.specification, correctedQty)}
+ >
+ Request adjustment
+ </Button>
+ </div>
+ )
+ })}
+ <div className="flex flex-wrap items-end gap-2">
+ <div className="min-w-[150px]">
+ <label className="mb-1 block text-[11px] font-semibold text-[var(--text-primary)]" htmlFor={`amend-date-${id}`}>Receiving date</label>
+ <Input id={`amend-date-${id}`} type="date" value={amendDates[id] ?? (gp.receiving_date ?? '').slice(0, 10)} onChange={(e) => setAmendDates((prev) => ({ ...prev, [id]: e.target.value }))} className="h-8" />
+ </div>
+ <div className="min-w-[180px] flex-1">
+ <label className="mb-1 block text-[11px] font-semibold text-[var(--text-primary)]" htmlFor={`amend-date-reason-${id}`}>Reason</label>
+ <Input id={`amend-date-reason-${id}`} value={amendReason[`${id}||date`] ?? ''} onChange={(e) => setAmendReason((prev) => ({ ...prev, [`${id}||date`]: e.target.value }))} placeholder="Why is this date being changed?" className="h-8" />
+ </div>
+ <Button
+ size="xs"
+ variant="secondary"
+ disabled={updateGpDate.isPending || !(amendDates[id] ?? '').trim()}
+ onClick={() => submitGatePassDate(id, amendDates[id] ?? '')}
+ >
+ Update date
+ </Button>
+ </div>
+ </div>
+ )
+ })}
+ </div>
+)}
+
+ {isConfirmed && params.kind === 'delivery' && dayState && dayState.delivery_ids.length > 0 && (
+ <div className="space-y-2 rounded border border-[var(--border)] p-3">
+ <p className="text-[12.5px] font-medium text-[var(--text-secondary)]">Amendments after confirm — a reason is required</p>
+ {dayState.delivery_ids.map((id) => (
+ <div key={id} className="flex flex-wrap items-end gap-2">
+ <div className="min-w-[150px]">
+ <label className="mb-1 block text-[11px] font-semibold text-[var(--text-primary)]" htmlFor={`dlv-date-${id}`}>Delivered date</label>
+ <Input id={`dlv-date-${id}`} type="date" value={dlvDates[id] ?? ''} onChange={(e) => setDlvDates((prev) => ({ ...prev, [id]: e.target.value }))} className="h-8" />
+ </div>
+ <div className="min-w-[180px] flex-1">
+ <label className="mb-1 block text-[11px] font-semibold text-[var(--text-primary)]" htmlFor={`dlv-reason-${id}`}>Reason</label>
+ <Input id={`dlv-reason-${id}`} value={dlvReasons[id] ?? ''} onChange={(e) => setDlvReasons((prev) => ({ ...prev, [id]: e.target.value }))} placeholder="Why is this delivery date being changed?" className="h-8" />
+ </div>
+ <Button
+ size="xs"
+ variant="secondary"
+ disabled={updateDlvDate.isPending || !(dlvDates[id] ?? '').trim()}
+ onClick={() => submitDeliveryDate(id, dlvDates[id] ?? '')}
+ >
+ Update date
+ </Button>
+ </div>
+ ))}
+ </div>
+)}
 
  {!isConfirmed && (
  <div className="flex flex-wrap items-center gap-2">
@@ -938,6 +1073,7 @@ export default function MonthlyOperationsPage() {
  const [openDay, setOpenDay] = useState<number | null>(null)
  const [invoiceDialogOpen, setInvoiceDialogOpen] = useState(false)
  const [invoiceCreating, setInvoiceCreating] = useState(false)
+ const [invoiceDays, setInvoiceDays] = useState<number[]>([])
  const [reportDialogOpen, setReportDialogOpen] = useState(false)
  const [reportSections, setReportSections] = useState<MonthlyReportSection[]>(
  REPORT_SECTIONS.map((section) => section.key),
@@ -964,6 +1100,7 @@ export default function MonthlyOperationsPage() {
  const printReport = useReactToPrint({
  contentRef: reportRef,
  documentTitle: `Monthly-Operations-${hotel ?? 'Hotel'}-${year}-${String(month).padStart(2, '0')}`,
+ pageStyle: '@page { size: A4; margin: 12mm; }',
  })
  const [includePrefix, setIncludePrefix] = useState(true)
  const { choose: choosePrefix, dialog: prefixDialog } = usePrintPrefixChoice()
@@ -1003,6 +1140,28 @@ export default function MonthlyOperationsPage() {
  () => unbilledGatePasses.filter((gatePass) => monthlyGatePassIds.has(gatePass.id)),
  [monthlyGatePassIds, unbilledGatePasses],
  )
+ const unbilledByDay = useMemo(() => {
+ const dayByGatePassId = new Map<string, number>()
+ for (const day of data?.days ?? []) {
+ for (const gatePassId of day.gate_pass_ids) dayByGatePassId.set(gatePassId, day.day)
+ }
+ const counts = new Map<number, number>()
+ for (const gatePass of monthlyUnbilledGatePasses) {
+ const dayNumber = dayByGatePassId.get(gatePass.id)
+ if (dayNumber === undefined) continue
+ counts.set(dayNumber, (counts.get(dayNumber) ?? 0) + 1)
+ }
+ return counts
+ }, [data, monthlyUnbilledGatePasses])
+ const selectedUnbilledGatePasses = useMemo(() => {
+ const selectedDays = new Set(invoiceDays)
+ const selectedGatePassIds = new Set<string>()
+ for (const day of data?.days ?? []) {
+ if (!selectedDays.has(day.day)) continue
+ for (const gatePassId of day.gate_pass_ids) selectedGatePassIds.add(gatePassId)
+ }
+ return monthlyUnbilledGatePasses.filter((gatePass) => selectedGatePassIds.has(gatePass.id))
+ }, [invoiceDays, data, monthlyUnbilledGatePasses])
 
  const openInvoicePage = (billIds: string[]) => {
  const dateFrom = `${year}-${String(month).padStart(2, '0')}-01`
@@ -1017,7 +1176,7 @@ export default function MonthlyOperationsPage() {
  }
 
  const createMonthlyInvoice = async () => {
- if (!data || !hotel || monthlyUnbilledGatePasses.length === 0) return
+ if (!data || !hotel || selectedUnbilledGatePasses.length === 0) return
 
  setInvoiceCreating(true)
  setInvoiceDialogOpen(false)
@@ -1025,7 +1184,7 @@ export default function MonthlyOperationsPage() {
  const monthLabel = `${MONTH_NAMES[month - 1]} ${year}`
 
  try {
- for (const gatePass of monthlyUnbilledGatePasses) {
+ for (const gatePass of selectedUnbilledGatePasses) {
  const quotationIdForPass = gatePass.quotation_id || data.quotation_id || ''
  const quotation = hotelQuotations.find(
  (candidate) => String(candidate.id) === quotationIdForPass,
@@ -1045,7 +1204,7 @@ export default function MonthlyOperationsPage() {
  const message = cause instanceof Error ? cause.message : 'Unknown billing error'
  if (createdBillIds.length > 0) {
  toast.error(
- `Created ${createdBillIds.length} of ${monthlyUnbilledGatePasses.length} bills. Opening an invoice for the completed bills. ${message}`,
+ `Created ${createdBillIds.length} of ${selectedUnbilledGatePasses.length} bills. Opening an invoice for the completed bills. ${message}`,
  )
  openInvoicePage(createdBillIds)
  } else {
@@ -1106,7 +1265,11 @@ export default function MonthlyOperationsPage() {
  ? 'No unbilled quantities on confirmed receiving days for this month'
  : `Create a consolidated invoice from ${monthlyUnbilledGatePasses.length} received gate pass(es)`
  }
- onClick={() => setInvoiceDialogOpen(true)}
+ onClick={() => {
+ const days = Array.from(unbilledByDay.keys())
+ setInvoiceDays(days)
+ setInvoiceDialogOpen(true)
+ }}
  >
  <Receipt /> Create invoice ({monthlyUnbilledGatePasses.length})
  </Button>
@@ -1383,9 +1546,33 @@ export default function MonthlyOperationsPage() {
  </DialogDescription>
  </DialogHeader>
  <DialogBody className="space-y-3">
- <Notice tone="info" title={`${monthlyUnbilledGatePasses.length} gate pass(es) with unbilled received items`}>
- Existing billed quantities are excluded. The consolidated invoice will open with only the bills created by this action selected.
+ <Notice tone="info" title={`${selectedUnbilledGatePasses.length} gate pass(es) with unbilled received items`}>
+ Existing billed quantities are excluded. Pick the confirmed dates to invoice below — the consolidated invoice will open with only the bills created from the selected dates.
  </Notice>
+ <div className="max-h-72 space-y-2 overflow-y-auto rounded border border-[var(--border)] p-2">
+ {(data?.days ?? []).filter((day) => day.status === 'CONFIRMED').length === 0 ? (
+ <p className="px-2 py-2 text-[12.5px] text-[var(--text-tertiary)]">No confirmed dates for this month yet.</p>
+ ) : (
+ (data?.days ?? [])
+ .filter((day) => day.status === 'CONFIRMED')
+ .map((day) => (
+ <label key={day.day} className="flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-2 hover:bg-[var(--surface-hover)]">
+ <span className="flex min-w-0 items-center gap-2">
+ <input
+ type="checkbox"
+ className="h-4 w-4 accent-[var(--brand)]"
+ checked={invoiceDays.includes(day.day)}
+ onChange={(e) => setInvoiceDays((prev) => (e.target.checked ? Array.from(new Set([...prev, day.day])) : prev.filter((d) => d !== day.day)))}
+ aria-label={`Invoice day ${day.day}`}
+ />
+ <span className="text-[13px] font-medium text-[var(--text-primary)]">Day {day.day}</span>
+ <span className="truncate text-[12px] text-[var(--text-faint)]">{day.date || `${year}-${String(month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`}</span>
+ </span>
+ <Badge tone="neutral">{unbilledByDay.get(day.day) ?? 0} unbilled</Badge>
+ </label>
+ ))
+ )}
+ </div>
  </DialogBody>
  <DialogFooter>
  <Button variant="secondary" disabled={invoiceCreating} onClick={() => setInvoiceDialogOpen(false)}>
@@ -1394,7 +1581,7 @@ export default function MonthlyOperationsPage() {
  <Button
  variant="primary"
  loading={invoiceCreating}
- disabled={monthlyUnbilledGatePasses.length === 0}
+ disabled={selectedUnbilledGatePasses.length === 0}
  onClick={() => void createMonthlyInvoice()}
  >
  Create and continue
