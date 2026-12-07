@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { parseLinenCode } from '../lib/linen-code'
 import { useAuth } from '../../../context/AuthContext'
 import { canPerformScanAction, filterAllowedScanActions, getScanSide } from '../../../lib/scan-access'
 import { useBulkScan } from '../hooks/useLinen'
@@ -38,7 +39,8 @@ export default function LinenBulkScan() {
  }, [action, allowedActions])
 
  const addCode = () => {
- const raw = input.trim().toUpperCase()
+ const parsed = parseLinenCode(input)
+    const raw = (parsed ?? input.trim()).toUpperCase()
  if (!raw) return
  const parts = raw.split(/[\n\s]+/).filter(Boolean)
  const fresh = parts.filter(c => !codes.includes(c))

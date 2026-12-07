@@ -11,6 +11,7 @@ import { Button } from '../../../components/ui/button'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
 import { Camera, CameraOff, Keyboard, Search, CheckCircle, Loader2, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
+import { parseLinenCode } from '../lib/linen-code'
 
 export default function LinenScanner() {
  const { user, support } = useAuth()
@@ -35,7 +36,8 @@ export default function LinenScanner() {
  const scanMutation = useScanLinen()
 
  const handleCodeScanned = useCallback((decodedText: string) => {
- const trimmed = decodedText.trim().toUpperCase()
+ const parsed = parseLinenCode(decodedText)
+    const trimmed = (parsed ?? decodedText.trim()).toUpperCase()
  if (!trimmed || trimmed === lastScanned) return
  setLastAction(null)
  setLastScanned(trimmed)
@@ -156,7 +158,8 @@ export default function LinenScanner() {
  }, [stopCamera])
 
  const handleLookup = useCallback(() => {
- const trimmed = code.trim().toUpperCase()
+ const parsed = parseLinenCode(code)
+    const trimmed = (parsed ?? code.trim()).toUpperCase()
  if (!trimmed) return
  setLastAction(null)
  setLastScanned(trimmed)
