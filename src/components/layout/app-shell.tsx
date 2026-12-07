@@ -8,6 +8,7 @@ import { SyncFab } from '../../features/sync/components/global-sync-panel'
 import { PageLoader } from '../ui/loader'
 import { BeyondCredit } from '../brand/beyond-credit'
 import { useScrollReveal } from '../ui/use-scroll-reveal'
+import { NeedsAttentionPopup } from '../ops/needs-attention-popup'
 import { supportSessionLabel, useAuth } from '../../context/AuthContext'
 import { entitySupportPath } from '../../lib/access'
 import { PLATFORM_LANDING, PLATFORM_PATHS, isPlatformOnly } from '../../lib/session-scope'
@@ -259,6 +260,7 @@ export function AppShell() {
  </main>
  </div>
  )}
+ {!redirectTo && <NeedsAttentionPopup />}
  <SessionWarningBanner
  remaining={session.remaining}
  onSignOut={() => { logout(); navigate('/login', { replace: true }) }}
