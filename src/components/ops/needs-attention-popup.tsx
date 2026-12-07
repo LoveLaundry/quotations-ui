@@ -16,19 +16,19 @@ const SEEN_KEY = 'll-needs-attention-seen'
  */
 export function NeedsAttentionPopup() {
   const [open, setOpen] = useState(false)
-  const { data: adjustments, isLoading: loadingAdj } = useAdjustments('REQUESTED')
-  const { data: recon, isLoading: loadingRecon } = useReconciliationIssues()
+  const { data: adjustments, isLoading: loadingAdj, isError: errAdj } = useAdjustments('REQUESTED')
+  const { data: recon, isLoading: loadingRecon, isError: errRecon } = useReconciliationIssues()
 
   const pendingAdj = adjustments ?? []
   const issues = recon?.items ?? []
-  const loading = loadingAdj || loadingRecon
+  const loading = (loadingAdj && !errAdj) || (loadingRecon && !errRecon)
   const total = pendingAdj.length + issues.length
 
   useEffect(() => {
+    // Don't block forever on a hanging/failed request.
     if (loading) return
     if (typeof window === 'undefined') return
     if (sessionStorage.getItem(SEEN_KEY) === '1') return
-    // Show the popup (including the "all clear" state is not useful; only show when there is attention).
     if (total > 0) setOpen(true)
     else sessionStorage.setItem(SEEN_KEY, '1')
   }, [loading, total])
