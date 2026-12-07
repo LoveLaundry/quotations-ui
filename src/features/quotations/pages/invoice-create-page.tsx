@@ -68,6 +68,7 @@ export default function InvoiceCreatePage() {
  accountNumber: '',
  })
  const [pendingBankDetails, setPendingBankDetails] = useState<InvoiceBankDetails>(bankDetails)
+ const [includePaymentDetails, setIncludePaymentDetails] = useState(true)
  const [selected, setSelected] = useState<Set<string>>(new Set())
  const { data, isLoading, isError, error } = useBills({
  client_name: clientName,
@@ -144,38 +145,39 @@ export default function InvoiceCreatePage() {
  [managerSignature],
  )
  const confirmPrint = (signatures: Record<string, string>) => {
- const details: InvoiceBankDetails = {
- bankName: pendingBankDetails.bankName.trim(),
- branch: pendingBankDetails.branch.trim(),
- accountName: pendingBankDetails.accountName.trim(),
- accountNumber: pendingBankDetails.accountNumber.trim(),
- }
- if (Object.values(details).some((value) => !value)) {
- toast.error('Complete all bank details before printing.')
- return
- }
- if (!signatures.manager) {
- toast.error('Upload the laundry manager signature before printing.')
- return
- }
- setManagerSignature(signatures.manager)
- setBankDetails(details)
- setPrintDialogOpen(false)
- void choosePrefix().then((choice: boolean | null) => {
- if (choice === null) return
- setIncludePrefix(choice)
- saveConsolidatedInvoice(recordFromBills({
- dateFrom,
- dateTo,
- invoiceNo,
- bills: chosen,
- clientAddress,
- managerSignature: signatures.manager,
- includePrefix: choice,
- bankDetails: details,
- }))
- window.setTimeout(() => handlePrint(), 180)
- })
+  const details: InvoiceBankDetails = {
+   bankName: pendingBankDetails.bankName.trim(),
+   branch: pendingBankDetails.branch.trim(),
+   accountName: pendingBankDetails.accountName.trim(),
+   accountNumber: pendingBankDetails.accountNumber.trim(),
+  }
+  if (includePaymentDetails && Object.values(details).some((value) => !value)) {
+   toast.error('Complete all bank details before printing.')
+   return
+  }
+  if (!signatures.manager) {
+   toast.error('Upload the laundry manager signature before printing.')
+   return
+  }
+  setManagerSignature(signatures.manager)
+  if (includePaymentDetails) setBankDetails(details)
+  setPrintDialogOpen(false)
+  void choosePrefix().then((choice: boolean | null) => {
+   if (choice === null) return
+   setIncludePrefix(choice)
+   saveConsolidatedInvoice(recordFromBills({
+    dateFrom,
+    dateTo,
+    invoiceNo,
+    bills: chosen,
+    clientAddress,
+    managerSignature: signatures.manager,
+    includePrefix: choice,
+    includePaymentDetails,
+    bankDetails: includePaymentDetails ? details : undefined,
+   }))
+   window.setTimeout(() => handlePrint(), 180)
+  })
  }
 
  return (
@@ -333,17 +335,18 @@ export default function InvoiceCreatePage() {
 
  {/* Hidden Print Template */}
  <PrintTarget>
- <ConsolidatedInvoiceTemplate
- ref={printRef}
- bills={chosen}
- dateFrom={dateFrom}
- dateTo={dateTo}
- invoiceNo={invoiceNo}
- clientAddress={clientAddress}
- managerSignature={managerSignature}
- includePrefix={includePrefix}
- bankDetails={bankDetails}
- />
+       <ConsolidatedInvoiceTemplate
+        ref={printRef}
+        bills={chosen}
+        dateFrom={dateFrom}
+        dateTo={dateTo}
+        invoiceNo={invoiceNo}
+        clientAddress={clientAddress}
+        managerSignature={managerSignature}
+        includePrefix={includePrefix}
+        includePaymentDetails={includePaymentDetails}
+        bankDetails={includePaymentDetails ? bankDetails : undefined}
+      />
  </PrintTarget>
  <SignatureUploadDialog
  open={printDialogOpen}
@@ -351,40 +354,59 @@ export default function InvoiceCreatePage() {
  onClose={() => setPrintDialogOpen(false)}
  onConfirm={confirmPrint}
  title="Prepare invoice for printing"
- description="Upload the laundry manager's PNG signature and enter the bank details to print on this invoice. The values are not saved to the account."
+ description="Upload the laundry manager's PNG signature. Payment details are optional — if you don't include them, the invoice will be printed as a cash invoice."
  confirmLabel="Print invoice"
  >
- <div className="space-y-3">
- <div>
- <p className="text-[12px] font-semibold text-[var(--text-primary)]">Bank details to print</p>
- <p className="text-[11.5px] text-[var(--text-muted)]">
- All four values are required. They are used for this invoice only and are not saved.
- </p>
- </div>
- <div className="grid gap-3 sm:grid-cols-2">
- {([
- ['bankName', 'Bank name'],
- ['branch', 'Branch'],
- ['accountName', 'Account name'],
- ['accountNumber', 'Account number'],
- ] as const).map(([key, label]) => (
- <label key={key} className="flex min-w-0 flex-col gap-1">
- <span className="text-[12px] font-medium text-[var(--text-secondary)]">{label}</span>
- <input
- required
- value={pendingBankDetails[key]}
- onChange={(event) =>
- setPendingBankDetails((current) => ({
- ...current,
- [key]: event.target.value,
- }))
- }
- className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--danger)] focus:ring-2 focus:ring-[var(--danger)]/10"
- />
- </label>
- ))}
- </div>
- </div>
+       <div className="space-y-3">
+        <label className="flex items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={includePaymentDetails}
+            onChange={(e) => setIncludePaymentDetails(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-[var(--border)]"
+          />
+          <div>
+            <p className="text-[12px] font-semibold text-[var(--text-primary)]">Include payment details</p>
+            <p className="text-[11.5px] text-[var(--text-muted)]">
+              Optional. If unchecked, the invoice will be printed as a <strong>Cash Invoice</strong> (no bank transfer details).
+            </p>
+          </div>
+        </label>
+
+        {includePaymentDetails && (
+          <>
+            <div>
+              <p className="text-[12px] font-semibold text-[var(--text-primary)]">Bank details to print</p>
+              <p className="text-[11.5px] text-[var(--text-muted)]">
+                All four values are required. They are used for this invoice only and are not saved.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {([
+                ['bankName', 'Bank name'],
+                ['branch', 'Branch'],
+                ['accountName', 'Account name'],
+                ['accountNumber', 'Account number'],
+              ] as const).map(([key, label]) => (
+                <label key={key} className="flex min-w-0 flex-col gap-1">
+                  <span className="text-[12px] font-medium text-[var(--text-secondary)]">{label}</span>
+                  <input
+                    required={includePaymentDetails}
+                    value={pendingBankDetails[key]}
+                    onChange={(event) =>
+                      setPendingBankDetails((current) => ({
+                        ...current,
+                        [key]: event.target.value,
+                      }))
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--danger)] focus:ring-2 focus:ring-[var(--danger)]/10"
+                  />
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
  </SignatureUploadDialog>
 
  {prefixDialog}

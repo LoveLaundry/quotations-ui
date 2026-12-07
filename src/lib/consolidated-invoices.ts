@@ -27,6 +27,8 @@ export interface ConsolidatedInvoiceRecord {
   clientAddress?: string
   managerSignature?: string
   includePrefix?: boolean
+  /** When false, invoice is printed as a cash/cashed invoice (no bank payment details). */
+  includePaymentDetails?: boolean
   bankDetails?: {
     bankName: string
     branch: string
@@ -96,6 +98,7 @@ export function recordFromBills(input: {
   clientAddress?: string
   managerSignature?: string
   includePrefix?: boolean
+  includePaymentDetails?: boolean
   bankDetails?: ConsolidatedInvoiceRecord['bankDetails']
 }): ConsolidatedInvoiceRecord {
   const totalBilled = input.bills.reduce((s, b) => s + (b.grand_total ?? b.total_amount ?? 0), 0)
@@ -116,6 +119,7 @@ export function recordFromBills(input: {
     clientAddress: input.clientAddress,
     managerSignature: input.managerSignature,
     includePrefix: input.includePrefix,
+    includePaymentDetails: input.includePaymentDetails,
     bankDetails: input.bankDetails,
   }
 }

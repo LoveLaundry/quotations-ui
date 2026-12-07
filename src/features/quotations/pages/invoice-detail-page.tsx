@@ -32,6 +32,7 @@ function totalsOf(bills: ConsolidatedInvoiceRecord['bills']) {
 export default function InvoiceDetailPage() {
   const { id = '' } = useParams()
   const [record, setRecord] = useState<ConsolidatedInvoiceRecord | undefined>(() => getConsolidatedInvoice(id))
+  const [includePaymentDetails, setIncludePaymentDetails] = useState<boolean>(() => getConsolidatedInvoice(id)?.includePaymentDetails !== false)
   const printRef = useRef<HTMLDivElement>(null)
 
   // Refresh when local storage changes (other tabs / saves).
@@ -113,11 +114,22 @@ export default function InvoiceDetailPage() {
             Generated {formatDate(record.createdAt)} · Period {record.dateFrom || '—'} to {record.dateTo || '—'}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link to="/invoices">
-            <Button variant="secondary"><ArrowLeft className="h-4 w-4 mr-2" /> Invoices</Button>
-          </Link>
-          <Button onClick={handlePrint}><Printer className="h-4 w-4 mr-2" /> Reprint</Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+            <input
+              type="checkbox"
+              checked={includePaymentDetails}
+              onChange={(e) => setIncludePaymentDetails(e.target.checked)}
+              className="h-4 w-4 rounded border-[var(--border)]"
+            />
+            Include payment details
+          </label>
+          <div className="flex gap-2">
+            <Link to="/invoices">
+              <Button variant="secondary"><ArrowLeft className="h-4 w-4 mr-2" /> Invoices</Button>
+            </Link>
+            <Button onClick={handlePrint}><Printer className="h-4 w-4 mr-2" /> Reprint</Button>
+          </div>
         </div>
       </div>
 
@@ -175,7 +187,8 @@ export default function InvoiceDetailPage() {
           clientAddress={record.clientAddress}
           managerSignature={record.managerSignature}
           includePrefix={record.includePrefix}
-          bankDetails={record.bankDetails}
+          includePaymentDetails={includePaymentDetails}
+          bankDetails={includePaymentDetails ? record.bankDetails : undefined}
           generatedAt={record.createdAt}
         />
       </PrintTarget>

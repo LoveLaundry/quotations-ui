@@ -12,6 +12,8 @@ interface ConsolidatedInvoiceTemplateProps {
  managerSignature?: string
  /** Show the hotel-code prefix on bill numbers (default: yes). */
  includePrefix?: boolean
+ /** When false, print as a cash/cashed invoice (no bank payment details). */
+ includePaymentDetails?: boolean
  bankDetails?: {
  bankName: string
  branch: string
@@ -117,7 +119,7 @@ function quantityFor(bill: Bill, column: InvoiceColumn): number {
 }
 
 export const ConsolidatedInvoiceTemplate = React.forwardRef<HTMLDivElement, ConsolidatedInvoiceTemplateProps>(
- ({ bills, dateFrom, dateTo, invoiceNo, clientAddress, managerSignature, includePrefix = true, bankDetails, generatedAt }, ref) => {
+ ({ bills, dateFrom, dateTo, invoiceNo, clientAddress, managerSignature, includePrefix = true, includePaymentDetails = true, bankDetails, generatedAt }, ref) => {
  const invoiceBills = bills.filter((bill) => bill.payment_status !== 'CANCELLED')
  const itemColumns = buildItemColumns(invoiceBills)
  const clientNames = [...new Set(invoiceBills.map((bill) => bill.client_name))]
@@ -146,7 +148,7 @@ export const ConsolidatedInvoiceTemplate = React.forwardRef<HTMLDivElement, Cons
  </div>
  </div>
  <div>
- <div className="inv-title">INVOICE</div>
+ <div className="inv-title">{includePaymentDetails ? 'INVOICE' : 'CASH INVOICE'}</div>
  <div style={{ textAlign: 'right', fontSize: 10 }}>Reg. No. {COMPANY.registrationNo}</div>
  </div>
  </header>
@@ -163,7 +165,7 @@ export const ConsolidatedInvoiceTemplate = React.forwardRef<HTMLDivElement, Cons
  <div><strong>Invoice No:</strong> {invoiceNo}</div>
  <div><strong>Invoice date:</strong> {generatedOn}</div>
  <div><strong>Period:</strong> {formatInvoiceDate(dateFrom)} – {formatInvoiceDate(dateTo)}</div>
- <div><strong>Payment terms:</strong> 7 days</div>
+ <div><strong>Payment terms:</strong> {includePaymentDetails ? '7 days' : 'Cash (paid)'}</div>
  </div>
  </div>
 
@@ -249,24 +251,30 @@ export const ConsolidatedInvoiceTemplate = React.forwardRef<HTMLDivElement, Cons
  <li>Items should be collected within 10 days of delivery; after that period, Love Laundry cannot be responsible for loss or damage.</li>
  </ol>
 
- <div className="inv-box" style={{ marginTop: 24 }}>
- <h3 className="inv-section-title" style={{ margin: '0 0 8px', fontSize: 11 }}>Payment details</h3>
- <p style={{ margin: 0, fontSize: 10, lineHeight: 1.7 }}>
- {bankDetails ? (
- <>
- Bank: {bankDetails.bankName}<br />
- Branch: {bankDetails.branch}<br />
- Account name: {bankDetails.accountName}<br />
- Account number: {bankDetails.accountNumber}<br />
- Include the invoice number with your payment reference.
- </>
- ) : (
- <>Please contact us at {COMPANY.phone.primary} or {COMPANY.email} for current bank transfer details. Include the invoice number with your payment reference.</>
- )}
- </p>
- </div>
+       <div className="inv-box" style={{ marginTop: 24 }}>
+        <h3 className="inv-section-title" style={{ margin: '0 0 8px', fontSize: 11 }}>
+          {includePaymentDetails ? 'Payment details' : 'Payment'}
+        </h3>
+        <p style={{ margin: 0, fontSize: 10, lineHeight: 1.7 }}>
+          {includePaymentDetails ? (
+            bankDetails ? (
+              <>
+                Bank: {bankDetails.bankName}<br />
+                Branch: {bankDetails.branch}<br />
+                Account name: {bankDetails.accountName}<br />
+                Account number: {bankDetails.accountNumber}<br />
+                Include the invoice number with your payment reference.
+              </>
+            ) : (
+              <>Please contact us at {COMPANY.phone.primary} or {COMPANY.email} for current bank transfer details. Include the invoice number with your payment reference.</>
+            )
+          ) : (
+            <>Cash invoice. Payment received / to be received in cash. Bank transfer details are not required for this invoice.</>
+          )}
+        </p>
+      </div>
 
- <div className="inv-sign">
+<div className="inv-sign">
  <div className="inv-sign-block">
  {managerSignature && <img src={managerSignature} alt="Laundry manager signature" className="inv-sign-image" />}
  <span className="inv-sign-line">Laundry manager authorization</span>
