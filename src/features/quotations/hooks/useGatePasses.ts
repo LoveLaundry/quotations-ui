@@ -23,21 +23,26 @@ export const gatepassKeys = {
  * used to sit here matched nothing and left the dashboard stale.
  */
 export const DELIVERY_DEPENDENT_KEYS = [
- ['gatepasses'],
- ['deliveries'],
- ['monthly'],
- ['today-sheet'],
- ['dashboard'],
- ['reports'],
- ['notifications'],
- ['client-summary'],
- ['ops'],
- // Bills are created directly from a gate pass, so their balances and the
- // unbilled-gate-pass list both change with delivery state.
- ['bills'],
- ['shop-bills'],
- ['returns'],
- ['events'],
+  ['gatepasses'],
+  ['deliveries'],
+  ['monthly'],
+  ['today-sheet'],
+  ['dashboard'],
+  ['reports'],
+  ['notifications'],
+  ['client-summary'],
+  ['ops'],
+  // Bills are created directly from a gate pass, so their balances and the
+  // unbilled-gate-pass list both change with delivery state.
+  ['bills'],
+  ['shop-bills'],
+  ['returns'],
+  ['events'],
+  // Financial views derived from gate-pass/bill state (statement, payments,
+  // income-related invoice lookups) must refresh after adjustments/deliveries.
+  ['statement'],
+  ['payments'],
+  ['invoice-customer-address'],
 ] as const
 
 export function invalidateDeliveryData(qc: QueryClient) {
