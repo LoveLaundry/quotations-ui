@@ -419,6 +419,50 @@ export default function PlatformAdminConsolePage() {
     retry: false,
   })
 
+  const tenantsQ = useQuery({
+    queryKey: ['platform-admin', 'tenants'],
+    queryFn: async () => (await authApi.get<{
+      items: Array<{
+        tenant_id: string
+        name?: string
+        status?: string
+        migration_version?: string
+        per_entity_counts_total?: number
+        placement?: { primary_engine?: string; secondary_engines?: Array<Record<string, unknown>>; isolation_tier?: string; status?: string }
+      }>
+      per_entity?: Array<{ entity: string; count: number }>
+      tenancy_mode?: string
+      db_routing?: string
+    }>('/platform-admin/tenants')).data,
+    retry: false,
+  })
+
+  const syncQ = useQuery({
+    queryKey: ['platform-admin', 'sync'],
+    queryFn: async () => (await authApi.get<{
+      mode?: string
+      multi_db?: boolean
+      queue_depth?: number
+      lag_seconds?: number | null
+      failed_events?: Array<{ entity?: string; tenant_id?: string; attempts?: number; status?: string; error_summary?: string | null }>
+      shadow_read_mismatches?: Array<{ entity?: string; reason?: string | null }>
+      last_shadow_read_mismatches?: Array<{ entity?: string; reason?: string | null }>
+      outbox?: { pending?: number; failed?: number; dead_letter?: number; retrying?: number; in_progress?: number }
+      note?: string
+    }>('/platform-admin/sync')).data,
+    retry: false,
+  })
+
+  const migrationsQ = useQuery({
+    queryKey: ['platform-admin', 'migrations'],
+    queryFn: async () => (await authApi.get<{
+      per_database?: Array<{ database_id: string; database: string; version: string; source?: string | null; applied_count?: number }>
+      per_tenant?: Array<{ tenant_id: string; migration_version: string; status?: string }>
+      items?: Array<{ database_id: string; version: string }>
+    }>('/platform-admin/migrations')).data,
+    retry: false,
+  })
+
   const auditQ = useQuery({
     queryKey: ['platform-admin', 'audit'],
     queryFn: async () => (await authApi.get<{ items: AuditItem[] }>('/platform-admin/audit', { params: { limit: 50 } })).data,
@@ -720,9 +764,93 @@ export default function PlatformAdminConsolePage() {
             )}
           </section>
 
-          <section id="tenants" className="platform-section"><h2>Tenants</h2><p className="platform-empty">Registry/placement view pending control-plane persistence; laundries registry exists.</p></section>
-          <section id="sync" className="platform-section"><h2>Sync</h2><p className="platform-empty">Outbox lag/failed events/shadow mismatches pending sync persistence.</p></section>
-          <section id="migrations" className="platform-section"><h2>Migrations</h2><p className="platform-empty">Migration version per DB/tenant pending migration registry.</p></section>
+          <section id="tenants" className="platform-section" aria-labelledby="tenants-title">
+            <div className="platform-section-head"><h2 id="tenants-title">Tenants</h2><p>Registry, placement, status, migration version, per-entity counts. Secrets/URLs hidden.</p></div>
+            {tenantsQ.isLoading ? <Skeleton rows={5} />
+              : tenantsQ.error ? <div className="platform-error">{describeAdminError(tenantsQ.error, mfaStatusQ.data, 'Tenants')}</div>
+              : (tenantsQ.data?.items.length ?? 0) === 0 ? <div className="platform-empty">No tenants registered.</div>
+              : (
+                <>
+                  <div className="platform-admin-selected">Tenancy: <strong>{tenantsQ.data?.tenancy_mode ?? '—'}</strong> · Routing: <strong>{tenantsQ.data?.db_routing ?? '—'}</strong></div>
+                  <table className="platform-table">
+                    <thead><tr><th>Tenant</th><th>Name</th><th>Status</th><th>Engine</th><th>Isolation</th><th>Placement</th><th>Migration</th><th>Rows</th></tr></thead>
+                    <tbody>
+                      {(tenantsQ.data?.items ?? []).map((t) => (
+                        <tr key={t.tenant_id}>
+                          <td className="font-mono text-[11px]">{t.tenant_id}</td>
+                          <td>{t.name ?? '—'}</td>
+                          <td><Badge tone={t.status === 'ACTIVE' || t.status === 'active' ? 'success' : 'warning'}>{t.status ?? 'unknown'}</Badge></td>
+                          <td>{t.placement?.primary_engine ?? '—'}</td>
+                          <td>{t.placement?.isolation_tier ?? '—'}</td>
+                          <td>{t.placement?.status ?? '—'}</td>
+                          <td>{t.migration_version ?? 'not tracked'}</td>
+                          <td>{t.per_entity_counts_total ?? '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {(tenantsQ.data?.per_entity?.length ?? 0) > 0 && (
+                    <div className="platform-entity-panel">
+                      <h3>Per-entity counts</h3>
+                      <table className="platform-table"><thead><tr><th>Entity</th><th>Total</th></tr></thead><tbody>
+                        {(tenantsQ.data?.per_entity ?? []).map((e) => <tr key={e.entity}><td>{e.entity}</td><td>{e.count}</td></tr>)}
+                      </tbody></table>
+                    </div>
+                  )}
+                </>
+              )}
+          </section>
+
+          <section id="sync" className="platform-section" aria-labelledby="sync-title">
+            <div className="platform-section-head"><h2 id="sync-title">Sync</h2><p>Outbox lag, failed events, shadow-read mismatches. Read-only.</p></div>
+            {syncQ.isLoading ? <Skeleton rows={5} />
+              : syncQ.error ? <div className="platform-error">{describeAdminError(syncQ.error, mfaStatusQ.data, 'Sync')}</div>
+              : syncQ.data ? (
+                <>
+                  <div className="platform-admin-stat-grid">
+                    <motion.article className="platform-admin-stat-card"><span className="platform-admin-stat-meta"><span className="platform-admin-stat-label">Queue</span><span className="platform-admin-stat-value">{syncQ.data.queue_depth ?? 0}</span><span className="platform-admin-stat-hint">events</span></span></motion.article>
+                    <motion.article className="platform-admin-stat-card"><span className="platform-admin-stat-meta"><span className="platform-admin-stat-label">Pending</span><span className="platform-admin-stat-value">{syncQ.data.outbox?.pending ?? 0}</span><span className="platform-admin-stat-hint">outbox</span></span></motion.article>
+                    <motion.article className="platform-admin-stat-card"><span className="platform-admin-stat-meta"><span className="platform-admin-stat-label">Failed</span><span className="platform-admin-stat-value">{(syncQ.data.outbox?.failed ?? 0) + (syncQ.data.outbox?.dead_letter ?? 0)}</span><span className="platform-admin-stat-hint">failed + DLQ</span></span></motion.article>
+                    <motion.article className="platform-admin-stat-card"><span className="platform-admin-stat-meta"><span className="platform-admin-stat-label">Lag</span><span className="platform-admin-stat-value">{syncQ.data.lag_seconds == null ? '—' : Math.round(syncQ.data.lag_seconds)}</span><span className="platform-admin-stat-hint">seconds</span></span></motion.article>
+                  </div>
+                  <p className="platform-empty">Mode {syncQ.data.mode ?? '—'} · {syncQ.data.multi_db ? 'multi-DB' : 'single-DB'} · {syncQ.data.note ?? ''}</p>
+                  <h3>Failed events</h3>
+                  {(syncQ.data.failed_events?.length ?? 0) === 0 ? <div className="platform-empty">No failed events.</div> : (
+                    <table className="platform-table"><thead><tr><th>Entity</th><th>Tenant</th><th>Attempts</th><th>Status</th><th>Error</th></tr></thead><tbody>
+                      {(syncQ.data.failed_events ?? []).map((e, i) => <tr key={i}><td>{e.entity ?? '—'}</td><td>{e.tenant_id ?? '—'}</td><td>{e.attempts ?? 0}</td><td>{e.status ?? '—'}</td><td>{e.error_summary ?? '—'}</td></tr>)}
+                    </tbody></table>
+                  )}
+                  <h3>Shadow-read mismatches</h3>
+                  {(syncQ.data.shadow_read_mismatches?.length ?? 0) === 0 ? <div className="platform-empty">No shadow-read mismatches.</div> : (
+                    <table className="platform-table"><thead><tr><th>Entity</th><th>Reason</th></tr></thead><tbody>
+                      {(syncQ.data.shadow_read_mismatches ?? []).map((m, i) => <tr key={i}><td>{m.entity ?? '—'}</td><td>{m.reason ?? '—'}</td></tr>)}
+                    </tbody></table>
+                  )}
+                </>
+              ) : <div className="platform-empty">No sync data.</div>}
+          </section>
+
+          <section id="migrations" className="platform-section" aria-labelledby="migrations-title">
+            <div className="platform-section-head"><h2 id="migrations-title">Migrations</h2><p>Migration version per database + tenant. `not tracked` means no registry.</p></div>
+            {migrationsQ.isLoading ? <Skeleton rows={5} />
+              : migrationsQ.error ? <div className="platform-error">{describeAdminError(migrationsQ.error, mfaStatusQ.data, 'Migrations')}</div>
+              : (
+                <>
+                  <h3>Per database</h3>
+                  {(migrationsQ.data?.per_database?.length ?? 0) === 0 ? <div className="platform-empty">No migration data.</div> : (
+                    <table className="platform-table"><thead><tr><th>Database</th><th>Engine</th><th>Version</th><th>Source</th><th>Applied</th></tr></thead><tbody>
+                      {(migrationsQ.data?.per_database ?? []).map((m) => <tr key={m.database_id}><td>{m.database_id}</td><td>{m.database}</td><td>{m.version}</td><td>{m.source ?? '—'}</td><td>{m.applied_count ?? '—'}</td></tr>)}
+                    </tbody></table>
+                  )}
+                  <h3>Per tenant</h3>
+                  {(migrationsQ.data?.per_tenant?.length ?? 0) === 0 ? <div className="platform-empty">No per-tenant migration data.</div> : (
+                    <table className="platform-table"><thead><tr><th>Tenant</th><th>Version</th><th>Status</th></tr></thead><tbody>
+                      {(migrationsQ.data?.per_tenant ?? []).map((m) => <tr key={m.tenant_id}><td>{m.tenant_id}</td><td>{m.migration_version}</td><td>{m.status ?? '—'}</td></tr>)}
+                    </tbody></table>
+                  )}
+                </>
+              )}
+          </section>
 
           <section id="audit" className="platform-section" aria-labelledby="audit-title">
             <div className="platform-section-head"><h2 id="audit-title">Audit</h2><p>Append-only access log; cannot be edited or deleted.</p></div>
