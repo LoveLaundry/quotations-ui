@@ -117,6 +117,19 @@ function Skeleton({ rows = 4 }: { rows?: number }) {
   )
 }
 
+function mfaSetupErrorMessage(error: unknown, mfa?: MfaStatusSnapshot): string {
+  const status = (error as { response?: { status?: number } })?.response?.status
+  if (status === 401) return 'Session expired or not authenticated. Sign in again.'
+  if (status === 403) {
+    if (mfa?.enrolled && !mfa?.mfa_verified) return 'MFA already enrolled. Verify current session MFA before key rotation, or use recovery/reset.'
+    return 'Check base32 key + current 6-digit code; if it remains, check IP allowlist / session / already-enrolled MFA.'
+  }
+  if (status === 404) return 'Admin console disabled or route not found. Check ADMIN_CONSOLE_ENABLED=true + backend restart.'
+  if (status === 429) return 'Rate limit exceeded. Wait and retry.'
+  if (status === 500) return 'Server could not verify/store MFA. Check sanitized backend logs (MASTER_KEY, DB, time sync).'
+  return 'MFA setup verification failed. Check secret/code + backend availability.'
+}
+
 function LiveClock() {
   const [now, setNow] = useState(new Date())
   useEffect(() => {
@@ -280,8 +293,8 @@ export default function PlatformAdminConsolePage() {
       await authApi.post('/platform-admin/mfa/setup', { secret: mfaSecret.trim().toUpperCase(), code: mfaSetupCode })
       setMfaSetupCode('')
       setMfaSetupError(null)
-    } catch {
-      setMfaSetupError('MFA setup verification failed. Check secret/code.')
+    } catch (e) {
+      setMfaSetupError(mfaSetupErrorMessage(e, mfaStatusQ.data))
     } finally {
       setMfaSetupBusy(false)
     }
