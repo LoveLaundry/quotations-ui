@@ -224,11 +224,12 @@ export const router = createBrowserRouter([
           { path: 'linen/gate-pass', element: <GatePassHub /> },
           { path: 'linen/gate-pass/linen', element: <CamelotLinenReceipt /> },
           { path: 'linen/gate-pass/uniform', element: <CamelotUniformReceipt /> },
-          { path: 'linen/:id', element: <LinenProfile /> },
           { path: 'linen/scanner', element: <LinenScanner /> },
           { path: 'linen/bulk-scan', element: <LinenBulkScan /> },
           { path: 'linen/session', element: <LinenSession /> },
           { path: 'linen/tags', element: <LinenTagGenerator /> },
+          { path: 'linen/track/:code', element: <LinenTrackPage /> },
+          { path: 'linen/:id', element: <LinenProfile /> },
 
           // Public chatbot (ADMIN / MANAGER)
           { path: 'live-chat', element: <LiveChatPage /> },

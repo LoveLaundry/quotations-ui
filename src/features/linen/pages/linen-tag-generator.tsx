@@ -23,6 +23,11 @@ import { TagPrintDialog } from '../components/tag-print-dialog'
 import { Printer, Plus, CheckCircle } from 'lucide-react'
 import { formatDayMonthYear, todayISO } from '../../../lib/time'
 
+function linenTrackUrl(linenId: string): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  return `${origin}/linen/track/${encodeURIComponent(linenId)}`
+}
+
 interface TagItem {
  linen_id: string
  category: string
@@ -117,7 +122,7 @@ function TagCard({ tag, options }: { tag: TagItem; options: TagPrintOptions }) {
               </div>
             </div>
           )}
-          {qr && <QRCodeSVG value={tag.linen_id} size={r.qrSize} level="H" includeMargin />}
+          {qr && <QRCodeSVG value={linenTrackUrl(tag.linen_id)} size={r.qrSize} level="H" includeMargin />}
           {barcode && <TagBarcode value={tag.linen_id} height={r.middle === 'barcode' ? r.qrSize : 22} />}
           {r.showId && <p style={{ fontFamily: "'Courier New', monospace", fontWeight: 700, fontSize: '8px', letterSpacing: '1px', textTransform: 'uppercase' }}>{tag.linen_id}</p>}
           {r.showHotelName && tag.client_name && (
@@ -131,7 +136,7 @@ function TagCard({ tag, options }: { tag: TagItem; options: TagPrintOptions }) {
   return (
     <div className="border-2 bg-white p-3 flex flex-col items-center gap-1" style={style}>
       <p className="text-[8px] font-bold uppercase tracking-widest">Love Laundry</p>
-      {showQr && <QRCodeSVG value={tag.linen_id} size={r.qrSize} level="H" />}
+      {showQr && <QRCodeSVG value={linenTrackUrl(tag.linen_id)} size={r.qrSize} level="H" />}
       {showBarcode && <TagBarcode value={tag.linen_id} height={r.middle === 'barcode' ? r.qrSize : 22} />}
       {r.showId && <p className="text-[9px] font-bold font-mono tracking-wider">{tag.linen_id}</p>}
       {r.showHotelName && tag.client_name && <p className="text-[8px] text-[var(--text-muted)]">{tag.client_name}</p>}
@@ -190,7 +195,7 @@ export default function LinenTagGenerator() {
  const resolved = resolvedPrintOptions
  const printable: PrintableTag[] = generatedTags.map(tag => ({
  linen_id: tag.linen_id,
- qrSvg: qrSvgString(tag.linen_id, resolved.qrSize),
+ qrSvg: qrSvgString(linenTrackUrl(tag.linen_id), resolved.qrSize),
  barcodeSvg: barcodeSvgString(tag.linen_id, 30),
  hotel_name: tag.client_name,
  logoText: (tag.client_name.trim().charAt(0) || 'L').toUpperCase(),
