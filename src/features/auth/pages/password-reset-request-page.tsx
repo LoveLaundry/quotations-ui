@@ -30,7 +30,7 @@ export function PasswordResetRequestPage() {
 
  setSuccess(true)
  toast.success('Password reset email sent')
- } catch (error) {
+ } catch {
  toast.error('Failed to request password reset. Please try again.')
  } finally {
  setLoading(false)

@@ -32,7 +32,7 @@ export function PasswordResetConfirmPage() {
  const response = await fetch(`/api/password-reset/validate-token/${tokenValue}`)
  const data = await response.json()
  setTokenValid(data.valid)
- } catch (error) {
+ } catch {
  setTokenValid(false)
  }
  }
