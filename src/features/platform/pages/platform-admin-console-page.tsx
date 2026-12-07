@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
+import { QRCodeSVG } from 'qrcode.react'
 import { Database, Radio, ShieldCheck, Users, Activity, RefreshCw, Search, Clock3, Sparkles } from 'lucide-react'
 import { PageHeader } from '../../../components/ui/page-header'
 import { Badge } from '../../../components/ui/badge'
 import authApi from '../../../api/auth-api'
 import { getActiveToken } from '../../../lib/auth-token'
+import { useAuth } from '../../../context/AuthContext'
 
 const BANNER = 'Platform admin: cross-tenant view. All access is logged.'
 
@@ -166,6 +168,7 @@ function useAdminSse(url: string, enabled: boolean, onItem: (item: LiveEvent) =>
 }
 
 export default function PlatformAdminConsolePage() {
+  const { user } = useAuth()
   const [live, setLive] = useState<LiveEvent[]>([])
   const [entity, setEntity] = useState<string | null>(null)
   const [search, setSearch] = useState('')
@@ -257,6 +260,19 @@ export default function PlatformAdminConsolePage() {
     return Array.from(bytes, (b) => alphabet[b % 32]).join('')
   }
 
+  const mfaProvisioningUri = useMemo(() => {
+    if (!mfaSecret) return ''
+    const account = encodeURIComponent(user?.auth_id || user?.user_name || 'platform-admin')
+    const issuer = encodeURIComponent('LoveLaundry Platform Admin')
+    return `otpauth://totp/${issuer}:${account}?secret=${mfaSecret}&issuer=${issuer}&period=30&digits=6&algorithm=SHA1`
+  }, [mfaSecret])
+
+  async function copyMfaSecret() {
+    try {
+      await navigator.clipboard.writeText(mfaSecret)
+    } catch { /* user can select/copy manually */ }
+  }
+
   async function setupMfa() {
     setMfaSetupBusy(true)
     setMfaSetupError(null)
@@ -337,6 +353,7 @@ export default function PlatformAdminConsolePage() {
           placeholder="Base32 secret"
           aria-label="TOTP base32 secret"
         />
+        <button type="button" onClick={copyMfaSecret} disabled={!mfaSecret}>Copy key</button>
         <input
           value={mfaSetupCode}
           onChange={(e) => setMfaSetupCode(e.target.value.replace(/\s/g, '').slice(0, 12))}
@@ -351,6 +368,18 @@ export default function PlatformAdminConsolePage() {
         {mfaSetupError && <span className="platform-error">{mfaSetupError}</span>}
         {mfaStatusQ.error && <span className="platform-error">{describeAdminError(mfaStatusQ.error, mfaStatusQ.data, 'MFA status')}</span>}
       </section>
+
+      {mfaSecret && !mfaStatusQ.data?.enrolled && (
+        <motion.section className="platform-admin-mfa-qr" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="platform-admin-qr"><QRCodeSVG value={mfaProvisioningUri} size={168} /></div>
+          <ol>
+            <li><strong>Scan QR</strong> in Google Authenticator / Microsoft Authenticator / Authy / 1Password; or <strong>Copy key</strong> and add it manually.</li>
+            <li>Read the <strong>current 6-digit code</strong> shown in your authenticator app.</li>
+            <li>Enter it in <strong>Current code</strong>, then click <strong>Register MFA</strong>.</li>
+            <li>Codes rotate every <strong>30 seconds</strong>. If one expires, use the newest code.</li>
+          </ol>
+        </motion.section>
+      )}
 
       <details className="platform-admin-diagnostics">
         <summary>Connection diagnostics</summary>
