@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Database, Radio, ShieldCheck, Users, Activity, RefreshCw, Search } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Database, Radio, ShieldCheck, Users, Activity, RefreshCw, Search, Clock3, Sparkles } from 'lucide-react'
 import { PageHeader } from '../../../components/ui/page-header'
 import { Badge } from '../../../components/ui/badge'
 import authApi from '../../../api/auth-api'
@@ -68,7 +69,14 @@ function describeAdminError(error: unknown, mfa?: MfaStatusSnapshot): string {
 
 function FeedRow({ item }: { item: LiveEvent }) {
   return (
-    <li className="platform-feed-item">
+    <motion.li
+      className="platform-feed-item"
+      layout
+      initial={{ opacity: 0, x: 18, scale: 0.98 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      exit={{ opacity: 0, x: -12, scale: 0.98 }}
+      transition={{ duration: 0.24, ease: 'easeOut' }}
+    >
       <span className="platform-feed-dot" aria-hidden />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
@@ -79,8 +87,39 @@ function FeedRow({ item }: { item: LiveEvent }) {
           {(item.entity ? `${item.entity}` : '—')} · tenant {item.tenant_id ?? '—'} · actor {item.admin_id ?? '—'}
         </div>
       </div>
-    </li>
+    </motion.li>
   )
+}
+
+function AnimatedNumber({ value }: { value: number | string }) {
+  return (
+    <motion.span
+      key={String(value)}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22 }}
+      className="platform-admin-stat-value"
+    >
+      {value}
+    </motion.span>
+  )
+}
+
+function Skeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <div className="platform-admin-skeleton" aria-label="Loading">
+      {Array.from({ length: rows }, (_, i) => <span key={i} />)}
+    </div>
+  )
+}
+
+function LiveClock() {
+  const [now, setNow] = useState(new Date())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+  return <span className="platform-admin-clock"><Clock3 size={13} aria-hidden /> {now.toLocaleTimeString()}</span>
 }
 
 /** Streams SSE with Authorization header (native EventSource cannot send it). */
@@ -240,8 +279,18 @@ export default function PlatformAdminConsolePage() {
     }
   }
 
+  const connectionCount = connectionsQ.data?.items.length ?? 0
+  const entityCount = entities.length
+  const tenantEntityCount = entities.filter((e) => e.tenant_owned).length
+  const auditCount = auditQ.data?.items.length ?? 0
+
   return (
-    <div className="platform-page platform-admin-console">
+    <motion.div
+      className="platform-page platform-admin-console"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.32, ease: 'easeOut' }}
+    >
       <div role="status" className="platform-admin-banner">
         <ShieldCheck size={14} aria-hidden /> {BANNER}
       </div>
@@ -298,8 +347,42 @@ export default function PlatformAdminConsolePage() {
         eyebrow="Platform admin"
         title="Database & Connections Console"
         subtitle="Inspect all databases, entities, data and connections. Cross-tenant view; secrets masked; all access logged."
-        actions={<Badge tone="info">{selectedDb} · {selectedTenant}</Badge>}
+        actions={
+          <span className="platform-admin-header-chips">
+            <Badge tone="info">{selectedDb} · {selectedTenant}</Badge>
+            <span className="platform-admin-live-chip"><Sparkles size={12} aria-hidden /> live</span>
+            <LiveClock />
+          </span>
+        }
       />
+
+      <section className="platform-admin-stat-grid" aria-label="Admin summary">
+        {[
+          { label: 'Connections', value: connectionCount, hint: 'configured databases', icon: Database },
+          { label: 'Entities', value: entityCount, hint: `${tenantEntityCount} tenant-owned`, icon: ShieldCheck },
+          { label: 'Audit events', value: auditCount, hint: 'recent append-only records', icon: Radio },
+          { label: 'Live stream', value: live.length, hint: 'events this session', icon: Activity },
+        ].map((stat, i) => {
+          const Icon = stat.icon
+          return (
+            <motion.article
+              key={stat.label}
+              className="platform-admin-stat-card"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.045, duration: 0.25 }}
+              whileHover={{ y: -3 }}
+            >
+              <span className="platform-admin-stat-icon"><Icon size={16} aria-hidden /></span>
+              <span className="platform-admin-stat-meta">
+                <span className="platform-admin-stat-label">{stat.label}</span>
+                <AnimatedNumber value={stat.value} />
+                <span className="platform-admin-stat-hint">{stat.hint}</span>
+              </span>
+            </motion.article>
+          )
+        })}
+      </section>
 
       <div className="platform-console-grid">
         <nav className="platform-console-nav" aria-label="Platform admin sections">
@@ -319,7 +402,7 @@ export default function PlatformAdminConsolePage() {
               <h2 id="connections-title">Connections</h2>
               <p>Status, latency, pool, engine, masked URL, role, lag. Auto-refresh.</p>
             </div>
-            {connectionsQ.isLoading ? <div className="platform-empty">Loading…</div>
+            {connectionsQ.isLoading ? <Skeleton rows={4} />
               : connectionsQ.error ? <div className="platform-error">{describeAdminError(connectionsQ.error, mfaStatusQ.data)}</div>
               : (connectionsQ.data?.items.length ?? 0) === 0 ? <div className="platform-empty">No connections.</div>
               : (
@@ -347,7 +430,7 @@ export default function PlatformAdminConsolePage() {
               <Search size={14} aria-hidden />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter entity name" aria-label="Filter entity name" />
             </div>
-            {entitiesQ.isLoading ? <div className="platform-empty">Loading…</div>
+            {entitiesQ.isLoading ? <Skeleton rows={5} />
               : entitiesQ.error ? <div className="platform-error">{describeAdminError(entitiesQ.error, mfaStatusQ.data)}</div>
               : filteredEntities.length === 0 ? <div className="platform-empty">No entities.</div>
               : (
@@ -384,7 +467,7 @@ export default function PlatformAdminConsolePage() {
 
           <section id="audit" className="platform-section" aria-labelledby="audit-title">
             <div className="platform-section-head"><h2 id="audit-title">Audit</h2><p>Append-only access log; cannot be edited or deleted.</p></div>
-            {auditQ.isLoading ? <div className="platform-empty">Loading…</div>
+            {auditQ.isLoading ? <Skeleton rows={4} />
               : auditQ.error ? <div className="platform-error">{describeAdminError(auditQ.error, mfaStatusQ.data)}</div>
               : (auditQ.data?.items.length ?? 0) === 0 ? <div className="platform-empty">No audit entries.</div>
               : (
@@ -403,10 +486,14 @@ export default function PlatformAdminConsolePage() {
         <aside className="platform-admin-live" aria-label="Live activity">
           <div className="platform-section-head"><h2><Radio size={15} aria-hidden /> Live activity</h2><p>What changed · who · when</p></div>
           {live.length === 0 ? <div className="platform-empty">Waiting for events…</div> : (
-            <ul className="platform-feed">{live.map((item, i) => <FeedRow key={i} item={item} />)}</ul>
+            <ul className="platform-feed">
+              <AnimatePresence initial={false}>
+                {live.map((item, i) => <FeedRow key={item.id ?? `${item.ts ?? i}-${item.action ?? i}`} item={item} />)}
+              </AnimatePresence>
+            </ul>
           )}
         </aside>
       </div>
-    </div>
+    </motion.div>
   )
 }

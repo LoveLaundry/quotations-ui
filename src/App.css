@@ -48,3 +48,78 @@
 .platform-admin-mfa input { width: 130px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border, #d0d7de); letter-spacing: 0.18em; }
 .platform-admin-mfa button { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border, #d0d7de); background: var(--surface-2, #f6f8fa); }
 .platform-admin-mfa button:disabled { opacity: 0.55; }
+
+/* Platform admin console: elegant dynamic polish */
+.platform-admin-console {
+  --admin-accent: color-mix(in srgb, var(--brand, #4f8cff) 70%, #7c3aed);
+  --admin-surface: color-mix(in srgb, var(--surface-1, #fff) 94%, var(--brand, #4f8cff) 4%);
+}
+.platform-admin-console .platform-admin-banner {
+  border: 1px solid color-mix(in srgb, var(--admin-accent) 34%, var(--border, #e5e7eb));
+  background:
+    radial-gradient(circle at 0 0, color-mix(in srgb, var(--admin-accent) 14%, transparent), transparent 34%),
+    linear-gradient(90deg, color-mix(in srgb, var(--surface-1,#fff) 96%, var(--brand,#4f8cff) 4%), var(--surface-1,#fff));
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--brand,#4f8cff) 8%, transparent);
+}
+.platform-admin-header-chips { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.platform-admin-live-chip,
+.platform-admin-clock {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px;
+  border: 1px solid var(--border, #e5e7eb); background: var(--surface-2, #f6f8fa); color: var(--text-muted,#666);
+  font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.platform-admin-live-chip { color: var(--admin-accent); }
+.platform-admin-stat-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0;
+}
+.platform-admin-stat-card {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px;
+  padding: 14px; border-radius: 14px; border: 1px solid var(--border, #e5e7eb);
+  background:
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--admin-accent) 12%, transparent), transparent 42%),
+    var(--admin-surface);
+  box-shadow: 0 10px 28px rgb(15 23 42 / 0.05);
+}
+.platform-admin-stat-card::after {
+  content: ""; position: absolute; inset: auto -30% -70% -30%; height: 90px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--admin-accent) 10%, transparent), transparent);
+  transform: rotate(-4deg); pointer-events: none;
+}
+.platform-admin-stat-icon {
+  width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; flex-shrink: 0;
+  color: var(--admin-accent); background: color-mix(in srgb, var(--admin-accent) 12%, var(--surface-1,#fff));
+}
+.platform-admin-stat-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.platform-admin-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted,#666); font-weight: 700; }
+.platform-admin-stat-value { font-size: 22px; font-weight: 800; color: var(--text-primary,#111); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.platform-admin-stat-hint { font-size: 11px; color: var(--text-muted,#666); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.platform-console-nav { padding: 8px; border-radius: 12px; background: var(--admin-surface); border: 1px solid var(--border,#e5e7eb); }
+.platform-console-nav-item { transition: transform .16s ease, background .16s ease, color .16s ease; }
+.platform-console-nav-item:hover { transform: translateX(2px); }
+.platform-console-grid > main .platform-section,
+.platform-admin-live {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.platform-console-grid > main .platform-section:hover { border-color: color-mix(in srgb, var(--admin-accent) 28%, var(--border,#e5e7eb)); box-shadow: 0 12px 30px rgb(15 23 42 / .06); }
+.platform-table tbody tr { transition: background .14s ease; }
+.platform-table tbody tr:hover { background: color-mix(in srgb, var(--admin-accent) 5%, var(--surface-1,#fff)); }
+.platform-admin-search input { transition: border-color .16s ease, box-shadow .16s ease; }
+.platform-admin-search input:focus { outline: none; border-color: var(--admin-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-accent) 14%, transparent); }
+.platform-admin-mfa input:focus { outline: none; border-color: var(--admin-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-accent) 12%, transparent); }
+.platform-admin-skeleton { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.platform-admin-skeleton span {
+  height: 12px; border-radius: 999px; border: 1px solid transparent;
+  background: linear-gradient(90deg, var(--surface-2,#eee), color-mix(in srgb, var(--admin-accent) 8%, var(--surface-1,#fff)), var(--surface-2,#eee));
+  background-size: 220% 100%; animation: platformSkeleton 1.2s ease-in-out infinite;
+}
+.platform-admin-skeleton span:nth-child(2) { width: 92%; }
+.platform-admin-skeleton span:nth-child(3) { width: 84%; }
+.platform-admin-skeleton span:nth-child(4) { width: 88%; }
+@keyframes platformSkeleton { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.platform-admin-live { background: var(--admin-surface); border-radius: 12px; padding: 12px; }
+.platform-feed-item { border-radius: 10px; padding-left: 6px; }
+@media (max-width: 1200px) { .platform-admin-stat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 640px) { .platform-admin-stat-grid { grid-template-columns: 1fr; } .platform-admin-header-chips { justify-content: flex-start; } }
+@media (prefers-reduced-motion: reduce) {
+  .platform-admin-console *, .platform-admin-skeleton span { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
