@@ -1564,17 +1564,15 @@ textarea.pos-input {
 }
 
 @media print {
-  @page {
-    size: 80mm auto;
-    margin: 6mm;
-  }
-
-  body * {
+  /* Scope to POS receipts only. A global body-* hide (and a global @page
+     size) was blanking every other print flow in the app (monthly reports,
+     invoices, gate passes). POS pages set their own @page size inline. */
+  body:has(.pos-print-root) * {
     visibility: hidden !important;
   }
 
-  .pos-print-root,
-  .pos-print-root * {
+  body:has(.pos-print-root) .pos-print-root,
+  body:has(.pos-print-root) .pos-print-root * {
     visibility: visible !important;
   }
 
