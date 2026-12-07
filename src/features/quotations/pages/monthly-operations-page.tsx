@@ -905,10 +905,14 @@ function Matrix({
  data,
  analysis,
  onOpenDay,
+ invoiceDays,
+ onToggleInvoiceDay,
 }: {
  data: MonthlyMatrixResponse
  analysis: MonthlyAnalysis
  onOpenDay: (day: number) => void
+ invoiceDays: number[]
+ onToggleInvoiceDay: (day: number) => void
 }) {
  const dayByNumber = useMemo(() => new Map(data.days.map((d) => [d.day, d])), [data.days])
 
@@ -924,6 +928,15 @@ function Matrix({
  const st = dayByNumber.get(d)?.status ?? 'EMPTY'
  return (
  <th key={d} className={cn(DAY_HEAD, DAY_TONE[st].head)}>
+ <div className="flex flex-col items-center justify-center gap-0.5">
+ <input
+ type="checkbox"
+ className="h-3.5 w-3.5 cursor-pointer accent-[var(--brand)] disabled:cursor-not-allowed disabled:opacity-40"
+ checked={invoiceDays.includes(d)}
+ onChange={() => onToggleInvoiceDay(d)}
+ disabled={st !== 'CONFIRMED'}
+ aria-label={`Select day ${d} for invoicing`}
+ />
  <button
  type="button"
  onClick={() => onOpenDay(d)}
@@ -932,6 +945,7 @@ function Matrix({
  >
  <span>{d}</span>
  </button>
+ </div>
  </th>
  )
  })}
@@ -1163,6 +1177,10 @@ export default function MonthlyOperationsPage() {
  return monthlyUnbilledGatePasses.filter((gatePass) => selectedGatePassIds.has(gatePass.id))
  }, [invoiceDays, data, monthlyUnbilledGatePasses])
 
+ const toggleInvoiceDay = (day: number) => {
+ setInvoiceDays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]))
+ }
+
  const openInvoicePage = (billIds: string[]) => {
  const dateFrom = `${year}-${String(month).padStart(2, '0')}-01`
  const dateTo = `${year}-${String(month).padStart(2, '0')}-${String(new Date(year, month, 0).getDate()).padStart(2, '0')}`
@@ -1274,6 +1292,20 @@ export default function MonthlyOperationsPage() {
  <Receipt /> Create invoice ({monthlyUnbilledGatePasses.length})
  </Button>
  )}
+ <Button
+ variant="primary"
+ size="sm"
+ disabled={invoiceDays.length === 0}
+ loading={invoiceCreating}
+ title={
+ invoiceDays.length === 0
+ ? 'Select confirmed dates in the monthly table first'
+ : `Create a consolidated invoice from the selected dates`
+ }
+ onClick={() => void createMonthlyInvoice()}
+ >
+ <Receipt /> Create invoice from selected dates
+ </Button>
  <Button variant="secondary" size="sm" onClick={() => void refetch()} loading={isFetching}>
  <RefreshCw /> Refresh
  </Button>
@@ -1466,7 +1498,7 @@ export default function MonthlyOperationsPage() {
 
  {!isLoading && !isError && data && data.rows.length > 0 && (
  <Card className="overflow-hidden p-0">
- {analysis && <Matrix data={data} analysis={analysis} onOpenDay={setOpenDay} />}
+ {analysis && <Matrix data={data} analysis={analysis} onOpenDay={setOpenDay} invoiceDays={invoiceDays} onToggleInvoiceDay={toggleInvoiceDay} />}
  </Card>
  )}
 
