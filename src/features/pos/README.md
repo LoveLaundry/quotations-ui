@@ -10,8 +10,8 @@ order.
 
 `/pos` is registered in `src/config/route-meta.ts` as an admin/manager route and
 mounted under `ManagerRoute` in `src/routes/index.tsx`. STAFF sessions are not
-granted the backend `bill:write` / `payment:write` capabilities, so they are
-intentionally excluded.
+granted the backend `bill:write` capability, so they are intentionally excluded.
+POS order + payment routes in `shop_bills.py` require `bill:write`.
 
 `AppShell` detects the `fullScreen` route flag and hides the sidebar, top bar,
 ambient geometry and offline controls for this one route. A "Back to workspace"
