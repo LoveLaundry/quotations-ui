@@ -77,6 +77,15 @@ function freshKey(prefix: string): string {
  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
 }
 
+function safePosError(error: unknown, fallback: string): string {
+ if (!error) return fallback
+ const message = error instanceof Error ? error.message : String(error)
+ if (!message) return fallback
+ if (/mongodb(\+srv)?|mysql:|postgres(ql)?|password|passwd|token|secret|api[_-]?key|authorization|bearer\s/i.test(message)) return fallback
+ if (/\n\s*at\s|stack trace/i.test(message)) return fallback
+ return message.slice(0, 240)
+}
+
 export default function PosPage() {
  const { user } = useAuth()
  const actor = user?.user_name || user?.email || 'POS operator'
@@ -373,7 +382,7 @@ export default function PosPage() {
  setLastSaved(settled)
  if (print) setPrintRequested(true)
  } catch (error) {
- setErrors([error instanceof Error ? error.message : 'Could not save the order.'])
+ setErrors([safePosError(error, 'Could not save the order.')])
  } finally {
  savingRef.current = false
  }
@@ -396,7 +405,7 @@ export default function PosPage() {
  setDraft({ ...next, amountPaid: 0, paymentMethod: draft.paymentMethod })
  setLastSaved(bill)
  } catch (error) {
- setErrors([error instanceof Error ? error.message : 'Could not record the payment.'])
+ setErrors([safePosError(error, 'Could not record the payment.')])
  }
  }
 
@@ -420,7 +429,7 @@ export default function PosPage() {
  })
  setLastSaved(bill)
  } catch (error) {
- setErrors([error instanceof Error ? error.message : 'Could not update the work status.'])
+ setErrors([safePosError(error, 'Could not update the work status.')])
  } finally {
  savingRef.current = false
  }
@@ -471,7 +480,7 @@ export default function PosPage() {
  setLastSaved(bill)
  toast.success('Collection event recorded')
  } catch (error) {
- setErrors([error instanceof Error ? error.message : 'Could not record the collection.'])
+ setErrors([safePosError(error, 'Could not record the collection.')])
  } finally {
  savingRef.current = false
  }
@@ -518,8 +527,12 @@ export default function PosPage() {
  return () => window.removeEventListener('keydown', onKeyDown)
  })
 
+ useEffect(() => {
+ document.getElementById('laundry-pos')?.focus()
+ }, [])
+
  return (
- <div className="pos-page">
+ <div id="laundry-pos" className="pos-page" role="main" aria-label="Laundry POS" tabIndex={-1}>
  <header className="pos-page__top">
  <div className="pos-page__brand">
  <span className="pos-page__mark" aria-hidden="true">LL</span>
