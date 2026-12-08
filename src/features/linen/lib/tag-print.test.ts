@@ -138,3 +138,12 @@ describe('batch tag printing', () => {
     expect(typeof svg).toBe('string')
   })
 })
+
+it('styles are closed once; printing waits for fonts + images; no arbitrary print timeout', () => {
+ const html = buildTagPrintHtml([tag('BSG-A0001XL')], 'today')
+ expect(html.match(/<\/style>/g)?.length ?? 0).toBe(1)
+ expect(html).toContain('document.fonts.ready')
+ expect(html).toContain('img.decode')
+ expect(html).toContain('requestAnimationFrame')
+ expect(html).not.toContain('setTimeout(llPrintAll, 1500)')
+})

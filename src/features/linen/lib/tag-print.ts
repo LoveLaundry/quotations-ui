@@ -326,8 +326,7 @@ function buildTagPrintStyle(resolved: ResolvedTagPrintOptions): string {
   .tag-id { margin-top: 1mm; font-size: 9px; font-weight: bold; letter-spacing: 1px; font-family: 'Courier New', monospace; }
   .tag-hotel { margin-top: 1mm; font-size: 8px; font-weight: normal; color: #444; letter-spacing: 0.5px; text-transform: uppercase; }
   .page-note { clear: both; font-size: 8px; color: #666; margin-top: 4mm; }
-  ${loveOverrides}
-  </style>`
+  ${loveOverrides}`
 }
 
 /**
@@ -360,10 +359,35 @@ var llPrinted = false;
 function llPrintAll() {
 if (llPrinted) return;
 llPrinted = true;
-window.print();
+var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+var imagesReady = Array.prototype.map.call(document.images, function(img) {
+  if (img.complete) {
+    if (img.naturalWidth === 0) return Promise.reject(new Error('Image failed to load'));
+    return typeof img.decode === 'function' ? img.decode() : Promise.resolve();
+  }
+  return new Promise(function(resolve, reject) {
+    img.addEventListener('load', function() { resolve(img); }, { once: true });
+    img.addEventListener('error', reject, { once: true });
+  }).then(function(loadedImg) {
+    return typeof loadedImg.decode === 'function' ? loadedImg.decode() : undefined;
+  });
+});
+Promise.all([fontsReady].concat(imagesReady)).then(function() {
+  return new Promise(function(resolve) {
+    requestAnimationFrame(function() { requestAnimationFrame(resolve); });
+  });
+}).then(function() {
+  window.print();
+}).catch(function(error) {
+  var message = document.createElement('p');
+  message.id = 'label-print-error';
+  message.textContent = 'Printing blocked: required fonts or images failed to load.';
+  message.style.color = '#D3121A';
+  document.body.insertBefore(message, document.body.firstChild);
+  throw error;
+});
 }
 if (document.readyState === 'complete') llPrintAll();
 else window.addEventListener('load', llPrintAll);
-setTimeout(llPrintAll, 1500);
 <\/script></body></html>`
 }
