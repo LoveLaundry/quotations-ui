@@ -1,15 +1,15 @@
-import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { useState, useRef, useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import jsQR from 'jsqr'
 import { useAuth } from '../../../context/AuthContext'
 import { canPerformScanAction, filterAllowedScanActions, getScanSide } from '../../../lib/scan-access'
 import { useLinenByCode, useScanLinen } from '../hooks/useLinen'
+import { useLinenCamera } from '../hooks/useLinenCamera'
 import { LinenTagCompact } from '../components/linen-tag'
 import { LINEN_STATUS_CONFIG, SCAN_ACTIONS, type LinenStatus } from '../../../types/linen'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
-import { Camera, CameraOff, Keyboard, Search, CheckCircle, Loader2, RefreshCw } from 'lucide-react'
+import { Camera, CameraOff, Keyboard, Search, CheckCircle, Loader2, RefreshCw, ScanLine, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { parseLinenCode } from '../lib/linen-code'
 
@@ -20,152 +20,39 @@ export default function LinenScanner() {
  () => filterAllowedScanActions(SCAN_ACTIONS, user, support),
  [user, support],
  )
- const [mode, setMode] = useState<'camera' | 'manual'>('manual')
- const [cameraActive, setCameraActive] = useState(false)
- const [cameraStarting, setCameraStarting] = useState(false)
+ const [manualMode, setManualMode] = useState(true)
  const [code, setCode] = useState('')
  const [lastScanned, setLastScanned] = useState<string | null>(null)
- const [cameraError, setCameraError] = useState<string | null>(null)
  const [lastAction, setLastAction] = useState<{ label: string; color: string } | null>(null)
  const inputRef = useRef<HTMLInputElement>(null)
- const videoRef = useRef<HTMLVideoElement | null>(null)
- const streamRef = useRef<MediaStream | null>(null)
- const scanLoopRef = useRef<number>(0)
- const containerRef = useRef<HTMLDivElement>(null)
  const { data: linen, refetch, isFetching } = useLinenByCode(lastScanned ?? undefined)
  const scanMutation = useScanLinen()
 
- const handleCodeScanned = useCallback((decodedText: string) => {
- const parsed = parseLinenCode(decodedText)
-    const trimmed = (parsed ?? decodedText.trim()).toUpperCase()
- if (!trimmed || trimmed === lastScanned) return
+ const handleCode = useCallback((raw: string) => {
+ const parsed = parseLinenCode(raw)
+ if (!parsed) {
+ toast.error('Not a valid linen tag — check the code and try again')
+ return
+ }
  setLastAction(null)
- setLastScanned(trimmed)
- setCode(trimmed)
+ setLastScanned(parsed)
+ setCode(parsed)
  refetch()
- toast.info(`Scanned: ${trimmed}`)
- }, [lastScanned, refetch])
+ toast.info(`Scanned: ${parsed}`)
+ }, [refetch])
 
- const stopCamera = useCallback(() => {
- if (scanLoopRef.current) {
- cancelAnimationFrame(scanLoopRef.current)
- scanLoopRef.current = 0
- }
- if (streamRef.current) {
- streamRef.current.getTracks().forEach(t => t.stop())
- streamRef.current = null
- }
- if (videoRef.current) {
- videoRef.current.srcObject = null
- videoRef.current = null
- }
- setCameraActive(false)
- }, [])
-
- const startCamera = useCallback(async (e: React.MouseEvent) => {
- // Prevent default to ensure this is treated as user gesture
- e.preventDefault()
- setCameraError(null)
- setCameraStarting(true)
-
- try {
- stopCamera()
-
- const stream = await navigator.mediaDevices.getUserMedia({
- video: { facingMode: 'environment' },
- audio: false,
- })
-
- streamRef.current = stream
-
- // Create video element directly in the container
- const container = containerRef.current
- if (!container) throw new Error('Container not found')
-
- // Remove old video if any
- const oldVideo = container.querySelector('video')
- if (oldVideo) oldVideo.remove()
-
- const video = document.createElement('video')
- video.setAttribute('autoplay', '')
- video.setAttribute('playsinline', '')
- video.setAttribute('muted', '')
- video.style.width = '100%'
- video.style.height = '100%'
- video.style.objectFit = 'cover'
- video.srcObject = stream
- container.prepend(video)
- videoRef.current = video
-
- await video.play()
- setCameraActive(true)
- setCameraStarting(false)
-
- // Start scanning loop
- const scanCanvas = document.createElement('canvas')
- const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true })
-
- const scanLoop = () => {
- if (!videoRef.current || videoRef.current.readyState < 2) {
- scanLoopRef.current = requestAnimationFrame(scanLoop)
- return
- }
-
- const v = videoRef.current
- scanCanvas.width = v.videoWidth
- scanCanvas.height = v.videoHeight
- scanCtx!.drawImage(v, 0, 0)
-
- const imageData = scanCtx!.getImageData(0, 0, scanCanvas.width, scanCanvas.height)
- const qr = jsQR(imageData.data, imageData.width, imageData.height, {
- inversionAttempts: 'dontInvert',
- })
-
- if (qr?.data) {
- handleCodeScanned(qr.data)
- return
- }
-
- scanLoopRef.current = requestAnimationFrame(scanLoop)
- }
-
- scanLoopRef.current = requestAnimationFrame(scanLoop)
- } catch (err: any) {
- setCameraStarting(false)
- setCameraActive(false)
- const name = err?.name || ''
- if (name === 'NotAllowedError') {
- setCameraError('Camera blocked. Go to browser Settings → Site Settings → Camera → Allow this site, then reload.')
- } else if (name === 'NotFoundError') {
- setCameraError('No camera found.')
- } else if (name === 'NotReadableError') {
- setCameraError('Camera in use by another app.')
- } else {
- setCameraError(`${name}: ${err?.message}`)
- }
- }
- }, [stopCamera, handleCodeScanned, lastScanned])
-
- useEffect(() => {
- return () => stopCamera()
- }, [stopCamera])
-
- const switchToManual = useCallback(() => {
- stopCamera()
- setMode('manual')
- setCameraError(null)
- setTimeout(() => inputRef.current?.focus(), 100)
- }, [stopCamera])
+ const camera = useLinenCamera({ onCode: handleCode })
 
  const handleLookup = useCallback(() => {
- const parsed = parseLinenCode(code)
-    const trimmed = (parsed ?? code.trim()).toUpperCase()
- if (!trimmed) return
- setLastAction(null)
- setLastScanned(trimmed)
- refetch()
+ handleCode(code)
  setCode('')
- }, [code, refetch])
+ }, [code, handleCode])
+
+ const switchToManual = useCallback(() => {
+ camera.stop()
+ setManualMode(true)
+ setTimeout(() => inputRef.current?.focus(), 100)
+ }, [camera])
 
  const handleQuickAction = (action: string) => {
  if (!linen?.id) return
@@ -183,21 +70,51 @@ export default function LinenScanner() {
  toast.success(`${label} — ${linen.linen_id}`)
  setTimeout(() => refetch(), 300)
  },
+ onError: (error: Error) => toast.error(error.message || 'Scan action failed'),
  }
  )
  }
 
+ const clearScan = useCallback(() => {
+ setLastScanned(null)
+ setLastAction(null)
+ inputRef.current?.focus()
+ }, [])
+
  const stCfg = linen ? (LINEN_STATUS_CONFIG[linen.status as LinenStatus] ?? { label: linen.status, color: 'var(--text-muted)', bg: 'var(--surface-3)' }) : null
+ const cameraVisible = camera.active || camera.starting
 
  return (
  <div className="space-y-5">
  <Breadcrumb items={[{ label: 'Linen' }, { label: 'Scanner' }]} />
 
+ <div className="flex items-start justify-between gap-4 flex-wrap">
  <div>
  <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>
  Scan Linen
  </h1>
- <p className="text-sm text-[var(--text-muted)]">Scan a QR code or enter a linen ID manually</p>
+ <p className="text-sm text-[var(--text-muted)]">Point the camera at a tag QR, or type the linen ID</p>
+ </div>
+ <div className="flex gap-2">
+ {!camera.active ? (
+ <Button variant="outline" size="sm" onClick={(e) => camera.start(e)} disabled={camera.starting} className="gap-2">
+ {camera.starting ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+ {camera.starting ? 'Starting...' : 'Start Camera'}
+ </Button>
+ ) : (
+ <Button variant="default" size="sm" onClick={switchToManual} className="gap-2">
+ <CameraOff size={14} /> Stop Camera
+ </Button>
+ )}
+ <Button
+ variant={manualMode && !camera.active ? 'default' : 'outline'}
+ size="sm"
+ onClick={switchToManual}
+ className="gap-2"
+ >
+ <Keyboard size={14} /> Manual Entry
+ </Button>
+ </div>
  </div>
 
  {!allowedActions.length && (
@@ -210,36 +127,14 @@ export default function LinenScanner() {
  </Card>
  )}
 
- {/* Mode toggle */}
- <div className="flex gap-2">
- {!cameraActive ? (
- <Button variant="outline" size="sm" onClick={startCamera} disabled={cameraStarting} className="gap-2">
- {cameraStarting ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
- {cameraStarting ? 'Starting...' : 'Start Camera'}
- </Button>
- ) : (
- <Button variant="default" size="sm" onClick={switchToManual} className="gap-2">
- <CameraOff size={14} /> Stop Camera
- </Button>
- )}
- <Button
- variant={mode === 'manual' && !cameraActive ? 'default' : 'outline'}
- size="sm"
- onClick={switchToManual}
- className="gap-2"
- >
- <Keyboard size={14} /> Manual Entry
- </Button>
- </div>
-
- {/* Camera container — video element is created here via DOM */}
+ {/* Camera preview — the hook injects the <video> as first child */}
  <div
- ref={containerRef}
+ ref={camera.containerRef}
  data-linen-camera="scanner"
- className="linen-camera-preview relative bg-black rounded-xl overflow-hidden border border-[var(--border)]"
- style={{ display: cameraActive || cameraStarting ? 'block' : 'none' }}
+ className="linen-camera-preview relative bg-black rounded-2xl overflow-hidden border border-[var(--border)] shadow-lg"
+ style={{ display: cameraVisible ? 'block' : 'none', aspectRatio: '16 / 9', maxHeight: 420 }}
  >
- {cameraStarting && (
+ {camera.starting && (
  <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
  <div className="text-center text-white">
  <Loader2 size={32} className="animate-spin mx-auto mb-2" />
@@ -248,27 +143,34 @@ export default function LinenScanner() {
  </div>
  </div>
  )}
- {cameraActive && (
+ {camera.active && (
+ <>
+ {/* Viewfinder corners */}
  <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
- <div className="w-56 h-56 border-2 border-white/60 rounded-lg" />
+ <div className="relative w-60 h-60">
+ <span className="absolute -top-1 -left-1 w-8 h-8 border-t-4 border-l-4 border-white/90 rounded-tl-lg" />
+ <span className="absolute -top-1 -right-1 w-8 h-8 border-t-4 border-r-4 border-white/90 rounded-tr-lg" />
+ <span className="absolute -bottom-1 -left-1 w-8 h-8 border-b-4 border-l-4 border-white/90 rounded-bl-lg" />
+ <span className="absolute -bottom-1 -right-1 w-8 h-8 border-b-4 border-r-4 border-white/90 rounded-br-lg" />
+ <span className="absolute inset-x-6 top-1/2 h-0.5 bg-white/70 animate-pulse" />
  </div>
- )}
- {cameraActive && (
- <div className="absolute bottom-0 inset-x-0 p-2 text-center text-xs text-white/80 bg-black/40 z-10">
- Point camera at a QR code — scanning is automatic
  </div>
+ <div className="absolute bottom-0 inset-x-0 p-2.5 text-center text-xs text-white/85 bg-black/50 backdrop-blur-sm z-10 flex items-center justify-center gap-2">
+ <ScanLine size={13} /> Point camera at a QR code — scanning is continuous
+ </div>
+ </>
  )}
  </div>
 
  {/* Camera error */}
- {cameraError && (
+ {camera.error && (
  <Card className="border border-red-200 bg-red-50 shadow-sm">
  <CardContent className="p-4">
  <div className="flex items-start gap-3">
  <CameraOff size={18} className="text-red-600 flex-shrink-0 mt-0.5" />
  <div className="flex-1">
- <p className="text-sm font-medium text-red-800">{cameraError}</p>
- <Button size="sm" variant="outline" className="mt-2 text-red-700 border-red-300" onClick={startCamera}>
+ <p className="text-sm font-medium text-red-800">{camera.error}</p>
+ <Button size="sm" variant="outline" className="mt-2 text-red-700 border-red-300" onClick={(e) => camera.start(e)}>
  <RefreshCw size={12} className="mr-1" /> Try Again
  </Button>
  </div>
@@ -278,7 +180,7 @@ export default function LinenScanner() {
  )}
 
  {/* Manual input */}
- {mode === 'manual' && !cameraActive && (
+ {manualMode && !camera.active && (
  <Card className="border border-[var(--border)] shadow-sm">
  <CardContent className="p-5">
  <div className="flex gap-3">
@@ -298,6 +200,9 @@ export default function LinenScanner() {
  {isFetching ? <Loader2 size={16} className="animate-spin" /> : 'Lookup'}
  </Button>
  </div>
+ <p className="mt-2 text-[11px] text-[var(--text-muted)]">
+ Paste a scanned code, a tag deep link, or type the ID — checksum is verified automatically.
+ </p>
  </CardContent>
  </Card>
  )}
@@ -309,7 +214,7 @@ export default function LinenScanner() {
  <p className="text-sm text-[var(--text-muted)]">No linen found with ID:</p>
  <div className="mt-2 flex justify-center"><LinenTagCompact code={lastScanned} /></div>
  <div className="mt-3 flex flex-wrap gap-2 justify-center">
- <Button variant="outline" size="sm" onClick={() => { setLastScanned(null); inputRef.current?.focus() }}>
+ <Button variant="outline" size="sm" onClick={clearScan}>
  Clear & Try Again
  </Button>
  <Link to="/linen/tags"><Button variant="outline" size="sm">Generate Tags</Button></Link>
@@ -337,6 +242,15 @@ export default function LinenScanner() {
  <p className="min-w-0 break-words text-xs text-[var(--text-muted)]">{linen.item_type} · {linen.client_name}</p>
  </div>
  </div>
+ <button
+ type="button"
+ onClick={clearScan}
+ className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 transition-colors"
+ aria-label="Clear scan result"
+ title="Scan next item"
+ >
+ <X size={16} />
+ </button>
  {scanMutation.isPending ? (
  <Loader2 size={18} className="animate-spin text-[var(--text-muted)] flex-shrink-0" />
  ) : lastAction ? (
@@ -377,7 +291,7 @@ export default function LinenScanner() {
  <Card className="lg:w-72 border border-[var(--border)] shadow-sm">
  <CardContent className="p-5">
  <h2 className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-3">Quick Actions</h2>
- <div className="space-y-1.5">
+ <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
  {allowedActions.map(sa => (
  <Button
  key={sa.value}
