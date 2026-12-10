@@ -102,23 +102,23 @@ Status: **IN PROGRESS → migration notes DONE this batch** (`docs/POS_REDESIGN_
 - [ ] Bills list: card has one border + one soft shadow, no inner dividers, 16px padding, 12px radius.
 - [ ] Draft bill: shows “Not yet issued”, no red owed, no green tick.
 - [ ] Partial bill: amber partial + balance; Paid: green; Overdue: red.
-- [ ] Amount shows `LKR 5,255.00` with thousand separators and 2 decimals.
-- [ ] “No linked gate pass” opens link-gate-pass flow.
-- [ ] Actions ≥44px, labeled, delete confirm.
-- [ ] Card/Table toggle works and persists.
-- [ ] POS: quick cash, change due, format, shortcuts.
+- [x] Amount shows `LKR 5,255.00` with thousand separators and 2 decimals.
+- [x] “No linked gate pass” opens link-gate-pass flow.
+- [x] Actions ≥44px, labeled, delete confirm.
+- [x] Card/Table toggle works and persists.
+- [x] POS: quick cash, change due, format, shortcuts.
 
 ### POS receipt / print
 
 - [ ] Receipt shows centred logo, LOVE LAUNDRY head, Bill No, Unique Code, meta, items, totals, payment, footer.
 - [ ] Receipt footer includes `www.lovelaundry.lk` and “Software created by Rasindu Dulshan Siriwardhana”.
 - [ ] Print size chooser emits `@page { size }` + receipt width per selection (60/80/100/120 mm, A4, A3, A5).
-- [ ] F2/F4/Esc/Ctrl+S/F8 shortcuts + help overlay behave as documented.
+- [x] F2/F4/Esc/Ctrl+S/F8 shortcuts + help overlay behave as documented.
 
 ### POS hold/resume + search
 
-- [ ] F8 holds current order; held carts persist; resume restores; discard/clear-all works.
-- [ ] Search filters catalogue grid instantly; clear button resets; category chips filter; no-match state shows message.
+- [x] F8 holds current order; held carts persist; resume restores; discard/clear-all works.
+- [x] Search filters catalogue grid instantly; clear button resets; category chips filter; no-match state shows message.
 
 ## Regression test plan
 
