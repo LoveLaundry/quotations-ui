@@ -1840,3 +1840,192 @@ textarea.pos-input {
     display: none !important;
   }
 }
+
+/* ── Showcase upgrade ───────────────────────────────────────────────────────
+   Cinematic layer: animated brand glow, glass surfaces, gradient borders,
+   staggered entrances and tactile controls. Still fully scoped to .pos-page. */
+
+@keyframes pos-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pos-glow {
+  0%, 100% { box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--brand, #164b7a) 75%, transparent); }
+  50% { box-shadow: 0 8px 26px -4px color-mix(in srgb, var(--brand, #164b7a) 90%, transparent), 0 0 24px color-mix(in srgb, var(--brand, #164b7a) 35%, transparent); }
+}
+
+@keyframes pos-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.pos-page__mark {
+  animation: pos-glow 3.2s ease-in-out infinite;
+}
+
+.pos-block,
+.pos-attention-card {
+  animation: pos-fade-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pos-block:nth-of-type(2),
+.pos-attention-card:nth-of-type(3n + 2) { animation-delay: 40ms; }
+.pos-block:nth-of-type(3),
+.pos-attention-card:nth-of-type(3n) { animation-delay: 80ms; }
+
+.pos-page__top {
+  border-bottom: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface, #fff), var(--surface, #fff)) padding-box,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand, #164b7a) 45%, transparent), transparent) border-box;
+}
+
+.pos-page__tabs {
+  background: color-mix(in srgb, var(--surface-2, #f2f4f7) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border, #d8dce3) 60%, transparent);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.pos-page__tabs button {
+  border-radius: 10px;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.pos-page__tabs button:hover:not(.is-active) {
+  background: color-mix(in srgb, var(--surface, #fff) 70%, transparent);
+  transform: translateY(-1px);
+}
+
+.pos-page__tabs button.is-active {
+  background: var(--pos-grad);
+  background-size: 180% 180%;
+  animation: pos-shimmer 4s linear infinite;
+}
+
+.pos-service,
+.pos-item,
+.pos-field-button,
+.pos-payment-method,
+.pos-key,
+.pos-chip--button {
+  border-radius: 12px;
+}
+
+.pos-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.pos-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120px 60px at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--brand, #164b7a) 14%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+.pos-item:hover::after {
+  opacity: 1;
+}
+
+.pos-key {
+  border-radius: 10px;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--border, #d8dce3) 80%, transparent), 0 4px 10px -6px rgba(16, 24, 40, 0.25);
+}
+
+.pos-key:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--border, #d8dce3) 80%, transparent);
+}
+
+.pos-grand-total {
+  position: relative;
+  overflow: hidden;
+}
+
+.pos-grand-total::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--brand, #164b7a) 12%, transparent) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: pos-shimmer 5s linear infinite;
+  pointer-events: none;
+}
+
+.pos-grand-total strong,
+.pos-grand-total span {
+  position: relative;
+}
+
+.pos-attention-card--asap {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--danger-soft, #fef3f2) 80%, var(--surface, #fff)), var(--surface, #fff));
+}
+
+.pos-attention-card--overdue {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--warning-soft, #fff7ed) 75%, var(--surface, #fff)), var(--surface, #fff));
+}
+
+.pos-attention-card--ready,
+.pos-attention-card--completed {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--success-soft, #ecfdf3) 70%, var(--surface, #fff)), var(--surface, #fff));
+}
+
+.pos-totals {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 22px -18px rgba(16, 24, 40, 0.35);
+}
+
+.pos-payment-method svg {
+  transition: transform 160ms ease;
+}
+
+.pos-payment-method:hover svg {
+  transform: scale(1.15) rotate(-4deg);
+}
+
+.pos-payment-method.is-active {
+  background: var(--pos-brand-grad, var(--pos-grad));
+}
+
+.pos-checkout-actions .app-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.pos-checkout-actions .app-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  background-size: 220% 100%;
+  transform: translateX(-120%);
+  transition: transform 500ms ease;
+  pointer-events: none;
+}
+
+.pos-checkout-actions .app-button:hover::after {
+  transform: translateX(120%);
+}
+
+.pos-workspace__scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-faint, #98a2b3) 60%, transparent) transparent;
+}
+
+.pos-billing {
+  box-shadow: inset 1px 0 0 var(--border, #d8dce3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-page *,
+  .pos-page *::before,
+  .pos-page *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}
