@@ -27,6 +27,7 @@ interface PosAttentionBoardProps {
  views: PosBillView[]
  selectedId?: string
  loading: boolean
+ error?: string | null
  onSelect: (view: PosBillView) => void
 }
 
@@ -38,7 +39,7 @@ function dueLabel(bill: PosBillView['bill'], meta: PosOrderMeta): string {
  return date.toLocaleDateString('en-LK', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
-export function PosAttentionBoard({ views, selectedId, loading, onSelect }: PosAttentionBoardProps) {
+export function PosAttentionBoard({ views, selectedId, loading, error, onSelect }: PosAttentionBoardProps) {
  const [bucket, setBucket] = useState<AttentionBucket | 'ALL'>('ALL')
  const grouped = useMemo(() => {
  const byBucket = new Map<AttentionBucket, PosBillView[]>()
@@ -84,7 +85,11 @@ export function PosAttentionBoard({ views, selectedId, loading, onSelect }: PosA
  ))}
  </div>
 
- {loading ? (
+ {error && !loading ? (
+ <FormMessage tone="danger" heading="QUEUE UNAVAILABLE" title={error}>
+ <p>Orders already on screen are kept; press Refresh in the top bar to retry the load.</p>
+ </FormMessage>
+ ) : loading ? (
  <FormMessage tone="info" heading="LOADING QUEUE" title="Reading this laundry's saved orders.">
  <p>Existing order details stay available while the queue refreshes.</p>
  </FormMessage>

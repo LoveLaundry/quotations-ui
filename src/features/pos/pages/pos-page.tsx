@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useReactToPrint } from 'react-to-print'
-import { ArrowLeft, Keyboard, Printer, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Keyboard, Printer, RefreshCw, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '../../../components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../../../components/ui/dialog'
@@ -52,9 +53,11 @@ import { PosBillingPanel } from '../components/pos-billing-panel'
 import { PosCollectionPanel, type CollectionSelection } from '../components/pos-collection-panel'
 import { PosOrderWorkspace } from '../components/pos-order-workspace'
 import { PosReceipt } from '../components/pos-receipt'
+import { PosSummaryPanel } from '../components/pos-summary-panel'
+import { posKeys } from '../hooks/usePosData'
 import { safePosError } from '../lib/safe-pos-error'
 
-type PosTab = 'order' | 'attention' | 'collection'
+type PosTab = 'order' | 'attention' | 'collection' | 'summary'
 
 type PosPrintSize = '60mm' | '80mm' | '100mm' | '120mm' | 'A4' | 'A3' | 'A5'
 
@@ -83,6 +86,7 @@ function freshKey(prefix: string): string {
 export default function PosPage() {
  const { user } = useAuth()
  const actor = user?.user_name || user?.email || 'POS operator'
+ const queryClient = useQueryClient()
 
  const [draft, setDraft] = usePersistentState<PosDraft>('ll-pos-draft-v1', emptyDraft())
  const [tab, setTab] = useState<PosTab>('order')
@@ -90,6 +94,12 @@ export default function PosPage() {
  const [entry, setEntry] = useState<Record<string, string>>({})
  const [errors, setErrors] = useState<string[]>([])
  const [customerSearch, setCustomerSearch] = useState('')
+ // Debounce the API-facing search: typing must not fire a request per keystroke.
+ const [customerQuery, setCustomerQuery] = useState('')
+ useEffect(() => {
+ const timer = window.setTimeout(() => setCustomerQuery(customerSearch), 250)
+ return () => window.clearTimeout(timer)
+ }, [customerSearch])
  const [lastSaved, setLastSaved] = useState<ShopBill | null>(null)
  const [printRequested, setPrintRequested] = useState(false)
  const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -104,11 +114,11 @@ export default function PosPage() {
  const printRef = useRef<HTMLDivElement>(null)
  const productGridRef = useRef<HTMLDivElement | null>(null)
 
- const { data: customers = [] } = usePosCustomers(customerSearch)
+ const { data: customers = [] } = usePosCustomers(customerQuery)
  const { data: items = [], isLoading: catalogLoading } = usePosItems()
  const { data: rates = [] } = usePosCustomerRates(draft.customerId)
  const { data: quotations = [] } = usePosQuotations()
- const { data: billList, isLoading: billsLoading } = usePosBills()
+ const { data: billList, isLoading: billsLoading, error: billsError } = usePosBills()
  const { data: paymentHistoryData } = usePosPaymentHistory(lastSaved?.id)
 
  const customerMut = usePosCreateCustomer()
@@ -292,7 +302,16 @@ export default function PosPage() {
  setLastSaved(view.bill)
  setCustomerSearch(view.bill.client_name || '')
  setErrors([])
+ // Drop any stale keypad target/entry from the previous order so the billing
+ // panel cannot keep editing a field that no longer exists.
+ setField({ kind: 'amountPaid' })
+ setEntry({})
  setTab('order')
+ }
+
+ const refreshAll = () => {
+ void queryClient.invalidateQueries({ queryKey: posKeys.all })
+ toast.message('Refreshing POS data…')
  }
 
  const changeProcessing = (status: ProcessingStatus) => {
@@ -513,9 +532,9 @@ export default function PosPage() {
  })
  return
  }
- if (event.altKey && ['1', '2', '3'].includes(event.key)) {
+ if (event.altKey && ['1', '2', '3', '4'].includes(event.key)) {
  event.preventDefault()
- setTab((['order', 'attention', 'collection'] as PosTab[])[Number(event.key) - 1])
+ setTab((['order', 'attention', 'collection', 'summary'] as PosTab[])[Number(event.key) - 1])
  }
  }
  window.addEventListener('keydown', onKeyDown)
@@ -542,6 +561,7 @@ export default function PosPage() {
  ['order', 'New order'],
  ['attention', 'Attention board'],
  ['collection', 'Collections & history'],
+ ['summary', 'Summary'],
  ] as const).map(([key, label]) => (
  <button
  key={key}
@@ -579,6 +599,9 @@ export default function PosPage() {
  </div>
  <Button type="button" size="xs" variant="secondary" onClick={() => setHeldOpen(true)}>
  Hold cart{heldCarts.length > 0 ? ` (${heldCarts.length})` : ''}
+ </Button>
+ <Button type="button" size="xs" variant="secondary" onClick={refreshAll} title="Reload customers, items, orders and payments">
+ <RefreshCw size={14} aria-hidden="true" /> Refresh
  </Button>
  <Button type="button" size="xs" variant="ghost" onClick={() => setShortcutsOpen(true)} aria-label="Open keyboard shortcuts">
  <Keyboard size={14} aria-hidden="true" /> Shortcuts
@@ -633,8 +656,13 @@ export default function PosPage() {
  views={views}
  selectedId={draft.billId}
  loading={billsLoading}
+ error={billsError ? 'Could not load saved orders. Check the connection and press Refresh.' : null}
  onSelect={loadBill}
  />
+ ) : null}
+
+ {tab === 'summary' ? (
+ <PosSummaryPanel views={views} loading={billsLoading} error={billsError ? 'Could not load saved orders.' : null} />
  ) : null}
 
  {tab === 'collection' ? (

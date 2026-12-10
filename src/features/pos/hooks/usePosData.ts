@@ -81,7 +81,10 @@ export function usePosCreateBill() {
  mutationFn: ({ payload, key }: { payload: ShopBillCreate; key: string }) =>
  posService.createBill(payload, key),
  onSuccess: () => {
- qc.invalidateQueries({ queryKey: posKeys.bills() })
+ // Broad invalidation: bills, payment history, collections meta and customer
+ // rates all derive from the same documents — a narrow invalidate leaves the
+ // attention board and collection panel showing stale rows.
+ qc.invalidateQueries({ queryKey: posKeys.all })
  qc.invalidateQueries({ queryKey: shopBillKeys.all })
  toast.success('Order saved')
  },
@@ -95,7 +98,7 @@ export function usePosUpdateBill() {
  mutationFn: ({ id, payload }: { id: string; payload: Record<string, unknown> }) =>
  posService.updateBill(id, payload),
  onSuccess: () => {
- qc.invalidateQueries({ queryKey: posKeys.bills() })
+ qc.invalidateQueries({ queryKey: posKeys.all })
  qc.invalidateQueries({ queryKey: shopBillKeys.all })
  },
  onError: (error: Error) => toast.error(error.message || 'Could not update order'),
@@ -115,7 +118,7 @@ export function usePosRecordPayment() {
  key: string
  }) => posService.recordPayment(id, payload, key),
  onSuccess: () => {
- qc.invalidateQueries({ queryKey: posKeys.bills() })
+ qc.invalidateQueries({ queryKey: posKeys.all })
  qc.invalidateQueries({ queryKey: shopBillKeys.all })
  toast.success('Payment recorded')
  },

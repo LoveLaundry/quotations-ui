@@ -88,6 +88,8 @@ export function PosOrderWorkspace({
  const [manualPrice, setManualPrice] = useState('')
  const [itemQuery, setItemQuery] = useState('')
  const [category, setCategory] = useState<string>('ALL')
+ const [showAllItems, setShowAllItems] = useState(false)
+ const ITEM_PAGE = 48
 
  const rateMap = useMemo(() => new Map(rates.map((rate) => [rate.itemId, rate.rate])), [rates])
  const selectedCustomer = customers.find((customer) => customer.id === draft.customerId)
@@ -101,7 +103,7 @@ export function PosOrderWorkspace({
  return Array.from(names.values())
  }, [items])
 
- const visibleItems = useMemo(() => {
+ const filteredItems = useMemo(() => {
  const query = itemQuery.trim().toLowerCase()
  return items.filter((item) => {
  const inCategory = category === 'ALL' || (item.categoryName || '') === category
@@ -112,6 +114,9 @@ export function PosOrderWorkspace({
  return inCategory && matches
  })
  }, [items, itemQuery, category])
+
+ // Render a bounded grid: hundreds of catalogue rows must not paint at once.
+ const visibleItems = showAllItems ? filteredItems : filteredItems.slice(0, ITEM_PAGE)
 
  const previousOrders = useMemo(() => {
  const name = draft.customerName.trim().toLowerCase()
@@ -221,7 +226,7 @@ export function PosOrderWorkspace({
  />
  </div>
 
- {!selectedCustomer && customers.length > 0 ? (
+ {!selectedCustomer && customerSearch.trim() && customers.length > 0 ? (
  <div className="pos-customer-results" role="listbox" aria-label="Customer results">
  {customers.slice(0, 6).map((customer) => (
  <button
@@ -400,6 +405,15 @@ export function PosOrderWorkspace({
  })}
  </div>
  )}
+ {filteredItems.length > ITEM_PAGE ? (
+ <button
+ type="button"
+ className="pos-show-more"
+ onClick={() => setShowAllItems((current) => !current)}
+ >
+ {showAllItems ? 'Show fewer items' : `Show all ${filteredItems.length} items`}
+ </button>
+ ) : null}
 
  {canManualPrice ? (
  <form className="pos-inline-form pos-inline-form--manual" onSubmit={submitManual}>
