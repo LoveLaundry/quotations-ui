@@ -108,6 +108,18 @@ export const posService = {
  }))
  },
 
+ async createCatalogItem(payload: Record<string, unknown>): Promise<PosCatalogItem> {
+ const response = await itemsApi.create(payload)
+ const row = (response.data ?? {}) as Record<string, any>
+ return {
+ id: identity(row),
+ name: String(row.name ?? payload.name ?? ''),
+ defaultRate: Number(row.default_rate ?? row.rate ?? payload.default_rate ?? 0) || 0,
+ unit: String(row.unit ?? 'PIECE'),
+ categoryId: row.category_id ? String(row.category_id) : undefined,
+ }
+ },
+
  async quotations(): Promise<Quotation[]> {
  return quotationService.listQuotations()
  },

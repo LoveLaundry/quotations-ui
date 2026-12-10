@@ -1,4 +1,5 @@
 import { useMemo, useState, type Dispatch, type FormEvent, type Ref, type SetStateAction } from 'react'
+import { Link } from 'react-router-dom'
 import {
  AlertTriangle, Check, Clock, FileText, Minus, Plus, Search, Shirt, Trash2, UserPlus, Users, X,
 } from 'lucide-react'
@@ -45,6 +46,8 @@ interface PosOrderWorkspaceProps {
  catalogLoading: boolean
  onAddItem: (item: PosCatalogItem, service: string) => void
  onAddManualItem: (itemName: string, unitPrice: number, service: string) => void
+ onSaveCatalogItem?: (itemName: string, unitPrice: number) => void
+ catalogSaving?: boolean
  onCreateCustomer: (payload: Record<string, unknown>) => void
  creatingCustomer: boolean
  onLoadQuotation: (quotation: Quotation) => void
@@ -75,6 +78,8 @@ export function PosOrderWorkspace({
  catalogLoading,
  onAddItem,
  onAddManualItem,
+ onSaveCatalogItem,
+ catalogSaving = false,
  onCreateCustomer,
  creatingCustomer,
  onLoadQuotation,
@@ -86,6 +91,7 @@ export function PosOrderWorkspace({
  const [showRegister, setShowRegister] = useState(false)
  const [manualName, setManualName] = useState('')
  const [manualPrice, setManualPrice] = useState('')
+ const [saveToCatalog, setSaveToCatalog] = useState(false)
  const [itemQuery, setItemQuery] = useState('')
  const [category, setCategory] = useState<string>('ALL')
  const [showAllItems, setShowAllItems] = useState(false)
@@ -162,9 +168,12 @@ export function PosOrderWorkspace({
  const submitManual = (event: FormEvent<HTMLFormElement>) => {
  event.preventDefault()
  if (!manualName.trim()) return
- onAddManualItem(manualName.trim(), Number(manualPrice) || 0, activeService)
+ const price = Number(manualPrice) || 0
+ onAddManualItem(manualName.trim(), price, activeService)
+ if (saveToCatalog && onSaveCatalogItem) onSaveCatalogItem(manualName.trim(), price)
  setManualName('')
  setManualPrice('')
+ setSaveToCatalog(false)
  }
 
  const processing = draft.meta?.processing ?? 'PENDING'
@@ -316,6 +325,7 @@ export function PosOrderWorkspace({
  <section className="pos-block" aria-labelledby="pos-services-title">
  <div className="pos-block__head">
  <h2 id="pos-services-title"><Shirt size={15} aria-hidden="true" /> Services / clothing</h2>
+ <Link to="/management/items" className="pos-catalog-link">Catalog setup</Link>
  </div>
  <div className="pos-service-grid" role="group" aria-label="Service category">
  {SERVICE_PRESETS.map((service) => (
@@ -417,6 +427,15 @@ export function PosOrderWorkspace({
 
  {canManualPrice ? (
  <form className="pos-inline-form pos-inline-form--manual" onSubmit={submitManual}>
+ <label className="pos-catalog-check">
+ <input
+ type="checkbox"
+ checked={saveToCatalog}
+ onChange={(event) => setSaveToCatalog(event.target.checked)}
+ disabled={catalogSaving}
+ />
+ <span>Save to catalog</span>
+ </label>
  <input
  className="pos-input"
  value={manualName}

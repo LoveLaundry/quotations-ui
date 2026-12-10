@@ -12,6 +12,7 @@ import type { ShopBill, ShopBillCreate, ShopBillPayment } from '../../../types/s
 import {
  usePosBills,
  usePosCreateBill,
+ usePosCreateCatalogItem,
  usePosCreateCustomer,
  usePosCustomerRates,
  usePosCustomers,
@@ -122,6 +123,7 @@ export default function PosPage() {
  const { data: paymentHistoryData } = usePosPaymentHistory(lastSaved?.id)
 
  const customerMut = usePosCreateCustomer()
+ const catalogItemMut = usePosCreateCatalogItem()
  const createMut = usePosCreateBill()
  const updateMut = usePosUpdateBill()
  const paymentMut = usePosRecordPayment()
@@ -258,6 +260,16 @@ export default function PosPage() {
  const line = { ...emptyLine(), itemName, service, unitPrice }
  setDraft((current) => ({ ...current, lines: [...current.lines, line] }))
  focusField({ kind: 'unitPrice', lineId: line.id }, unitPrice)
+ }
+
+ const saveCatalogItem = (itemName: string, unitPrice: number) => {
+ void catalogItemMut.mutateAsync({
+ name: itemName,
+ default_rate: String(unitPrice || 0),
+ unit: 'PIECE',
+ }).catch(() => {
+ // The mutation's onError already surfaces the server message.
+ })
  }
 
  const createCustomer = async (payload: Record<string, unknown>) => {
@@ -642,6 +654,8 @@ export default function PosPage() {
  catalogLoading={catalogLoading}
  onAddItem={addItem}
  onAddManualItem={addManualItem}
+ onSaveCatalogItem={saveCatalogItem}
+ catalogSaving={catalogItemMut.isPending}
  onCreateCustomer={(payload) => void createCustomer(payload)}
  creatingCustomer={customerMut.isPending}
  onLoadQuotation={loadQuotation}

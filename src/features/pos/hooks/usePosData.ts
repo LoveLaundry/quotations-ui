@@ -63,6 +63,18 @@ export function usePosPaymentHistory(billId?: string) {
  })
 }
 
+export function usePosCreateCatalogItem() {
+ const qc = useQueryClient()
+ return useMutation({
+ mutationFn: (payload: Record<string, unknown>) => posService.createCatalogItem(payload),
+ onSuccess: () => {
+ qc.invalidateQueries({ queryKey: posKeys.items() })
+ toast.success('Item added to catalogue')
+ },
+ onError: (error: Error) => toast.error(error.message || 'Could not add item to catalogue'),
+ })
+}
+
 export function usePosCreateCustomer() {
  const qc = useQueryClient()
  return useMutation({
