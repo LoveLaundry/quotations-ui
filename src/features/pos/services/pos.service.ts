@@ -28,6 +28,36 @@ export interface PosBillList {
  total: number
 }
 
+function isEncryptedBlob(value: unknown): boolean {
+ return Boolean(
+ value && typeof value === 'object' && 'ciphertext' in (value as Record<string, unknown>),
+ )
+}
+
+/**
+ * Defensive normalisation: if a backend ever returns an undecryptable
+ * envelope ({ciphertext, nonce, is_json}) or a wrong-typed field, coerce it to
+ * a safe value instead of letting React try to render an object as a child.
+ */
+function sanitizeBill(bill: ShopBill): ShopBill {
+ const raw = bill as Record<string, any>
+ const clean = { ...raw }
+ for (const key of ['client_name', 'notes', 'delivery_date', 'bill_number', 'status', 'payment_status']) {
+ if (isEncryptedBlob(clean[key]) || (clean[key] != null && typeof clean[key] === 'object')) {
+ clean[key] = key === 'bill_number' ? '—' : ''
+ }
+ }
+ if (!Array.isArray(clean.items)) clean.items = []
+ else {
+ clean.items = clean.items.map((item: any) =>
+ item && typeof item === 'object' && isEncryptedBlob(item.item_name)
+ ? { ...item, item_name: '' }
+ : item,
+ )
+ }
+ return clean as ShopBill
+}
+
 export const posService = {
  async customers(search: string, limit = 25): Promise<PosCustomer[]> {
  const response = await customersApi.list(search, limit)
@@ -83,11 +113,14 @@ export const posService = {
  },
 
  bills(params: { limit?: number } = {}): Promise<PosBillList> {
- return shopBillService.list({ limit: params.limit ?? 500 })
+ return shopBillService.list({ limit: params.limit ?? 500 }).then((data) => ({
+ items: (data?.items ?? []).map(sanitizeBill),
+ total: Number(data?.total ?? 0) || 0,
+ }))
  },
 
  bill(id: string): Promise<ShopBill> {
- return shopBillService.get(id)
+ return shopBillService.get(id).then(sanitizeBill)
  },
 
  createBill(payload: ShopBillCreate, idempotencyKey?: string): Promise<ShopBill> {
