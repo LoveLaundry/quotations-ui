@@ -8,17 +8,22 @@ import { Badge } from '../../../components/ui/badge'
 import authApi from '../../../api/auth-api'
 import { getActiveToken } from '../../../lib/auth-token'
 import { useAuth } from '../../../context/AuthContext'
+import { SchemaGraph, type SchemaGraphData } from '../components/schema-graph'
 
 const BANNER = 'Platform admin: cross-tenant view. All access is logged.'
 
 type ConnectionItem = {
   db_type?: string
   engine?: string
+  kind?: string
   role?: string
   status?: string
   url?: string
   masked_url?: string
-  latency_ms?: number
+  database?: string | null
+  entity_count?: number | null
+  inspected?: boolean
+  latency_ms?: number | null
   pool?: unknown
   sync_lag?: unknown
 }
@@ -92,191 +97,6 @@ function FeedRow({ item }: { item: LiveEvent }) {
         </div>
       </div>
     </motion.li>
-  )
-}
-
-interface SchemaField {
-  name: string
-  type: string
-  nullability?: boolean
-  sensitive?: boolean
-  primary_key?: boolean
-}
-
-interface SchemaEntity extends EntityItem {
-  fields?: SchemaField[]
-  indexes?: Array<Record<string, unknown>>
-  constraints?: Array<Record<string, unknown>>
-}
-
-interface SchemaRelationship {
-  source_entity: string
-  source_fields: string[]
-  target_entity: string
-  target_fields: string[]
-  name?: string
-  kind?: 'foreign_key' | 'inferred' | string
-  on_delete?: string | null
-  on_update?: string | null
-}
-
-function UmlDiagram({
-  entities,
-  relationships,
-  onSelect,
-}: {
-  entities: SchemaEntity[]
-  relationships: SchemaRelationship[]
-  onSelect?: (name: string) => void
-}) {
-  const cardW = 300
-  const gapX = 34
-  const gapY = 42
-  const cols = 3
-  const margin = 28
-  const headerH = 34
-  const fieldH = 17
-
-  const heights = entities.map((e) => headerH + 24 + Math.max(1, e.fields?.length ?? 1) * fieldH + 18)
-  const rowCount = Math.ceil(entities.length / cols)
-  const rowHeights = Array.from({ length: rowCount }, (_, row) =>
-    Math.max(...heights.slice(row * cols, row * cols + cols), 180),
-  )
-  const rowTops: number[] = []
-  let rowTop = margin
-  for (const rowHeight of rowHeights) {
-    rowTops.push(rowTop)
-    rowTop += rowHeight + gapY
-  }
-  const positions = entities.map((_, i) => {
-    const col = i % cols
-    const row = Math.floor(i / cols)
-    return {
-      x: margin + col * (cardW + gapX),
-      y: rowTops[row] ?? margin + row * 220,
-      h: heights[i] ?? 180,
-    }
-  })
-  const byName = new Map(entities.map((e, i) => [e.name, positions[i]]))
-  const width = margin * 2 + cols * cardW + (cols - 1) * gapX
-  const height = Math.max(260, ...positions.map((p) => p.y + p.h + margin))
-  const fkSources = new Set(relationships.flatMap((r) => r.source_fields.map((f) => `${r.source_entity}.${f}`)))
-  const pkSources = new Set(entities.flatMap((e) => (e.fields ?? []).filter((f) => f.primary_key).map((f) => `${e.name}.${f.name}`)))
-
-  return (
-    <motion.div className="platform-uml" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
-      <div className="platform-uml-legend">
-        <strong>UML relationship map</strong>
-        <span><i className="pk" /> PK</span>
-        <span><i className="fk" /> FK</span>
-        <span><i className="masked" /> sensitive name (masked data)</span>
-        <span><i className="inferred" /> inferred</span>
-        <span><i className="declared" /> declared FK</span>
-      </div>
-      <div className="platform-uml-scroll">
-        <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label="UML database relationships">
-          <defs>
-            <marker id="uml-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-              <path d="M0,0 L0,6 L9,3 z" className="uml-arrow-head" />
-            </marker>
-          </defs>
-          {relationships.map((r, i) => {
-            const s = byName.get(r.source_entity)
-            const t = byName.get(r.target_entity)
-            if (!s || !t) return null
-            const sx = s.x + cardW
-            const sy = s.y + 28
-            const tx = t.x
-            const ty = t.y + 28
-            const d = `M ${sx} ${sy} C ${sx + 52} ${sy}, ${tx - 52} ${ty}, ${tx} ${ty}`
-            return (
-              <g key={`${r.source_entity}-${r.target_entity}-${i}`} className={`uml-edge ${r.kind === 'inferred' ? 'inferred' : 'declared'}`}>
-                <path d={d} markerEnd="url(#uml-arrow)" />
-                <title>
-                  {`${r.source_entity}.${(r.source_fields || []).join(',')} → ${r.target_entity}.${(r.target_fields || []).join(',')} ${r.name ? `(${r.name})` : ''}`}
-                </title>
-              </g>
-            )
-          })}
-          {entities.map((e, i) => {
-            const p = positions[i]!
-            const fields = e.fields ?? []
-            return (
-              <motion.g
-                key={e.name}
-                className={`uml-table ${e.tenant_owned ? 'tenant-owned' : 'control-plane'}`}
-                onClick={() => onSelect?.(e.name)}
-                role="button"
-                tabIndex={0}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(i * 0.02, 0.2) }}
-              >
-                <rect className="uml-card" x={p.x} y={p.y} width={cardW} height={p.h} rx={12} />
-                <rect className="uml-header" x={p.x} y={p.y} width={cardW} height={headerH} rx={12} />
-                <rect className="uml-header-flat" x={p.x} y={p.y + headerH - 8} width={cardW} height={8} />
-                <text className="uml-title" x={p.x + 12} y={p.y + 22}>{e.name}</text>
-                <text className="uml-count" x={p.x + cardW - 12} y={p.y + 22} textAnchor="end">{e.approx_count ?? '—'}</text>
-                <line x1={p.x} x2={p.x + cardW} y1={p.y + headerH} y2={p.y + headerH} className="uml-divider" />
-                {fields.length === 0 ? (
-                  <text className="uml-field type" x={p.x + 12} y={p.y + headerH + 20}>schema unavailable</text>
-                ) : fields.map((f, fi) => {
-                  const key = `${e.name}.${f.name}`
-                  const isPk = f.primary_key || pkSources.has(key) || f.name === '_id' || f.name === 'id'
-                  const isFk = fkSources.has(key) || f.name.endsWith('_id')
-                  return (
-                    <g key={f.name}>
-                      <rect
-                        x={p.x + 1}
-                        y={p.y + headerH + 8 + fi * fieldH}
-                        width={cardW - 2}
-                        height={fieldH}
-                        className={fi % 2 ? 'uml-row-alt' : 'uml-row'}
-                      />
-                      <text className="uml-mark" x={p.x + 10} y={p.y + headerH + 20 + fi * fieldH}>
-                        {isPk ? 'PK' : isFk ? 'FK' : ''}
-                      </text>
-                      <text className={`uml-field name ${f.sensitive ? 'sensitive' : ''}`} x={p.x + 32} y={p.y + headerH + 20 + fi * fieldH}>
-                        {f.name}{f.sensitive ? ' ••••' : ''}
-                      </text>
-                      <text className="uml-field type" x={p.x + cardW - 10} y={p.y + headerH + 20 + fi * fieldH} textAnchor="end">
-                        {`${f.type}${f.nullability === false ? ' not null' : ''}`.slice(0, 34)}
-                      </text>
-                    </g>
-                  )
-                })}
-                <g className="uml-badges">
-                  <text x={p.x + 12} y={p.y + p.h - 7}>
-                    {e.tenant_owned ? 'tenant-owned' : 'control-plane'}
-                  </text>
-                </g>
-                <title>{`${e.name}; ${fields.length} fields; ${e.approx_count ?? 'unknown'} approx rows; ${e.tenant_owned ? 'tenant-owned' : 'control-plane'}`}</title>
-              </motion.g>
-            )
-          })}
-        </svg>
-      </div>
-      <div className="platform-uml-connections">
-        <h3>Connections</h3>
-        {relationships.length === 0 ? <p className="platform-empty">No relationships discovered.</p> : (
-          <table className="platform-table">
-            <thead><tr><th>From</th><th>Fields</th><th>To</th><th>Target fields</th><th>Type</th><th>Name / actions</th></tr></thead>
-            <tbody>
-              {relationships.map((r, i) => (
-                <tr key={i}>
-                  <td>{r.source_entity}</td>
-                  <td>{(r.source_fields || []).join(', ')}</td>
-                  <td>{r.target_entity}</td>
-                  <td>{(r.target_fields || []).join(', ')}</td>
-                  <td>{r.kind === 'inferred' ? 'inferred' : 'foreign key'}</td>
-                  <td>{[r.name, r.on_delete ? `on delete ${r.on_delete}` : '', r.on_update ? `on update ${r.on_update}` : ''].filter(Boolean).join(' · ') || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-    </motion.div>
   )
 }
 
@@ -413,10 +233,18 @@ export default function PlatformAdminConsolePage() {
     retry: false,
   })
 
-  const relationshipsQ = useQuery({
-    queryKey: ['platform-admin', 'relationships'],
-    queryFn: async () => (await authApi.get<{ entities: SchemaEntity[]; relationships: SchemaRelationship[] }>('/platform-admin/databases/main/relationships')).data,
+  const graphQ = useQuery({
+    queryKey: ['platform-admin', 'schema-graph'],
+    // Schema scans are heavier than list endpoints; the shared axios instance
+    // times out at 10s, which is what blanked the UML view before.
+    queryFn: async () => (
+      await authApi.get<SchemaGraphData>('/platform-admin/databases/main/graph', {
+        params: { budget_ms: 25000 },
+        timeout: 45000,
+      })
+    ).data,
     retry: false,
+    staleTime: 30000,
   })
 
   const tenantsQ = useQuery({
@@ -692,33 +520,42 @@ export default function PlatformAdminConsolePage() {
 
         <main className="min-w-0">
           <section id="connections" className="platform-section" aria-labelledby="connections-title">
-            <div className="platform-section-head">
-              <h2 id="connections-title">Connections</h2>
-              <p>Status, latency, pool, engine, masked URL, role, lag. Auto-refresh.</p>
-            </div>
-            {connectionsQ.isLoading ? <Skeleton rows={4} />
-              : connectionsQ.error ? <div className="platform-error">{describeAdminError(connectionsQ.error, mfaStatusQ.data, 'Connections')}</div>
-              : (connectionsQ.data?.items.length ?? 0) === 0 ? <div className="platform-empty">No connections.</div>
-              : (
-                <table className="platform-table">
-                  <thead><tr><th>Engine</th><th>Role</th><th>URL (masked)</th><th>Status</th><th>Latency</th></tr></thead>
-                  <tbody>
-                    {(connectionsQ.data?.items ?? []).map((c, i) => (
-                      <tr key={i}>
-                        <td>{c.engine ?? c.db_type ?? '—'}</td>
-                        <td>{c.role ?? 'primary'}</td>
-                        <td className="font-mono text-[11px]">{masked(c.url ?? c.masked_url)}</td>
-                        <td><Badge tone={c.status === 'ok' || c.status === 'healthy' ? 'success' : 'warning'}>{c.status ?? 'unknown'}</Badge></td>
-                        <td>{c.latency_ms ?? '—'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
+             <div className="platform-section-head">
+               <h2 id="connections-title">Connections</h2>
+               <p>Every configured engine, masked URL, role, status and latency. Auto-refresh.</p>
+             </div>
+             {connectionsQ.isLoading ? <Skeleton rows={4} />
+               : connectionsQ.error ? <div className="platform-error">{describeAdminError(connectionsQ.error, mfaStatusQ.data, 'Connections')}</div>
+               : (connectionsQ.data?.items.length ?? 0) === 0 ? <div className="platform-empty">No connections.</div>
+               : (
+                 <div className="sg-conn-grid">
+                   {(connectionsQ.data?.items ?? []).map((c, i) => {
+                     const status = (c.status ?? 'unknown').toLowerCase()
+                     const tone = status === 'ok' || status === 'healthy' ? 'ok' : status === 'error' ? 'err' : 'warn'
+                     return (
+                       <article className="sg-conn-card" key={`${c.engine ?? c.db_type ?? 'conn'}-${i}`}>
+                         <div className="sg-conn-top">
+                           <Database size={14} aria-hidden />
+                           <span className="sg-conn-engine">{c.engine ?? c.db_type ?? 'unknown'}</span>
+                           <span className={`sg-band-pill ${tone}`}>{c.status ?? 'unknown'}</span>
+                           <span className="sg-pill" style={{ marginLeft: 'auto' }}>{c.role ?? 'primary'}</span>
+                         </div>
+                         <div className="sg-conn-url" title={masked(c.masked_url ?? c.url)}>{masked(c.masked_url ?? c.url)}</div>
+                         <div className="sg-conn-meta">
+                           <span>kind <b>{c.kind ?? '—'}</b></span>
+                           <span>entities <b>{c.entity_count ?? '—'}</b></span>
+                           <span>latency <b>{c.latency_ms ?? '—'}</b> ms</span>
+                           {c.inspected === false && <span className="sg-pill">not inspected</span>}
+                         </div>
+                       </article>
+                     )
+                   })}
+                 </div>
+               )}
           </section>
 
           <section id="databases" className="platform-section" aria-labelledby="databases-title">
-            <div className="platform-section-head"><h2 id="databases-title">Databases</h2><p>Entity list, counts, schema + data.</p></div>
+            <div className="platform-section-head"><h2 id="databases-title">Databases</h2><p>Entity list, counts, schema + data. UML view maps every connection, table and reference - including document databases.</p></div>
             <div className="platform-admin-selected">Database: <strong>{selectedDb}</strong> · Tenant: <strong>{selectedTenant}</strong></div>
             <div className="platform-admin-view-toggle" role="tablist" aria-label="Database view">
               <button type="button" className={schemaView === 'tables' ? 'active' : ''} onClick={() => setSchemaView('tables')}>Tables</button>
@@ -731,9 +568,21 @@ export default function PlatformAdminConsolePage() {
             {entitiesQ.isLoading ? <Skeleton rows={5} />
               : entitiesQ.error ? <div className="platform-error">{describeAdminError(entitiesQ.error, mfaStatusQ.data, 'Entities')}</div>
               : schemaView === 'uml' ? (
-                relationshipsQ.isLoading ? <Skeleton rows={8} />
-                : relationshipsQ.error ? <div className="platform-error">{describeAdminError(relationshipsQ.error, mfaStatusQ.data, 'Relationships')}</div>
-                : <UmlDiagram entities={relationshipsQ.data?.entities ?? []} relationships={relationshipsQ.data?.relationships ?? []} onSelect={setEntity} />
+                graphQ.isLoading ? <Skeleton rows={8} />
+                : graphQ.error ? (
+                  <div className="platform-error">
+                    {describeAdminError(graphQ.error, mfaStatusQ.data, 'Schema graph')}
+                    <button type="button" className="sg-btn" style={{ marginLeft: 8 }} onClick={() => graphQ.refetch()}>Retry</button>
+                  </div>
+                )
+                : (
+                  <SchemaGraph
+                    data={graphQ.data ?? { entities: [], relationships: [] }}
+                    onOpenEntity={(name) => setEntity(name)}
+                    onRefresh={() => { void graphQ.refetch() }}
+                    refreshing={graphQ.isFetching}
+                  />
+                )
               )
               : filteredEntities.length === 0 ? <div className="platform-empty">No entities.</div>
               : (
