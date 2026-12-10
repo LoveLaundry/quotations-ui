@@ -35,6 +35,7 @@ import {
  keypadKey,
  normaliseMeta,
  parsePosNotes,
+ sumLines,
  validateDraft,
  withAudit,
  type PosBillView,
@@ -158,7 +159,8 @@ export default function PosPage() {
  const amount = entryNumber(raw)
  setEntry((current) => ({ ...current, [keyId]: raw }))
  setDraft((current) => {
- if (field.kind !== 'amountPaid' && !field.lineId) return current
+ const needsLine = field.kind === 'quantity' || field.kind === 'unitPrice' || field.kind === 'lineDiscount'
+ if (needsLine && !field.lineId) return current
  const lines = current.lines.map((line) => {
  if (line.id !== field.lineId) return line
  if (field.kind === 'quantity') {
@@ -179,7 +181,7 @@ export default function PosPage() {
  })
 
  if (field.kind === 'discount') {
- return { ...current, discount: Math.min(amount, lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0)) }
+ return { ...current, discount: Math.min(amount, sumLines(current.lines)) }
  }
  if (field.kind === 'extraCharges') return { ...current, extraCharges: amount }
  if (field.kind === 'amountPaid') return { ...current, amountPaid: amount }

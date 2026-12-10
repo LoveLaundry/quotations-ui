@@ -102,13 +102,17 @@ export function PosBillingPanel({
  <strong>{formatRs(totals.total)}</strong>
  </div>
 
+ <div className="pos-total-row pos-total-row--info">
+ <span>Paid to date</span>
+ <span>{formatRs(totals.paid)}</span>
+ </div>
  <button
  type="button"
  className={`pos-total-row pos-total-row--button ${field.kind === 'amountPaid' ? 'is-active' : ''}`}
  onClick={() => onFocusField({ kind: 'amountPaid' }, draft.amountPaid)}
  >
- <span>Amount paid</span>
- <span>{formatRs(totals.paid)}</span>
+ <span>This payment</span>
+ <span>{formatRs(draft.amountPaid)}</span>
  </button>
  <div className="pos-total-row pos-total-row--balance">
  <span>Balance due</span>
@@ -166,7 +170,7 @@ export function PosBillingPanel({
  type="button"
  size="sm"
  variant="secondary"
- onClick={() => onSetAmountPaid(Math.max(0, totals.balance || totals.total))}
+ onClick={() => onSetAmountPaid(totals.balance)}
  >
  Pay in full
  </Button>
