@@ -288,6 +288,13 @@ export default function PosPage() {
  }
  }
 
+ const linkQuotation = (quotation: Quotation | null) => {
+ setDraft((current) => ({
+ ...current,
+ quotationId: quotation ? String(quotation.id) : undefined,
+ }))
+ }
+
  const loadQuotation = (quotation: Quotation) => {
  const lines = (quotation.line_items ?? []).map((item, index) => ({
  ...emptyLine(`quote-${Date.now()}-${index}`),
@@ -659,6 +666,7 @@ export default function PosPage() {
  onCreateCustomer={(payload) => void createCustomer(payload)}
  creatingCustomer={customerMut.isPending}
  onLoadQuotation={loadQuotation}
+ onLinkQuotation={linkQuotation}
  onProcessingChange={changeProcessing}
  onSaveWorkStatus={() => void saveWorkStatus()}
  workPending={updateMut.isPending}

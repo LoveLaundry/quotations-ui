@@ -51,6 +51,7 @@ interface PosOrderWorkspaceProps {
  onCreateCustomer: (payload: Record<string, unknown>) => void
  creatingCustomer: boolean
  onLoadQuotation: (quotation: Quotation) => void
+ onLinkQuotation: (quotation: Quotation | null) => void
  onProcessingChange: (status: ProcessingStatus) => void
  onSaveWorkStatus: () => void
  workPending: boolean
@@ -83,6 +84,7 @@ export function PosOrderWorkspace({
  onCreateCustomer,
  creatingCustomer,
  onLoadQuotation,
+ onLinkQuotation,
  onProcessingChange,
  onSaveWorkStatus,
  workPending,
@@ -604,6 +606,39 @@ export function PosOrderWorkspace({
  placeholder="Fold separately, call before collection…"
  />
  </label>
+
+ <div className="pos-link-quotation">
+ <span className="pos-mini-label">Linked quotation</span>
+ <div className="pos-link-quotation__row">
+ <select
+ className="pos-input pos-select"
+ value={draft.quotationId ?? ''}
+ onChange={(event) => {
+ const found = quotations.find((quotation) => String(quotation.id) === event.target.value)
+ onLinkQuotation(found ?? null)
+ }}
+ aria-label="Link a quotation to this order"
+ >
+ <option value="">No quotation linked</option>
+ {quotations.map((quotation) => (
+ <option key={quotation.id} value={String(quotation.id)}>
+ {quotation.quotation_title || `Quotation ${quotation.id}`}
+ {quotation.client_name ? ` — ${quotation.client_name}` : ''}
+ </option>
+ ))}
+ </select>
+ {draft.quotationId ? (
+ <Button type="button" size="xs" variant="ghost" onClick={() => onLinkQuotation(null)}>
+ <X size={13} aria-hidden="true" /> Unlink
+ </Button>
+ ) : null}
+ </div>
+ <p className="pos-hint">
+ {draft.quotationId
+ ? 'This order is linked to the selected quotation; the link is saved with the bill.'
+ : 'Link a quotation to keep POS billing traceable to the agreed prices.'}
+ </p>
+ </div>
 
  <div className="pos-status-grid" aria-label="Independent order statuses">
  <div><span>Laundry processing</span><strong>{PROCESSING_LABELS[processing]}</strong></div>

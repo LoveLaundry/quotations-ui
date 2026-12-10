@@ -2167,3 +2167,23 @@ textarea.pos-input {
 .pos-catalog-check input {
   accent-color: var(--pos-brand, #2563eb);
 }
+
+/* ── Quotation linking ───────────────────────────────────────────────────── */
+.pos-link-quotation {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border, #d8dce3);
+}
+
+.pos-link-quotation__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pos-link-quotation__row .pos-select {
+  flex: 1;
+  min-width: 0;
+}
