@@ -1,6 +1,8 @@
 import { customersApi, itemsApi } from '../../management/api/management-api'
 import { shopBillService } from '../../shop-bills/services/shop-bill.service'
 import { quotationService } from '../../quotations/services/quotation.service'
+import { hotelRegistry, shopRegistry, entityId } from '../../platform/services/entity-registry.service'
+import type { RegistryEntity } from '../../platform/services/entity-registry.service'
 import type { ShopBill, ShopBillCreate, ShopBillPayment } from '../../../types/shop-bill'
 import type { Quotation } from '../../../types/quotation'
 import type { PosCatalogItem, PosCustomer, PosRate } from '../types'
@@ -122,6 +124,29 @@ export const posService = {
 
  async quotations(): Promise<Quotation[]> {
  return quotationService.listQuotations()
+ },
+
+ async portalEntities(): Promise<{
+ hotels: Array<{ id: string; name: string }>
+ shops: Array<{ id: string; name: string }>
+ }> {
+ const toOption = (row: RegistryEntity) => ({ id: entityId(row), name: row.name || entityId(row) })
+ const [hotels, shops] = await Promise.all([
+ hotelRegistry.list({ limit: 200 }).catch(() => ({ items: [] as RegistryEntity[] })),
+ shopRegistry.list({ limit: 200 }).catch(() => ({ items: [] as RegistryEntity[] })),
+ ])
+ const hotelItems = Array.isArray((hotels as any)?.items) ? (hotels as any).items : Array.isArray(hotels) ? hotels : []
+ const shopItems = Array.isArray((shops as any)?.items) ? (shops as any).items : Array.isArray(shops) ? shops : []
+ return { hotels: hotelItems.map(toOption), shops: shopItems.map(toOption) }
+ },
+
+ linkQuotationHotel(quotationId: string, hotelId: string | null): Promise<Quotation> {
+ return quotationService.linkHotel(quotationId, hotelId)
+ },
+
+ async linkQuotationShop(quotationId: string, shopId: string | null): Promise<Quotation> {
+ // Shop linkage is a native quotation field; the PATCH endpoint merges it.
+ return quotationService.updateQuotation(quotationId, { shop_id: shopId ?? undefined } as any)
  },
 
  bills(params: { limit?: number } = {}): Promise<PosBillList> {

@@ -52,6 +52,10 @@ interface PosOrderWorkspaceProps {
  creatingCustomer: boolean
  onLoadQuotation: (quotation: Quotation) => void
  onLinkQuotation: (quotation: Quotation | null) => void
+ portalEntities?: { hotels: Array<{ id: string; name: string }>; shops: Array<{ id: string; name: string }> }
+ linkedQuotation?: Quotation | null
+ onLinkQuotationEntity?: (kind: 'hotel' | 'shop', entityId: string) => void
+ entityLinkPending?: boolean
  onProcessingChange: (status: ProcessingStatus) => void
  onSaveWorkStatus: () => void
  workPending: boolean
@@ -85,6 +89,10 @@ export function PosOrderWorkspace({
  creatingCustomer,
  onLoadQuotation,
  onLinkQuotation,
+ portalEntities,
+ linkedQuotation,
+ onLinkQuotationEntity,
+ entityLinkPending = false,
  onProcessingChange,
  onSaveWorkStatus,
  workPending,
@@ -638,6 +646,40 @@ export function PosOrderWorkspace({
  ? 'This order is linked to the selected quotation; the link is saved with the bill.'
  : 'Link a quotation to keep POS billing traceable to the agreed prices.'}
  </p>
+ {draft.quotationId && portalEntities && onLinkQuotationEntity ? (
+ <div className="pos-link-entities">
+ <label>
+ <span>Hotel</span>
+ <select
+ className="pos-input pos-select"
+ value={linkedQuotation?.hotel_id ?? ''}
+ disabled={entityLinkPending}
+ onChange={(event) => onLinkQuotationEntity('hotel', event.target.value)}
+ aria-label="Link quotation to a hotel"
+ >
+ <option value="">No hotel linked</option>
+ {portalEntities.hotels.map((hotel) => (
+ <option key={hotel.id} value={hotel.id}>{hotel.name}</option>
+ ))}
+ </select>
+ </label>
+ <label>
+ <span>Shop</span>
+ <select
+ className="pos-input pos-select"
+ value={linkedQuotation?.shop_id ?? ''}
+ disabled={entityLinkPending}
+ onChange={(event) => onLinkQuotationEntity('shop', event.target.value)}
+ aria-label="Link quotation to a shop"
+ >
+ <option value="">No shop linked</option>
+ {portalEntities.shops.map((shop) => (
+ <option key={shop.id} value={shop.id}>{shop.name}</option>
+ ))}
+ </select>
+ </label>
+ </div>
+ ) : null}
  </div>
 
  <div className="pos-status-grid" aria-label="Independent order statuses">

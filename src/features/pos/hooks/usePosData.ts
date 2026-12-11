@@ -47,6 +47,29 @@ export function usePosQuotations() {
  })
 }
 
+export function usePosEntities() {
+ return useQuery({
+ queryKey: [...posKeys.all, 'entities'],
+ queryFn: () => posService.portalEntities(),
+ staleTime: 60_000,
+ })
+}
+
+export function usePosLinkQuotationEntity() {
+ const qc = useQueryClient()
+ return useMutation({
+ mutationFn: ({ quotationId, kind, entityId }: { quotationId: string; kind: 'hotel' | 'shop'; entityId: string | null }) =>
+ kind === 'hotel'
+ ? posService.linkQuotationHotel(quotationId, entityId)
+ : posService.linkQuotationShop(quotationId, entityId),
+ onSuccess: () => {
+ qc.invalidateQueries({ queryKey: posKeys.quotations() })
+ toast.success('Quotation entity link saved')
+ },
+ onError: (error: Error) => toast.error(error.message || 'Could not link the quotation entity'),
+ })
+}
+
 export function usePosBills() {
  return useQuery({
  queryKey: posKeys.bills(),

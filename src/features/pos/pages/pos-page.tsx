@@ -16,7 +16,9 @@ import {
  usePosCreateCustomer,
  usePosCustomerRates,
  usePosCustomers,
+ usePosEntities,
  usePosItems,
+ usePosLinkQuotationEntity,
  usePosPaymentHistory,
  usePosQuotations,
  usePosRecordPayment,
@@ -119,6 +121,8 @@ export default function PosPage() {
  const { data: items = [], isLoading: catalogLoading } = usePosItems()
  const { data: rates = [] } = usePosCustomerRates(draft.customerId)
  const { data: quotations = [] } = usePosQuotations()
+ const { data: portalEntities } = usePosEntities()
+ const entityLinkMut = usePosLinkQuotationEntity()
  const { data: billList, isLoading: billsLoading, error: billsError } = usePosBills()
  const { data: paymentHistoryData } = usePosPaymentHistory(lastSaved?.id)
 
@@ -293,6 +297,15 @@ export default function PosPage() {
  ...current,
  quotationId: quotation ? String(quotation.id) : undefined,
  }))
+ }
+
+ const linkQuotationEntity = (kind: 'hotel' | 'shop', entityIdValue: string) => {
+ if (!draft.quotationId) return
+ void entityLinkMut.mutateAsync({
+ quotationId: String(draft.quotationId),
+ kind,
+ entityId: entityIdValue || null,
+ }).catch(() => {})
  }
 
  const loadQuotation = (quotation: Quotation) => {
@@ -667,6 +680,10 @@ export default function PosPage() {
  creatingCustomer={customerMut.isPending}
  onLoadQuotation={loadQuotation}
  onLinkQuotation={linkQuotation}
+ portalEntities={portalEntities}
+ linkedQuotation={quotations.find((quotation) => String(quotation.id) === String(draft.quotationId))}
+ onLinkQuotationEntity={linkQuotationEntity}
+ entityLinkPending={entityLinkMut.isPending}
  onProcessingChange={changeProcessing}
  onSaveWorkStatus={() => void saveWorkStatus()}
  workPending={updateMut.isPending}
