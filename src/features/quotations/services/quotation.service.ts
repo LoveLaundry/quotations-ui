@@ -69,6 +69,16 @@ async function linkHotel(
  )
 }
 
+async function linkLaundry(id: string | number, laundryId: string): Promise<Quotation> {
+ return guarded<Quotation>(
+ api.patch(
+ `/quotations/${id}/link-laundry`,
+ { laundry_id: laundryId },
+ { timeout: API_TIMEOUT_MS },
+ ),
+ )
+}
+
 async function getQuotation(id: string): Promise<Quotation> {
  return guarded<Quotation>(api.get(`/quotations/${id}`, { timeout: API_TIMEOUT_MS }))
 }
@@ -128,6 +138,7 @@ export const quotationService = {
  createQuotation,
  updateQuotation,
  linkHotel,
+ linkLaundry,
  deleteQuotation,
  advanceStatus,
  createTags,

@@ -129,15 +129,15 @@ export default function PlatformHierarchyPage() {
  laundryId?: string
  }) => {
  if (linkTargetKind === 'laundry') {
- return quotationService.updateQuotation(String(quotationId), {
- laundry_id: laundryId,
- } as any)
+ return quotationService.linkLaundry(String(quotationId), String(laundryId))
  }
  return quotationService.linkHotel(quotationId, hotelId, laundryId)
  },
  onSuccess: (updated) => {
  toast.success(
- updated.hotel_id
+ linkTargetKind === 'laundry'
+ ? `Quotation assigned to laundry: ${updated.client_name}`
+ : updated.hotel_id
  ? `Quotation linked to hotel: ${updated.client_name}`
  : 'Quotation unlinked from hotel',
  )
