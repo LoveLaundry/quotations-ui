@@ -127,3 +127,7 @@ This document mirrors `src/features/feature-pack/manifest.ts`. Every entry is a 
   Node 20.16 is below Vite 8's recommended 20.19+, which produces an engine warning only.
 - **Shared theme source:** the hotel and shop portals now import the same `ll-theme.tsx`
   and `ll-design-tokens.css` files from this app, so all three frontends stay visually aligned.
+
+## Phase 5 note — shared API client
+
+No new user-facing features were added in this pass. The API layer (`src/api/api.ts`, `auth-api.ts`, `bills-api.ts`, `workers-api.ts`, `management-api.ts`, `interceptors.ts`) was refactored onto the vendored `ll_web` `createApiClient` factory and shared `normalizeError`/`extractResponseMessage`, the same client used by hotel-app and shop-app. Behaviour is unchanged; `tsc`, vitest and `vite build` pass on this checkout.
