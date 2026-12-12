@@ -1,33 +1,20 @@
 import type { AxiosError, AxiosInstance } from 'axios'
 import { withNestedItems } from '../lib/api-normalise'
 import { getActiveToken, isTokenExpired, notifySessionExpired } from '../lib/auth-token'
+import { extractResponseMessage as sharedExtractResponseMessage } from '../ll_web'
 
 /**
  * Reduce any thrown value to a human-readable message.
  *
- * FastAPI reports validation problems as a `detail` that is sometimes a string
- * and sometimes an array of objects. Rendering the latter directly produces
- * "[object Object]" in the UI, so it is serialised here instead.
+ * Delegates to the shared normalizer (ll_web): FastAPI reports validation
+ * problems as a `detail` that is sometimes a string and sometimes an array of
+ * objects, and rendering the latter directly produces "[object Object]".
  *
  * Exported for clients that must normalize messages without running the
  * session-expiry path.
  */
 export function extractResponseMessage(err: unknown): string {
-  const detail = (err as AxiosError | undefined)?.response?.data as
-    | { detail?: unknown }
-    | undefined
-  const value = detail?.detail
-  if (typeof value === 'string' && value.trim()) return value
-  if (value && typeof value === 'object') {
-    try {
-      const serialized = JSON.stringify(value)
-      if (serialized && serialized !== '{}') return serialized
-    } catch {
-      /* ignore */
-    }
-  }
-  if (err instanceof Error && err.message) return err.message
-  return 'Request failed'
+  return sharedExtractResponseMessage(err) || 'Request failed'
 }
 
 function extractMessage(err: AxiosError): string {
