@@ -156,7 +156,7 @@ export function ErrorState({
  <div
  role="alert"
  className={cn(
- 'flex flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 py-8 text-center shadow-[var(--shadow-xs)]',
+ 'flex flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 py-8 text-center',
  className,
  )}
  >

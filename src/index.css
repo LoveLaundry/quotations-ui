@@ -415,8 +415,8 @@
   --surface-hover: color-mix(in srgb, var(--ll-blue) 6%, var(--ll-white));
   --surface-sunken: color-mix(in srgb, var(--ll-black) 2%, var(--ll-white));
 
-  --border: color-mix(in srgb, var(--ll-black) 14%, var(--ll-white));
-  --border-2: color-mix(in srgb, var(--ll-black) 24%, var(--ll-white));
+  --border: color-mix(in srgb, var(--ll-black) 8%, var(--ll-white));
+  --border-2: color-mix(in srgb, var(--ll-black) 18%, var(--ll-white));
   --border-strong: color-mix(in srgb, var(--ll-black) 42%, var(--ll-white));
 
   --text-primary: var(--ll-black);

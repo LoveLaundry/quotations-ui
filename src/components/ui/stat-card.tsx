@@ -102,9 +102,9 @@ export function StatCard({
  : undefined
  }
  className={cn(
- 'stat-card glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-xs)] sm:px-4 sm:py-3.5',
+ 'stat-card glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 sm:px-4 sm:py-3.5',
  clickable &&
- 'card-interactive pressable lift cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1',
+ 'card-interactive pressable lift cursor-pointer transition-shadow duration-200 hover:shadow-[var(--shadow-sm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1',
  className,
  )}
  >
@@ -183,7 +183,7 @@ export function StatCardSkeleton({ count = 5 }: { count?: number }) {
  {Array.from({ length: count }).map((_, i) => (
  <div
  key={i}
- className="stat-card glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-xs)] sm:px-4 sm:py-3.5"
+ className="stat-card glass-card scroll-reveal min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 sm:px-4 sm:py-3.5"
  >
  <Skeleton className="h-3.5 w-1/2" />
  <Skeleton className="mt-1 h-6 w-3/4" />
