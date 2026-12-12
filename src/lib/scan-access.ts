@@ -10,6 +10,8 @@ export type ScanSide = 'hotel' | 'laundry' | 'platform' | 'unknown'
 export const SCAN_ACTION_VALUES = [
   'collect',
   'linen_out',
+  'confirm_receipt',
+  'restock',
   'receive',
   'start_wash',
   'complete_wash',
@@ -28,6 +30,7 @@ export type ScanAction = (typeof SCAN_ACTION_VALUES)[number]
 export const HOTEL_SIDE_ACTIONS: readonly ScanAction[] = [
   'collect',
   'linen_out',
+  'confirm_receipt',
   'mark_missing',
   'mark_damaged',
 ]
@@ -40,6 +43,7 @@ export const LAUNDRY_SIDE_ACTIONS: readonly ScanAction[] = [
   'press',
   'ready',
   'deliver',
+  'restock',
   'retire',
   'mark_missing',
   'mark_damaged',

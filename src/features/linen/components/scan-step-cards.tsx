@@ -15,6 +15,7 @@ import {
  Sparkles,
  TriangleAlert,
  Truck,
+ Undo2,
  WashingMachine,
  Wind,
  type LucideIcon,
@@ -33,6 +34,8 @@ const EASE = [0.16, 1, 0.3, 1] as const
 const ACTION_ICONS: Record<string, LucideIcon> = {
  collect: PackageOpen,
  linen_out: PackageOpen,
+ confirm_receipt: PackageCheck,
+ restock: Undo2,
  receive: PackageCheck,
  start_wash: WashingMachine,
  complete_wash: Droplets,
