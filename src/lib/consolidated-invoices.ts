@@ -17,6 +17,8 @@ export interface ConsolidatedInvoiceRecord {
   id: string
   invoiceNo: string
   createdAt: string
+  /** Set when the invoice is soft-deleted; the record is kept for audit. */
+  deletedAt?: string
   dateFrom: string
   dateTo: string
   bills: ConsolidatedInvoiceBill[]
@@ -43,7 +45,8 @@ const isRecord = (value: unknown): value is ConsolidatedInvoiceRecord => {
   if (!value || typeof value !== 'object') return false
   const r = value as Partial<ConsolidatedInvoiceRecord>
   return typeof r.id === 'string' && typeof r.invoiceNo === 'string' &&
-    typeof r.createdAt === 'string' && Array.isArray(r.bills)
+    typeof r.createdAt === 'string' && Array.isArray(r.bills) &&
+    (r.deletedAt === undefined || typeof r.deletedAt === 'string')
 }
 
 function readAll(): ConsolidatedInvoiceRecord[] {
@@ -58,25 +61,52 @@ function readAll(): ConsolidatedInvoiceRecord[] {
   }
 }
 
-/** Newest first. */
-export function listConsolidatedInvoices(): ConsolidatedInvoiceRecord[] {
-  return readAll().sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-}
-
-export function getConsolidatedInvoice(id: string): ConsolidatedInvoiceRecord | undefined {
-  return readAll().find(r => r.id === id)
-}
-
-export function saveConsolidatedInvoice(record: ConsolidatedInvoiceRecord): void {
-  const existing = readAll().filter(r => r.id !== record.id)
-  existing.push(record)
+function writeAll(records: ConsolidatedInvoiceRecord[]): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(existing))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records))
     window.dispatchEvent(new Event('lovelaundry:consolidated-invoices'))
   } catch {
     // Browser storage can be unavailable (private mode / quota). Printing must
     // still work when the record cannot be kept.
   }
+}
+
+/** Newest first, including soft-deleted records. */
+export function listAllConsolidatedInvoices(): ConsolidatedInvoiceRecord[] {
+  return readAll().sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
+
+/** Newest first. */
+export function listConsolidatedInvoices(): ConsolidatedInvoiceRecord[] {
+  return listAllConsolidatedInvoices().filter(r => !r.deletedAt)
+}
+
+export function getConsolidatedInvoice(id: string): ConsolidatedInvoiceRecord | undefined {
+  return readAll().find(r => r.id === id && !r.deletedAt)
+}
+
+export function saveConsolidatedInvoice(record: ConsolidatedInvoiceRecord): void {
+  const existing = readAll().filter(r => r.id !== record.id)
+  existing.push(record)
+  writeAll(existing)
+}
+
+export function softDeleteConsolidatedInvoice(id: string): ConsolidatedInvoiceRecord | undefined {
+  const records = readAll()
+  const record = records.find(r => r.id === id && !r.deletedAt)
+  if (!record) return undefined
+  const deleted: ConsolidatedInvoiceRecord = { ...record, deletedAt: new Date().toISOString() }
+  writeAll(records.map(r => (r.id === id ? deleted : r)))
+  return deleted
+}
+
+export function restoreConsolidatedInvoice(id: string): ConsolidatedInvoiceRecord | undefined {
+  const records = readAll()
+  const record = records.find(r => r.id === id && r.deletedAt)
+  if (!record) return undefined
+  const restored: ConsolidatedInvoiceRecord = { ...record, deletedAt: undefined }
+  writeAll(records.map(r => (r.id === id ? restored : r)))
+  return restored
 }
 
 export function totalOf(record: ConsolidatedInvoiceRecord): number {

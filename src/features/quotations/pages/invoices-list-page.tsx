@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FileText, Plus, Search } from 'lucide-react'
+import { FileText, Plus, Search, Trash2 } from 'lucide-react'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
 import { Button } from '../../../components/ui/button'
+import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { formatDate } from '../../../lib/utils'
 import {
   customersOf,
   listConsolidatedInvoices,
   saveConsolidatedInvoice,
+  softDeleteConsolidatedInvoice,
   type ConsolidatedInvoiceRecord,
 } from '../../../lib/consolidated-invoices'
 import { billService } from '../services/bill.service'
@@ -46,6 +48,7 @@ async function refreshRecord(record: ConsolidatedInvoiceRecord): Promise<Consoli
 export default function InvoicesListPage() {
   const [records, setRecords] = useState<ConsolidatedInvoiceRecord[]>(() => listConsolidatedInvoices())
   const [query, setQuery] = useState('')
+  const [deleting, setDeleting] = useState<ConsolidatedInvoiceRecord | null>(null)
 
   useEffect(() => {
     const refresh = () => setRecords(listConsolidatedInvoices())
@@ -71,6 +74,13 @@ export default function InvoicesListPage() {
     })()
     return () => { cancelled = true }
   }, [])
+
+  const confirmDelete = () => {
+    if (!deleting) return
+    softDeleteConsolidatedInvoice(deleting.id)
+    setRecords(listConsolidatedInvoices())
+    setDeleting(null)
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -153,7 +163,7 @@ export default function InvoicesListPage() {
                   <th className="px-4 py-3 font-semibold">Customers</th>
                   <th className="px-4 py-3 text-right font-semibold">Bills</th>
                   <th className="px-4 py-3 text-right font-semibold">Outstanding</th>
-                  <th className="px-4 py-3 text-right font-semibold">Open</th>
+                  <th className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -166,12 +176,22 @@ export default function InvoicesListPage() {
                     <td className="px-4 py-3 text-right text-[var(--text-secondary)]">{record.bills.length}</td>
                     <td className="px-4 py-3 text-right font-bold text-[var(--danger-deep)]">{money(record.totalOutstanding)}</td>
                     <td className="px-4 py-3 text-right">
-                      <Link
-                        to={`/invoices/${record.id}`}
-                        className="inline-flex rounded-md border border-[var(--border)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--danger-deep)] hover:text-[var(--danger-deep)]"
-                      >
-                        View / Print
-                      </Link>
+                      <div className="flex items-center justify-end gap-2">
+                        <Link
+                          to={`/invoices/${record.id}`}
+                          className="inline-flex rounded-md border border-[var(--border)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--danger-deep)] hover:text-[var(--danger-deep)]"
+                        >
+                          View / Print
+                        </Link>
+                        <Button
+                          variant="danger-ghost"
+                          size="xs"
+                          onClick={() => setDeleting(record)}
+                          aria-label={`Delete ${record.invoiceNo}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -180,6 +200,15 @@ export default function InvoicesListPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onCancel={() => setDeleting(null)}
+        onConfirm={confirmDelete}
+        title={deleting ? `Delete ${deleting.invoiceNo}?` : 'Delete invoice?'}
+        description="The invoice will be hidden and its bills can be included in a new consolidated invoice."
+        confirmLabel="Delete invoice"
+      />
     </div>
   )
 }
