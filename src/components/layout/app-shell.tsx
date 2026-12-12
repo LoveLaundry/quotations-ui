@@ -80,6 +80,7 @@ const pageTitles: Record<string, string> = {
  '/management/company-settings': 'Company Settings',
  '/management/payments': 'Payments',
  '/management/reports': 'Management Reports',
+ '/management/daily-records': 'Daily Records (A3)',
  '/ai-insights': 'AI Insights',
  '/reports-backup': 'Reports & Backup',
  '/hotel-linen-flow': 'Hotel Linen Flow',

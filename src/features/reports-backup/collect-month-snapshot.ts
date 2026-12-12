@@ -4,7 +4,7 @@ import {
  employeesApi,
  salaryApi,
  mgmtApi,
-} from '../management/api/mgmt-api'
+} from '../management/api/management-api'
 import billsApi from '../../api/bills-api'
 import {
  arrayRows,

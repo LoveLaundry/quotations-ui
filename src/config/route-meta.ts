@@ -115,6 +115,7 @@ export const ROUTES: RouteMeta[] = [
   { path: '/management/attendance-log', title: 'Log Attendance — All Staff', navLabel: 'Log Attendance', group: 'Management', icon: 'CalendarPlus', keywords: 'log staff attendance', adminOnly: true, guarded: true },
   { path: '/management/company-settings', title: 'Company Settings', navLabel: 'Company Settings', group: 'Management', icon: 'GearSix', keywords: 'company settings', adminOnly: true, guarded: true },
   { path: '/management/reports', title: 'Management Reports', navLabel: 'Management Reports', group: 'Management', icon: 'ChartBar', keywords: 'management payroll reports', adminOnly: true, guarded: true },
+  { path: '/management/daily-records', title: 'Daily Records (A3)', navLabel: 'Daily Records', group: 'Management', icon: 'FileText', keywords: 'daily records a3 report vehicle log remarks print', adminOnly: true, guarded: true },
 
   // ── Analytics ───────────────────────────────────────────────────────────────
   { path: '/reports', title: 'Reports', navLabel: 'Reports', group: 'Analytics', icon: 'ChartBar', keywords: 'reports export sales', permissions: ['view_reports'] },

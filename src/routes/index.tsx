@@ -117,6 +117,7 @@ const ManagementEmployees = lazy(() => import('../features/management/pages/mana
 const ManagementTransactions = lazy(() => import('../features/management/pages/management-transactions'))
 const ManagementPayments = lazy(() => import('../features/management/pages/management-payments'))
 const ManagementReports = lazy(() => import('../features/management/pages/management-reports'))
+const DailyRecordsPage = lazy(() => import('../features/daily-records/daily-records-page'))
 const SalarySlipPage = lazy(() => import('../features/management/pages/salary-slip-page'))
 const SalaryHistoryPage = lazy(() => import('../features/management/pages/salary-history-page'))
 const AdvancesPage = lazy(() => import('../features/management/pages/advances-page'))
@@ -265,6 +266,7 @@ export const router = createBrowserRouter([
               { path: 'management/attendance-log', element: <AttendanceLogPage /> },
               { path: 'management/company-settings', element: <CompanySettingsPage /> },
               { path: 'management/reports', element: <ManagementReports /> },
+              { path: 'management/daily-records', element: <DailyRecordsPage /> },
             ],
           },
 
