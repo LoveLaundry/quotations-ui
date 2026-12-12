@@ -1,4 +1,16 @@
+name: quotations-ui
+
 services:
-  app:
+  quotations-ui:
     build: .
+    image: lovelaundry-web:latest
+    container_name: quotations-ui
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8082}:80"
     restart: unless-stopped
+    networks:
+      - lovelaundry
+
+networks:
+  lovelaundry:
+    name: lovelaundry
