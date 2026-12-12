@@ -7,7 +7,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { billService } from '../services/bill.service'
@@ -134,18 +134,14 @@ export default function StatementPage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div>
- <Breadcrumb
- items={[
+ <PageHeader
+ title="Client Statement"
+ subtitle="Chronological money and quantity movements for one client"
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Client Statement' },
  ]}
  />
- <h1 className="text-dashboard-title mt-1">Client Statement</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- Chronological money and quantity movements for one client
- </p>
- </div>
 
  <Card>
  <CardContent className="pt-4">

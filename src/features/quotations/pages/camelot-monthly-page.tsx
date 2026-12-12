@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, FileSpreadsheet, Printer, RotateCcw } from 'lucide-react'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { ArrowLeft, Printer, RotateCcw } from 'lucide-react'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Button } from '../../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Input } from '../../../components/ui/input'
@@ -119,24 +119,16 @@ export default function CamelotMonthlyPage() {
  }
  `}</style>
 
- <div className="no-print flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
- <div>
- <Breadcrumb
- items={[
+ <div className="no-print">
+ <PageHeader
+ title="Camelot Monthly Summary"
+ subtitle="Enter monthly quantities by hand. Totals and value update as you type — no workbook grid, no prefilled days."
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Camelot Template', href: '/price-lists/camelot-2026' },
  { label: 'Monthly Summary' },
  ]}
- />
- <div className="mt-2 flex items-center gap-2">
- <FileSpreadsheet className="h-5 w-5 text-[var(--danger-text)]" aria-hidden />
- <h1 className="text-dashboard-title">Camelot Monthly Summary</h1>
- </div>
- <p className="mt-0.5 text-[13px] text-[var(--text-faint)]">
- Enter monthly quantities by hand. Totals and value update as you type — no workbook
- grid, no prefilled days.
- </p>
- </div>
+ actions={
  <div className="flex flex-wrap gap-2 shrink-0">
  <Link to="/price-lists/camelot-2026">
  <Button variant="secondary">
@@ -150,6 +142,8 @@ export default function CamelotMonthlyPage() {
  <Printer className="h-3.5 w-3.5" /> Print summary
  </Button>
  </div>
+ }
+ />
  </div>
 
  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

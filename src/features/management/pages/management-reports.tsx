@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { TableEmptyRow } from '../../../components/ui/empty-state'
+import { PageHeader } from '../../../components/ui/page-header'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { reportsApi, customersApi } from '../api/management-api'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
@@ -416,7 +417,7 @@ export default function ManagementReports() {
 
  return (
  <div className="space-y-4">
- <h1 className="text-2xl font-bold">Reports</h1>
+ <PageHeader title="Reports" />
 
  <div className="flex gap-2 flex-wrap">
  {[

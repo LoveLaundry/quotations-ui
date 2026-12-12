@@ -4,6 +4,8 @@ import { extraWorkApi, employeesApi } from '../api/management-api'
 import { toast } from 'sonner'
 import { Plus, X, Trash2, Tag, Zap } from 'lucide-react'
 import { TableEmptyRow } from '../../../components/ui/empty-state'
+import { PageHeader } from '../../../components/ui/page-header'
+import { Button } from '../../../components/ui/button'
 import { Pagination } from '../../../components/ui/pagination'
 import { LoadingSpinner } from '../../../components/ui/loading-spinner'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
@@ -73,23 +75,19 @@ export default function ExtraWorkPage() {
 
  return (
  <div className="space-y-6">
- <div className="flex items-center justify-between">
- <h1 className="text-2xl font-bold">Extra Work</h1>
+ <PageHeader
+ title="Extra Work"
+ actions={
  <div className="flex gap-2">
- <button
- onClick={() => setShowRecordForm(true)}
- className="flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
- >
+ <Button onClick={() => setShowRecordForm(true)}>
  <Zap size={16} /> Add Record
- </button>
- <button
- onClick={() => setShowCatForm(true)}
- className="flex items-center gap-1.5 px-4 py-2 border rounded-lg hover:bg-[var(--surface-2)] text-sm"
- >
+ </Button>
+ <Button variant="secondary" onClick={() => setShowCatForm(true)}>
  <Plus size={16} /> Category
- </button>
+ </Button>
  </div>
- </div>
+ }
+ />
 
  <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-5 sm:p-6">
  <h2 className="font-semibold flex items-center gap-2 mb-3">

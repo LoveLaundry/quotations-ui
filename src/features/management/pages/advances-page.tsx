@@ -4,6 +4,8 @@ import { employeesApi, advancesApi } from '../api/management-api'
 import { toast } from 'sonner'
 import { Plus, X, Trash2 } from 'lucide-react'
 import { TableEmptyRow } from '../../../components/ui/empty-state'
+import { PageHeader } from '../../../components/ui/page-header'
+import { Button } from '../../../components/ui/button'
 import { Pagination } from '../../../components/ui/pagination'
 import { LoadingSpinner } from '../../../components/ui/loading-spinner'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
@@ -73,15 +75,14 @@ export default function AdvancesPage() {
 
  return (
  <div className="space-y-6">
- <div className="flex items-center justify-between">
- <h1 className="text-2xl font-bold">Salary Advances</h1>
- <button
- onClick={() => setShowForm(true)}
- className="flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
- >
+ <PageHeader
+ title="Salary Advances"
+ actions={
+ <Button onClick={() => setShowForm(true)}>
  <Plus size={16} /> Record Advance
- </button>
- </div>
+ </Button>
+ }
+ />
 
  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
  <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">

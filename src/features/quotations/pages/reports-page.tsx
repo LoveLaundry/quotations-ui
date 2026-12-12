@@ -1,6 +1,6 @@
 import { useRef, useState, type ElementType, type SyntheticEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Search, BarChart3, Users, Package, ClipboardList, Banknote, History, TrendingUp, AlertTriangle, CheckCircle, Clock, Download, Printer, ArrowRight } from 'lucide-react'
+import { Search, Users, Package, ClipboardList, Banknote, History, TrendingUp, AlertTriangle, CheckCircle, Clock, Download, Printer, ArrowRight } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useReactToPrint } from 'react-to-print'
 import { Link } from 'react-router-dom'
@@ -8,7 +8,7 @@ import { usePermissions } from '../../../hooks/usePermissions'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { reports } from '../services/reports.service'
 import { toast } from 'sonner'
 import { formatCalendarDate, formatTimestamp } from '../../../lib/time'
@@ -740,18 +740,11 @@ export default function ReportsPage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div>
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Reports' }]} />
- <div className="flex items-center gap-3 mt-1">
- <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--danger-soft)] border border-[var(--danger-border)]">
- <BarChart3 className="h-4 w-4 text-[var(--danger-text)]" />
- </div>
- <div>
- <h1 className="text-dashboard-title">Reports</h1>
- <p className="text-[13px] mt-0.5" style={{ color: 'var(--text-tertiary)' }}>Business analytics & audit trail</p>
- </div>
- </div>
- </div>
+ <PageHeader
+ title="Reports"
+ subtitle="Business analytics & audit trail"
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Reports' }]}
+ />
 
  {canViewOperationalReports && (
  <Link

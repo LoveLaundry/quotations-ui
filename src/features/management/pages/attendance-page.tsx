@@ -7,6 +7,7 @@ import { useDataGrid } from '../../../hooks/use-data-grid'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
 import { useEscape } from '../../../hooks/use-escape'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
+import { PageHeader } from '../../../components/ui/page-header'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { buildStaffSummary, type AttendanceRecord } from '../utils/attendance-summary'
 import { buildSalaryForecast } from '../utils/salary-forecast'
@@ -245,12 +246,10 @@ export default function AttendancePage() {
 
  return (
  <div className="space-y-6">
- <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
- <div>
- <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Attendance Entry</h1>
- <p className="text-[13px] text-[var(--text-muted)] mt-1">Track daily attendance, leave and overtime by employee or across the whole staff.</p>
- </div>
- </div>
+ <PageHeader
+ title="Attendance Entry"
+ subtitle="Track daily attendance, leave and overtime by employee or across the whole staff."
+ />
 
  {/* Summary card */}
  {summary && (

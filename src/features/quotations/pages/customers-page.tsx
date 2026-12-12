@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Users, FileText, ClipboardCheck, Truck, Banknote, Search, ShoppingBag } from 'lucide-react'
+import { FileText, ClipboardCheck, Truck, Banknote, Search, ShoppingBag } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '../../../components/ui/button'
+import { PageHeader } from '../../../components/ui/page-header'
+import { Input } from '../../../components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { formatDate } from '../../../lib/utils'
 import { useQuotations } from '../hooks/useQuotations'
@@ -54,25 +56,19 @@ export default function CustomersPage() {
 
  return (
  <div className="space-y-6">
- <div>
- <h1 className="flex items-center gap-2 text-[20px] font-bold text-[var(--text-primary)]">
- <Users className="h-5 w-5 text-[var(--danger-text)]" />
- Customer 360
- </h1>
- <p className="text-[13px] text-[var(--brand-text)]">
- Unified view of a customer across quotations, gate passes, deliveries and billing.
- </p>
- </div>
-
+ <PageHeader
+ title="Customer 360"
+ subtitle="Unified view of a customer across quotations, gate passes, deliveries and billing."
+ >
  <div className="flex flex-wrap items-center gap-2">
- <div className="relative flex-1 min-w-[240px]">
+ <div className="relative min-w-[240px] flex-1">
  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-faint)]" />
- <input
+ <Input
  value={client}
  onChange={(e) => setClient(e.target.value)}
  onKeyDown={(e) => e.key === 'Enter' && matchNames[0] && setActive(matchNames[0])}
  placeholder="Search customer by name…"
- className="w-full rounded-lg border border-[var(--border)] py-2.5 pl-9 pr-3 text-[13px] outline-none focus:border-[var(--danger)]"
+ className="pl-9"
  />
  </div>
  <Button
@@ -82,6 +78,7 @@ export default function CustomersPage() {
  Lookup
  </Button>
  </div>
+ </PageHeader>
 
  {matchNames.length > 0 && !active && (
  <div className="flex flex-wrap gap-2">

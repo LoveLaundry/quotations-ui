@@ -1,12 +1,12 @@
 import { useState, useMemo, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Plus, Trash2, FileText, X, LayoutTemplate, Repeat } from 'lucide-react'
+import { Plus, Trash2, FileText, X, LayoutTemplate, Repeat } from 'lucide-react'
 import { useDataGrid } from '../../../hooks/use-data-grid'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
 import { todayISO } from '../../../lib/date'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogBody } from '../../../components/ui/dialog'
 import { useCreateShopBill, useShopBillTemplates } from '../hooks/useShopBills'
 import { useQuotations } from '../../quotations/hooks/useQuotations'
@@ -179,23 +179,21 @@ export default function CreateShopBillPage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div>
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Shop Bills', href: '/shop-bills' }, { label: 'New Bill' }]} />
- <div className="flex items-center gap-3 mt-1">
- <button onClick={() => navigate('/shop-bills')} className="p-1 rounded hover:bg-[var(--surface-3)] transition cursor-pointer">
- <ArrowLeft className="h-5 w-5 text-[var(--text-muted)]" />
- </button>
- <div className="flex-1">
- <h1 className="text-dashboard-title">New Shop Bill</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- {selectedQuotation ? `Creating bill from"${selectedQuotation.quotation_title ?? selectedQuotation.client_name}"` : 'Enter bill details manually or load from template/quotation'}
- </p>
- </div>
+ <PageHeader
+ backTo="/shop-bills"
+ title="New Shop Bill"
+ subtitle={selectedQuotation ? `Creating bill from "${selectedQuotation.quotation_title ?? selectedQuotation.client_name}"` : 'Enter bill details manually or load from template/quotation'}
+ breadcrumb={[
+ { label: 'Dashboard', href: '/' },
+ { label: 'Shop Bills', href: '/shop-bills' },
+ { label: 'New Bill' },
+ ]}
+ actions={
  <Button variant="outline" size="sm" onClick={() => setShowTemplatePicker(true)} className="gap-1.5 cursor-pointer">
  <LayoutTemplate size={14} /> Load Template
  </Button>
- </div>
- </div>
+ }
+ />
 
  <form onSubmit={handleSubmit} onKeyDown={handleFormKeyDown} className="space-y-5">
  {/* Bill Info */}

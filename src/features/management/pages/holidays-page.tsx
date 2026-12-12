@@ -4,6 +4,8 @@ import { holidaysApi } from '../api/management-api'
 import { toast } from 'sonner'
 import { Plus, X, Trash2, Calendar } from 'lucide-react'
 import { EmptyState } from '../../../components/ui/empty-state'
+import { PageHeader } from '../../../components/ui/page-header'
+import { Button } from '../../../components/ui/button'
 import { LoadingSpinner } from '../../../components/ui/loading-spinner'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
@@ -48,15 +50,14 @@ export default function HolidaysPage() {
 
  return (
  <div className="space-y-6">
- <div className="flex items-center justify-between">
- <h1 className="text-2xl font-bold">Holiday Calendar</h1>
- <button
- onClick={() => setShowForm(true)}
- className="flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
- >
+ <PageHeader
+ title="Holiday Calendar"
+ actions={
+ <Button onClick={() => setShowForm(true)}>
  <Plus size={16} /> Add Holiday
- </button>
- </div>
+ </Button>
+ }
+ />
 
  <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4">
  <div className="flex items-center gap-4">

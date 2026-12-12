@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, FileText, Printer, Trash2 } from 'lucide-react'
+import { FileText, Printer, Trash2 } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
 import { useReactToPrint } from 'react-to-print'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Button } from '../../../components/ui/button'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { EmptyState } from '../../../components/ui/empty-state'
@@ -110,7 +110,10 @@ export default function InvoiceDetailPage() {
   if (!record) {
     return (
       <div className="space-y-5">
-        <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Invoices', href: '/invoices' }, { label: 'Not found' }]} />
+        <PageHeader
+          title="Invoice not found"
+          breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Invoices', href: '/invoices' }, { label: 'Not found' }]}
+        />
         <EmptyState
           icon={<FileText className="size-[18px]" aria-hidden />}
           title="Invoice not found"
@@ -123,34 +126,32 @@ export default function InvoiceDetailPage() {
 
   return (
     <div className="space-y-5 pb-10">
-      <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
-        <div>
-          <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Invoices', href: '/invoices' }, { label: record.invoiceNo }]} />
-          <h1 className="text-dashboard-title mt-1">{record.invoiceNo}</h1>
-          <p className="text-[13px] mt-0.5" style={{ color: 'var(--text-faint)' }}>
-            Generated {formatDate(record.createdAt)} · Period {record.dateFrom || '—'} to {record.dateTo || '—'}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
-            <input
-              type="checkbox"
-              checked={includePaymentDetails}
-              onChange={(e) => setIncludePaymentDetails(e.target.checked)}
-              className="h-4 w-4 rounded border-[var(--border)]"
-            />
-            Include payment details
-          </label>
-          <div className="flex gap-2">
-            <Link to="/invoices">
-              <Button variant="secondary"><ArrowLeft className="h-4 w-4 mr-2" /> Invoices</Button>
-            </Link>
-            <Button variant="danger-ghost" onClick={() => setDeleteOpen(true)}>
-              <Trash2 className="h-4 w-4 mr-2" /> Delete
-            </Button>
-            <Button onClick={handlePrint}><Printer className="h-4 w-4 mr-2" /> Reprint</Button>
-          </div>
-        </div>
+      <div className="print:hidden">
+        <PageHeader
+          backTo="/invoices"
+          title={record.invoiceNo}
+          subtitle={`Generated ${formatDate(record.createdAt)} · Period ${record.dateFrom || '—'} to ${record.dateTo || '—'}`}
+          breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Invoices', href: '/invoices' }, { label: record.invoiceNo }]}
+          actions={
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+                <input
+                  type="checkbox"
+                  checked={includePaymentDetails}
+                  onChange={(e) => setIncludePaymentDetails(e.target.checked)}
+                  className="h-4 w-4 rounded border-[var(--border)]"
+                />
+                Include payment details
+              </label>
+              <div className="flex gap-2">
+                <Button variant="danger-ghost" onClick={() => setDeleteOpen(true)}>
+                  <Trash2 className="h-4 w-4 mr-2" /> Delete
+                </Button>
+                <Button onClick={handlePrint}><Printer className="h-4 w-4 mr-2" /> Reprint</Button>
+              </div>
+            </div>
+          }
+        />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3 print:hidden">

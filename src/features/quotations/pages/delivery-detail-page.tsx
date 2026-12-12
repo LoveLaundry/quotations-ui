@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Truck, Calendar, User, Package, Pencil, X, Check } from 'lucide-react'
+import { Truck, Calendar, User, Package, Pencil, X, Check } from 'lucide-react'
 import { Button } from '../../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { formatDate } from '../../../lib/utils'
 import { DATE_CORRECTION_REASONS } from '../../../lib/date-corrections'
 import { useDelivery, useUpdateDeliveryDate } from '../hooks/useDeliveries'
@@ -58,24 +58,16 @@ export default function DeliveryDetailPage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div className="flex items-start gap-3">
- <Link to="/deliveries" className="mt-1 text-[var(--text-faint)] hover:text-[var(--text-primary)] transition-colors">
- <ArrowLeft className="h-4 w-4" />
- </Link>
- <div>
- <Breadcrumb
- items={[
+ <PageHeader
+ backTo="/deliveries"
+ title={delivery.client_name}
+ subtitle={`Gate Pass: ${delivery.gate_pass_id}`}
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Deliveries', href: '/deliveries' },
  { label: delivery.client_name },
  ]}
  />
- <h1 className="text-dashboard-title mt-1">{delivery.client_name}</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- Gate Pass: <span className="font-mono">{delivery.gate_pass_id}</span>
- </p>
- </div>
- </div>
 
  {/* Info Strip */}
  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

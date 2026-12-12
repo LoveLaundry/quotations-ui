@@ -7,7 +7,7 @@ import { BillStatusBadge } from '../../../components/ui/bill-status-badge'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
 import { formatDate } from '../../../lib/utils'
 import { formatRs } from '../../pos/lib/pos'
@@ -422,21 +422,11 @@ export default function BillsListPage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div className="min-w-0 flex-1">
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Bills' }]} />
- <h1 className="text-dashboard-title mt-1">Bills</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- Billing and collections — organized by hotel.
- </p>
- <div className="mt-1.5">
- <span className="text-[12px] font-medium text-[var(--text-muted)]">
- {isLoading ? 'Loading…' : `${bills.length} bill${bills.length !== 1 ? 's' : ''}`}
- {hotel ? ` · ${hotel}` : ' · All hotels'}
- </span>
- <SyncStatusBar queryKey={['bills']} label="Bills" className="mt-2" />
- </div>
- </div>
+ <PageHeader
+ title="Bills"
+ subtitle="Billing and collections — organized by hotel."
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Bills' }]}
+ actions={
  <div className="flex flex-wrap items-center gap-2">
  <div
  className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5"
@@ -468,7 +458,16 @@ export default function BillsListPage() {
  </Button>
  </Link>
  </div>
+ }
+ >
+ <div className="min-w-0 flex-1">
+ <span className="text-[12px] font-medium text-[var(--text-muted)]">
+ {isLoading ? 'Loading…' : `${bills.length} bill${bills.length !== 1 ? 's' : ''}`}
+ {hotel ? ` · ${hotel}` : ' · All hotels'}
+ </span>
+ <SyncStatusBar queryKey={['bills']} label="Bills" className="mt-2" />
  </div>
+ </PageHeader>
 
  {isLoading ? (
  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">

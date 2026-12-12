@@ -20,7 +20,7 @@ import { laundryService } from '../../platform/services/laundry.service'
 import { useAuth } from '../../../context/AuthContext'
 import type { Laundry, LaundryMembership } from '../../../types/auth'
 import { EmptyState } from '../../../components/ui/empty-state'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
@@ -244,14 +244,11 @@ export default function UsersPage() {
  return (
  <div className="space-y-5 pb-10 select-none">
  {/* Header */}
- <div className="flex items-start justify-between gap-4 flex-wrap">
- <div>
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Users' }]} />
- <h1 className="text-dashboard-title mt-1">User Management</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- {isPlatformAdmin ? 'Manage users and laundry admins across every laundry' : 'Create and manage system users'}
- </p>
- </div>
+ <PageHeader
+ title="User Management"
+ subtitle={isPlatformAdmin ? 'Manage users and laundry admins across every laundry' : 'Create and manage system users'}
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Users' }]}
+ actions={
  <div className="flex items-center gap-2">
  <Button
  variant="secondary"
@@ -267,7 +264,8 @@ export default function UsersPage() {
  Create User
  </Button>
  </div>
- </div>
+ }
+ />
 
  {/* Stats row */}
  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

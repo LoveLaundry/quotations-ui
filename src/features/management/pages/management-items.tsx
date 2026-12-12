@@ -4,6 +4,8 @@ import { itemsApi } from '../api/management-api'
 import { toast } from 'sonner'
 import { Plus, Pencil, Trash2, X, Tag, Package } from 'lucide-react'
 import { TableEmptyRow } from '../../../components/ui/empty-state'
+import { PageHeader } from '../../../components/ui/page-header'
+import { Button } from '../../../components/ui/button'
 import { Pagination } from '../../../components/ui/pagination'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
@@ -73,13 +75,14 @@ export default function ManagementItems() {
 
  return (
  <div className="space-y-4">
- <div className="flex items-center justify-between flex-wrap gap-3">
- <h1 className="text-2xl font-bold">Items & Categories</h1>
- <button onClick={() => { setEditing(null); setShowForm(true) }}
- className="flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm">
+ <PageHeader
+ title="Items & Categories"
+ actions={
+ <Button onClick={() => { setEditing(null); setShowForm(true) }}>
  <Plus size={16} /> {tab === 'items' ? 'Add Item' : 'Add Category'}
- </button>
- </div>
+ </Button>
+ }
+ />
 
  <div className="flex gap-1 bg-[var(--surface-2)] rounded-lg p-1 w-fit">
  <button onClick={() => setTab('items')} className={`px-4 py-1.5 rounded-md text-sm font-medium ${tab === 'items' ? 'bg-white shadow' : ''}`}>

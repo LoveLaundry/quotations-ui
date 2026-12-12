@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Truck, Plus, X, MapPin, User, CalendarDays } from 'lucide-react'
+import { Plus, X, MapPin, User, CalendarDays } from 'lucide-react'
 import { Button } from '../../../components/ui/button'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Card, CardContent } from '../../../components/ui/card'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { EmptyState } from '../../../components/ui/empty-state'
@@ -60,16 +61,10 @@ export default function DispatchPage() {
 
  return (
  <div className="space-y-6">
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div>
- <h1 className="flex items-center gap-2 text-[20px] font-bold text-[var(--text-primary)]">
- <Truck className="h-5 w-5 text-[var(--danger-text)]" />
- Dispatch &amp; Pickups
- </h1>
- <p className="text-[13px] text-[var(--brand-text)]">
- Schedule customer pickups and deliveries, assign drivers and track each job.
- </p>
- </div>
+ <PageHeader
+ title="Dispatch & Pickups"
+ subtitle="Schedule customer pickups and deliveries, assign drivers and track each job."
+ actions={
  <div className="flex gap-2">
  <Button variant="outline" onClick={() => setRouteOpen(true)}>
  Plan Route
@@ -78,7 +73,8 @@ export default function DispatchPage() {
  <Plus className="h-4 w-4" /> New Job
  </Button>
  </div>
- </div>
+ }
+ />
 
  <div className="flex flex-wrap gap-2">
  {(['', 'pickup', 'delivery'] as const).map((t) => (

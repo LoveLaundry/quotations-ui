@@ -4,7 +4,7 @@ import { Card, CardContent } from '../../../components/ui/card'
 import { StatCard } from '../../../components/ui/stat-card'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Button } from '../../../components/ui/button'
 import { Link } from 'react-router-dom'
 import { Package, Droplets, Clock, ScanLine, Tags, Boxes, ArrowRightLeft } from 'lucide-react'
@@ -20,7 +20,7 @@ export default function LinenDashboard() {
 
  if (isLoading) return (
  <div className="space-y-6">
- <Breadcrumb items={[{ label: 'Linen' }, { label: 'Dashboard' }]} />
+ <PageHeader title="Linen Tracking" breadcrumb={[{ label: 'Linen' }, { label: 'Dashboard' }]} />
  <div className="motion-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
  {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
  </div>
@@ -34,22 +34,19 @@ export default function LinenDashboard() {
 
  return (
  <div className="space-y-6">
- <Breadcrumb items={[{ label: 'Linen' }, { label: 'Dashboard' }]} />
-
-       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>
-            Linen Tracking
-          </h1>
-          <p className="text-sm text-[var(--text-muted)] mt-1">Overview of all linen assets across clients and statuses</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/linen/scanner"><Button variant="secondary" size="sm"><ScanLine size={14} className="mr-1.5" />Scan</Button></Link>
-          <Link to="/linen/session"><Button variant="secondary" size="sm"><ArrowRightLeft size={14} className="mr-1.5" />Session</Button></Link>
-          <Link to="/linen/tags"><Button variant="secondary" size="sm"><Tags size={14} className="mr-1.5" />Generate tags</Button></Link>
-          <Link to="/linen/inventory"><Button variant="secondary" size="sm"><Boxes size={14} className="mr-1.5" />Inventory</Button></Link>
-        </div>
-      </div>
+ <PageHeader
+ title="Linen Tracking"
+ subtitle="Overview of all linen assets across clients and statuses"
+ breadcrumb={[{ label: 'Linen' }, { label: 'Dashboard' }]}
+ actions={
+ <div className="flex flex-wrap gap-2">
+ <Link to="/linen/scanner"><Button variant="secondary" size="sm"><ScanLine size={14} className="mr-1.5" />Scan</Button></Link>
+ <Link to="/linen/session"><Button variant="secondary" size="sm"><ArrowRightLeft size={14} className="mr-1.5" />Session</Button></Link>
+ <Link to="/linen/tags"><Button variant="secondary" size="sm"><Tags size={14} className="mr-1.5" />Generate tags</Button></Link>
+ <Link to="/linen/inventory"><Button variant="secondary" size="sm"><Boxes size={14} className="mr-1.5" />Inventory</Button></Link>
+ </div>
+ }
+ />
 
  {/* Summary stat cards */}
  <div className="motion-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, TrendingUp, Banknote, AlertTriangle, Receipt, CreditCard, Users } from 'lucide-react'
+import { TrendingUp, Banknote, AlertTriangle, Receipt, CreditCard, Users } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
@@ -26,15 +26,11 @@ export default function ShopBillsDashboardPage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div className="min-w-0 flex-1">
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Shop Bills', href: '/shop-bills' }, { label: 'Dashboard' }]} />
- <div className="flex items-center gap-3 mt-1">
- <Link to="/shop-bills" className="text-[var(--text-faint)] hover:text-[var(--text-primary)]"><ArrowLeft className="h-4 w-4" /></Link>
- <h1 className="text-dashboard-title">Shop Bills Dashboard</h1>
- </div>
- <SyncStatusBar queryKey={['shop-bills']} label="Shop bills" className="mt-2" />
- </div>
+ <PageHeader
+ backTo="/shop-bills"
+ title="Shop Bills Dashboard"
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Shop Bills', href: '/shop-bills' }, { label: 'Dashboard' }]}
+ actions={
  <div className="flex flex-wrap items-center gap-2">
  {[7, 30, 90, 365].map(d => (
  <button key={d} onClick={() => setPeriod(d)} className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition cursor-pointer ${period === d ? 'bg-[var(--danger)] text-white' : 'bg-[var(--surface-3)] text-gray-600 hover:bg-gray-200'}`}>
@@ -42,7 +38,10 @@ export default function ShopBillsDashboardPage() {
  </button>
  ))}
  </div>
- </div>
+ }
+ >
+ <SyncStatusBar queryKey={['shop-bills']} label="Shop bills" className="mt-2" />
+ </PageHeader>
 
  {errSummary ? (
  <ErrorState description={errSumObj instanceof Error ? errSumObj.message : 'Failed to load dashboard'} />

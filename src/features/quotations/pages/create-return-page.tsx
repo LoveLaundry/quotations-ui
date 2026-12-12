@@ -4,7 +4,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Plus, Trash2, ArrowLeft, Truck } from 'lucide-react'
 import { Card } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { FormMessage } from '../../../components/ui/form-message'
 import { useDataGrid } from '../../../hooks/use-data-grid'
 import { returns as returnsApi } from '../services/returns.service'
@@ -215,19 +215,15 @@ export default function CreateReturnPage() {
 
  return (
  <div className="space-y-5 pb-10 max-w-3xl">
- <div>
- <Breadcrumb
- items={[
+ <PageHeader
+ title="Record Return"
+ subtitle="Record garments returned by a client"
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Returns', href: '/returns' },
  { label: 'Record Return' },
  ]}
  />
- <h1 className="text-dashboard-title mt-1">Record Return</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- Record garments returned by a client
- </p>
- </div>
 
  {/* Gate Pass Selection */}
  <Card className="p-5">

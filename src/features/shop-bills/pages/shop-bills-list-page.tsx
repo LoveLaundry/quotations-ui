@@ -6,7 +6,7 @@ import { Button } from '../../../components/ui/button'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogFooter } from '../../../components/ui/dialog'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { OfflineChangesChip, PendingSyncBadge } from '../../../components/ui/pending-sync-indicators'
@@ -120,19 +120,20 @@ export default function ShopBillsListPage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div className="min-w-0 flex-1">
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Shop Bills' }]} />
- <h1 className="text-dashboard-title mt-1">Shop Bills</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">{data ? `${data.total} bill${data.total === 1 ? '' : 's'}` : 'Shop bills'}</p>
- <OfflineChangesChip service="bills" resource="shop-bills" className="mt-2" />
- </div>
+ <PageHeader
+ title="Shop Bills"
+ subtitle={data ? `${data.total} bill${data.total === 1 ? '' : 's'}` : 'Shop bills'}
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Shop Bills' }]}
+ actions={
  <div className="flex flex-wrap items-center gap-2">
  <Button variant="outline" size="sm" onClick={() => setShowTemplates(true)} className="gap-1.5 cursor-pointer"><LayoutTemplate size={14} /> Templates</Button>
  <Button variant="outline" size="sm" onClick={() => setShowQuickBill(true)} className="gap-1.5 cursor-pointer"><Zap size={14} /> Quick Bill</Button>
  <Link to="/shop-bills/new"><Button className="bg-[var(--danger)] hover:bg-[var(--danger)] text-white gap-2 cursor-pointer"><Plus size={16} /> New Bill</Button></Link>
  </div>
- </div>
+ }
+ >
+ <OfflineChangesChip service="bills" resource="shop-bills" className="mt-2" />
+ </PageHeader>
 
  <div className="flex flex-wrap gap-3 items-center">
  <div className="relative flex-1 min-w-[200px]">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FileText, Plus, Search, Trash2 } from 'lucide-react'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Button } from '../../../components/ui/button'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { EmptyState } from '../../../components/ui/empty-state'
@@ -96,20 +96,18 @@ export default function InvoicesListPage() {
 
   return (
     <div className="space-y-5 pb-10">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Invoices' }]} />
-          <h1 className="text-dashboard-title mt-1">Invoices</h1>
-          <p className="text-[13px] mt-0.5" style={{ color: 'var(--text-faint)' }}>
-            Consolidated invoices created in this browser · {records.length} record{records.length === 1 ? '' : 's'}
-          </p>
-        </div>
-        <Link to="/invoices/new">
-          <Button variant="primary">
-            <Plus className="h-4 w-4 mr-2" /> New Consolidated Invoice
-          </Button>
-        </Link>
-      </div>
+      <PageHeader
+        title="Invoices"
+        subtitle={`Consolidated invoices created in this browser · ${records.length} record${records.length === 1 ? '' : 's'}`}
+        breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Invoices' }]}
+        actions={
+          <Link to="/invoices/new">
+            <Button variant="primary">
+              <Plus className="h-4 w-4 mr-2" /> New Consolidated Invoice
+            </Button>
+          </Link>
+        }
+      />
 
       {records.length > 0 && (
         <div className="flex flex-wrap gap-3">

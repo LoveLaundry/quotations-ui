@@ -1,13 +1,13 @@
 import { useState, useMemo, useEffect, useCallback, type FormEvent } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Truck, ArrowLeft, Search, X, AlertCircle, Check, Package, Wand2, Hand, FileClock, RotateCcw } from 'lucide-react'
+import { Truck, Search, X, AlertCircle, Check, Package, Wand2, Hand, FileClock, RotateCcw } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '../../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
 import { FormMessage } from '../../../components/ui/form-message'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { deliveries } from '../services/delivery.service'
 import { useCreateDelivery } from '../hooks/useDeliveries'
 import { useDataGrid } from '../../../hooks/use-data-grid'
@@ -379,26 +379,21 @@ export default function CreateDeliveryPage() {
  return (
  <div className="space-y-5 pb-10">
  {/* Header */}
- <div className="flex items-start gap-3">
- <Link to="/deliveries" className="mt-1 text-[var(--text-faint)] hover:text-[var(--text-primary)] transition-colors">
- <ArrowLeft className="h-4 w-4" />
- </Link>
- <div className="flex-1">
- <Breadcrumb
- items={[
+ <PageHeader
+ backTo="/deliveries"
+ title="Record Delivery"
+ subtitle={
+ form.step === 'select'
+ ? 'Select gate passes with pending items to deliver'
+ : `Delivering ${totalPieces} pieces across ${itemCount} item${itemCount !== 1 ? 's' : ''} from ${form.selectedIds.length} gate pass${form.selectedIds.length !== 1 ? 'es' : ''} · ${form.fillMode === 'auto' ? 'Auto-fill (FIFO)' : 'Manual'}`
+ }
+ breadcrumb={[
  { label: 'Today', href: '/today' },
  { label: 'Deliveries', href: '/deliveries' },
  { label: 'Record Delivery' },
  ]}
- />
- <h1 className="text-dashboard-title mt-1">Record Delivery</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- {form.step === 'select'
- ? 'Select gate passes with pending items to deliver'
- : `Delivering ${totalPieces} pieces across ${itemCount} item${itemCount !== 1 ? 's' : ''} from ${form.selectedIds.length} gate pass${form.selectedIds.length !== 1 ? 'es' : ''} · ${form.fillMode === 'auto' ? 'Auto-fill (FIFO)' : 'Manual'}`
- }
- </p>
- </div>
+ actions={
+ <>
  {form.step === 'select' && form.selectedIds.length > 0 && (
  <Button
  onClick={() => setForm(prev => ({ ...prev, step: 'fill' }))}
@@ -413,7 +408,9 @@ export default function CreateDeliveryPage() {
  ← Change Selection
  </Button>
  )}
- </div>
+ </>
+ }
+ />
 
  <div className="flex items-center gap-2">
  {dirty && (

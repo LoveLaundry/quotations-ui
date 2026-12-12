@@ -12,7 +12,7 @@ import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { formatDate } from '../../../lib/utils'
 import { formatDayMonthYear, todayISO } from '../../../lib/time'
 import { toast } from 'sonner'
@@ -73,11 +73,14 @@ export default function LinenProfile() {
 
  return (
  <div className="space-y-5">
- <Breadcrumb items={[
+ <PageHeader
+ title={linen.linen_id}
+ breadcrumb={[
  { label: 'Linen', href: '/linen' },
  { label: 'Inventory', href: '/linen/inventory' },
  { label: linen.linen_id },
- ]} />
+ ]}
+ />
 
  <div className="flex flex-col lg:flex-row gap-5">
  {/* Left column — QR, Barcode, Status, Actions */}

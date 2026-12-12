@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { ArrowLeft, Calendar, Trash2, Banknote, Wallet, CheckCircle, Copy, Scissors, Lock, Unlock, Repeat, MessageSquare } from 'lucide-react'
+import { Calendar, Trash2, Banknote, Wallet, CheckCircle, Copy, Scissors, Lock, Unlock, Repeat, MessageSquare } from 'lucide-react'
 import { Button } from '../../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogFooter } from '../../../components/ui/dialog'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { formatDate } from '../../../lib/utils'
@@ -290,19 +290,25 @@ export default function ShopBillDetailPage() {
  return (
  <div className="space-y-5 pb-10">
  {/* Header */}
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div className="min-w-0 flex-1">
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Shop Bills', href: '/shop-bills' }, { label: bill?.bill_number ?? '...' }]} />
- <div className="flex items-center gap-3 mt-1">
- <Link to="/shop-bills" className="text-[var(--text-faint)] hover:text-[var(--text-primary)]"><ArrowLeft className="h-4 w-4" /></Link>
- <h1 className="text-dashboard-title">Shop Bill</h1>
+ <PageHeader
+ backTo="/shop-bills"
+ title="Shop Bill"
+ breadcrumb={[
+ { label: 'Dashboard', href: '/' },
+ { label: 'Shop Bills', href: '/shop-bills' },
+ { label: bill?.bill_number ?? '...' },
+ ]}
+ actions={
+ bill ? (
+ <div className="flex items-center gap-1.5 flex-wrap justify-end">
+ {bill && (
+ <span className="inline-flex items-center gap-2 flex-wrap">
  {bill && <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ${STATUS_COLORS[bill.status] ?? 'bg-[var(--surface-3)] text-[var(--text-muted)]'}`}>{bill.status}</span>}
  {bill?.locked && <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]"><Lock size={12} /> Locked</span>}
  {bill?.is_recurring && <span className="inline-flex items-center gap-1 text-[11px] text-[var(--brand-text)]"><Repeat size={12} /> {bill.recurring_interval ?? 'RECURRING'}</span>}
- </div>
- </div>
- {bill && (
- <div className="flex items-center gap-1.5 flex-wrap justify-end">
+ </span>
+ )}
+
  {!isCancelled && bill.status !== 'COMPLETED' && (
  <Button size="sm" onClick={advanceStatus} disabled={updateBill.isPending} className="bg-[var(--danger)] hover:bg-[var(--danger)] text-white gap-1.5 cursor-pointer">
  <CheckCircle className="h-3.5 w-3.5" />
@@ -341,8 +347,9 @@ export default function ShopBillDetailPage() {
  <Trash2 className="h-3.5 w-3.5" />
  </Button>
  </div>
- )}
- </div>
+ ) : undefined
+ }
+ />
 
  {/* Content */}
  {isLoading ? (

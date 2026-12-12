@@ -8,7 +8,7 @@ import { LinenTagCompact } from '../components/linen-tag'
 import { SCAN_ACTIONS } from '../../../types/linen'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Zap, CheckCircle, AlertTriangle, Trash2, X, Loader2, ArrowRight } from 'lucide-react'
 
 export default function LinenBulkScan() {
@@ -68,14 +68,11 @@ export default function LinenBulkScan() {
 
  return (
  <div className="space-y-5">
- <Breadcrumb items={[{ label: 'Linen' }, { label: 'Bulk Scan' }]} />
-
- <div>
- <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>
- Bulk Scan
- </h1>
- <p className="text-sm text-[var(--text-muted)]">Process multiple linens with a single action</p>
- </div>
+ <PageHeader
+ title="Bulk Scan"
+ subtitle="Process multiple linens with a single action"
+ breadcrumb={[{ label: 'Linen' }, { label: 'Bulk Scan' }]}
+ />
 
  {!allowedActions.length && (
  <Card className="border border-[var(--border)] shadow-sm">

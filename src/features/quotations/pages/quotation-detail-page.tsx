@@ -1,4 +1,4 @@
-import { ArrowLeft, Edit, Printer, Building2, Calendar, Hash, QrCode, Copy } from 'lucide-react'
+import { Edit, Printer, Building2, Calendar, Hash, QrCode, Copy } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { formatDate } from '../../../lib/utils'
 import {
  useQuotation,
@@ -60,24 +60,17 @@ export default function QuotationDetailPage() {
 
  return (
  <div className="space-y-5 pb-10 select-none">
- <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
- <div>
- <Breadcrumb
- items={[
+ <PageHeader
+ backTo="/quotations"
+ title={q?.client_name ?? '—'}
+ subtitle={q?.quotation_title}
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Quotations', href: '/quotations' },
  { label: q?.client_name ?? 'Details' },
  ]}
- />
- <h1 className="text-dashboard-title mt-1">{q?.client_name ?? '—'}</h1>
- {q?.quotation_title && (
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">{q.quotation_title}</p>
- )}
- </div>
+ actions={
  <div className="flex gap-2 shrink-0">
- <Button variant="secondary" onClick={() => navigate('/quotations')}>
- <ArrowLeft className="h-3.5 w-3.5" /> Back
- </Button>
  <Link to={`/quotations/${String(id)}/print`} target="_blank" rel="noopener noreferrer">
  <Button variant="secondary">
  <Printer className="h-3.5 w-3.5" /> Print
@@ -89,7 +82,8 @@ export default function QuotationDetailPage() {
  </Button>
  </Link>
  </div>
- </div>
+ }
+ />
 
  {isLoading ? (
  <div className="space-y-3">

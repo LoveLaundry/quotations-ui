@@ -13,7 +13,7 @@ import { PrintTarget } from '../../../components/ui/print-target'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Notice } from '../../../components/ui/notice'
 import { formatDate } from '../../../lib/utils'
 import { listAllConsolidatedInvoices, recordFromBills, saveConsolidatedInvoice } from '../../../lib/consolidated-invoices'
@@ -182,20 +182,16 @@ export default function InvoiceCreatePage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
- <div className="min-w-0 flex-1">
- <Breadcrumb
- items={[
+ <div className="print:hidden">
+ <PageHeader
+ title="Consolidated Invoice"
+ subtitle={`${invoiceNo} · Select unpaid bills and generate one professional invoice document.`}
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Invoices', href: '/invoices' },
  { label: 'New Consolidated Invoice' },
  ]}
- />
- <h1 className="text-dashboard-title mt-1">Consolidated Invoice</h1>
- <p className="text-[13px] mt-0.5" style={{ color: 'var(--text-faint)' }}>
- {invoiceNo} · Select unpaid bills and generate one professional invoice document.
- </p>
- </div>
+ actions={
  <Button
  onClick={() => {
  setPendingBankDetails(bankDetails)
@@ -206,6 +202,8 @@ export default function InvoiceCreatePage() {
  >
  <Printer className="h-4 w-4 mr-2" /> Print Invoice
  </Button>
+ }
+ />
  </div>
 
  {isClientAddressError && (

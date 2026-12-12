@@ -9,6 +9,7 @@ import {
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../../components/ui/button'
+import { PageHeader } from '../../../components/ui/page-header'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { useNotifications } from '../hooks/useNotifications'
@@ -86,15 +87,14 @@ export default function NotificationsPage() {
  return (
  <div className="space-y-5 pb-10">
  {/* Header */}
- <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
- <div>
- <h1 className="text-dashboard-title">Notifications</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- {totalCount > 0
+ <PageHeader
+ title="Notifications"
+ subtitle={
+ totalCount > 0
  ? `${totalCount} item${totalCount !== 1 ? 's' : ''} need your attention`
- : 'Everything is up to date'}
- </p>
- </div>
+ : 'Everything is up to date'
+ }
+ actions={
  <div className="flex gap-2">
  <Button variant="secondary" onClick={() => navigate('/gate-passes')}>
  <Truck size={16} /> Gate Passes
@@ -103,7 +103,8 @@ export default function NotificationsPage() {
  <FileText size={16} /> All Quotations
  </Button>
  </div>
- </div>
+ }
+ />
 
  {/* Tabs + Search */}
  <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

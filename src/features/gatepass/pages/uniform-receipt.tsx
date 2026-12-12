@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Printer, RotateCcw, ArrowLeft, AlertTriangle } from 'lucide-react'
+import { Printer, RotateCcw, AlertTriangle } from 'lucide-react'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
 import { todayISO } from '../../../lib/time'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Button } from '../../../components/ui/button'
 import {
  RECEIPT_PRINT_STYLE,
@@ -117,27 +116,24 @@ export default function CamelotUniformReceipt() {
  return (
  <div ref={flow.ref} onKeyDown={flow.handleKeyDown} className="space-y-5">
  <div className="no-print space-y-4">
- <Breadcrumb items={[
+ <PageHeader
+ title="Camelot Uniform Receipt"
+ subtitle="Click any cell to type the quantity — print the filled receipt"
+ backTo="/linen/gate-pass"
+ breadcrumb={[
  { label: 'Linen', href: '/linen' },
  { label: 'Gate Pass', href: '/linen/gate-pass' },
  { label: 'Uniform Receipt' },
- ]} />
-
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div>
- <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>
- Camelot Uniform Receipt
- </h1>
- <p className="text-sm text-[var(--text-muted)]">Click any cell to type the quantity — print the filled receipt</p>
- </div>
+ ]}
+ actions={
  <div className="flex gap-2">
- <Link to="/linen/gate-pass"><Button variant="outline" size="sm"><ArrowLeft size={14} className="mr-1" />Back</Button></Link>
  <Button variant="outline" size="sm" onClick={clearAll} disabled={!receiptNo && allKeys.every(k => !cells[k])}>
  <RotateCcw size={14} className="mr-1" />Clear
  </Button>
  <Button size="sm" onClick={() => window.print()}><Printer size={14} className="mr-1" />Print</Button>
  </div>
- </div>
+ }
+ />
 
  <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
  <div className="flex items-start gap-2">

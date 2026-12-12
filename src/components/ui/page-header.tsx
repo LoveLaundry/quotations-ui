@@ -5,7 +5,7 @@ import { Breadcrumb, type BreadcrumbItem } from './breadcrumb'
 
 interface PageHeaderProps {
  title: string
- subtitle?: string
+ subtitle?: React.ReactNode
  actions?: React.ReactNode
  backTo?: string
  /** Trail shown above the title. */

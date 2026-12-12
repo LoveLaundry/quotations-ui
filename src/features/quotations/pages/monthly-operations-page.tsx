@@ -38,6 +38,7 @@ import {
  Field,
  Input,
  Notice,
+ PageHeader,
  Select,
  Skeleton,
  Tabs,
@@ -1291,7 +1292,7 @@ export default function MonthlyOperationsPage() {
  if (!hotel) {
  return (
  <div className="space-y-4">
- <h1 className="text-[18px] font-semibold">Monthly Operations</h1>
+ <PageHeader title="Monthly Operations" />
  <EmptyState
  title="Pick a hotel"
  description="Monthly entry is per hotel, so one hotel must be selected before the grid can load. Use the hotel selector in the top bar."
@@ -1302,13 +1303,10 @@ export default function MonthlyOperationsPage() {
 
  return (
  <div className="space-y-4">
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div>
- <h1 className="text-[18px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">Monthly Operations</h1>
- <p className="text-[12.5px] text-[var(--text-muted)]">
- {hotel} · {MONTH_NAMES[month - 1]} {year} — enter the month, then confirm each day.
- </p>
- </div>
+ <PageHeader
+ title="Monthly Operations"
+ subtitle={`${hotel} · ${MONTH_NAMES[month - 1]} ${year} — enter the month, then confirm each day.`}
+ actions={
  <div className="flex items-center gap-2">
  <Button
  variant="secondary"
@@ -1364,7 +1362,8 @@ export default function MonthlyOperationsPage() {
  <RefreshCw /> Refresh
  </Button>
  </div>
- </div>
+ }
+ />
 
  <Tabs
  items={MONTHLY_KINDS.map((k) => ({ value: k, label: MONTHLY_KIND_LABELS[k] }))}

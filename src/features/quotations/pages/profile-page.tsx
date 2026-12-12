@@ -1,5 +1,4 @@
 import {
- UserRound,
  Camera,
  Save,
  Mail,
@@ -9,7 +8,7 @@ import {
 } from 'lucide-react'
 import { useState, useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { useAuth } from '../../../context/AuthContext'
 import { toast } from 'sonner'
 import authApi from '../../../api/auth-api'
@@ -139,20 +138,11 @@ export default function ProfilePage() {
 
  return (
  <div className="space-y-6 pb-10">
- <div>
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Profile' }]} />
- <div className="flex items-center gap-3 mt-1">
- <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--surface-3)] border border-[var(--border)]">
- <UserRound className="h-4 w-4 text-[var(--text-primary)]" />
- </div>
- <div>
- <h1 className="text-dashboard-title">My Profile</h1>
- <p className="text-[13px] mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
- Manage your personal information and preferences
- </p>
- </div>
- </div>
- </div>
+ <PageHeader
+ title="My Profile"
+ subtitle="Manage your personal information and preferences"
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Profile' }]}
+ />
 
  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
  {/* Avatar Card */}

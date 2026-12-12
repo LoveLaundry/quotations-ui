@@ -34,6 +34,7 @@ import { Button } from '../../../components/ui/button'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
+import { PageHeader } from '../../../components/ui/page-header'
 import { useBusinessDashboard, type DashboardPeriod } from '../hooks/useBusinessDashboard'
 import { ChartFrame } from '../../../components/ui/chart-frame'
 
@@ -157,7 +158,7 @@ export default function BusinessDashboardPage() {
  if (error) {
  return (
  <div className="space-y-5 pb-10">
- <h1 className="text-dashboard-title">Business Dashboard</h1>
+ <PageHeader title="Business Dashboard" />
  <ErrorState
  title="Unable to load dashboard"
  description={error instanceof Error ? error.message : 'Failed to fetch business data.'}
@@ -285,20 +286,18 @@ export default function BusinessDashboardPage() {
  return (
  <div className="space-y-5 pb-10">
  {/* Header */}
- <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
- <div>
- <div className="inline-flex items-center gap-2 mb-1.5">
- <div className="h-2 w-2 rounded-full bg-zinc-700" />
- <p className="text-[11px] sm:text-[12px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+ <PageHeader
+ title="Business Intelligence"
+ subtitle="Financial, operational and client performance for the selected period"
+ eyebrow={
+ <span className="inline-flex items-center gap-2">
+ <span className="h-2 w-2 rounded-full bg-zinc-700" />
+ <span className="text-[11px] sm:text-[12px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
  Deep Analytics & Insights
- </p>
- </div>
- <h1 className="text-dashboard-title">Business Intelligence</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- Financial, operational and client performance for the selected period
- </p>
- <SyncStatusBar queryKey={['dashboard']} label="Dashboard" className="mt-2" />
- </div>
+ </span>
+ </span>
+ }
+ actions={
  <div className="inline-flex rounded-xl bg-[var(--surface-3)] p-1 self-start">
  {PERIODS.map((p) => (
  <button
@@ -315,7 +314,10 @@ export default function BusinessDashboardPage() {
  </button>
  ))}
  </div>
- </div>
+ }
+ >
+ <SyncStatusBar queryKey={['dashboard']} label="Dashboard" className="mt-2" />
+ </PageHeader>
 
  {/* Alerts */}
  {alerts.length > 0 && (

@@ -9,7 +9,7 @@ import { Button } from '../../../components/ui/button'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { returns as returnsApi } from '../services/returns.service'
 import type { Return } from '../../../types/operations'
 import { invalidateResource } from '../../../cache/invalidation'
@@ -141,26 +141,19 @@ export default function ReturnsPage() {
  return (
  <div className="space-y-5 pb-10">
  {/* Header */}
- <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
- <div>
- <Breadcrumb
- items={[
- { label: 'Dashboard', href: '/' },
- { label: 'Returns' },
- ]}
- />
- <h1 className="text-dashboard-title mt-1">Returns</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- {loading ? 'Loading…' : `${returns.length} return record${returns.length !== 1 ? 's' : ''}`}
- </p>
- </div>
+ <PageHeader
+ title="Returns"
+ subtitle={loading ? 'Loading…' : `${returns.length} return record${returns.length !== 1 ? 's' : ''}`}
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Returns' }]}
+ actions={
  <Link to="/returns/new">
  <Button className="bg-[var(--danger)] hover:bg-[var(--danger)] text-white shadow-lg shadow-red-600/20">
  <Plus className="h-4 w-4" />
  Record Return
  </Button>
  </Link>
- </div>
+ }
+ />
 
  {/* Search */}
  <div className="relative max-w-md">

@@ -2,7 +2,7 @@ import { useState, useMemo, Fragment } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
- ArrowLeft, ClipboardList, Calendar, User, AlertCircle, AlertTriangle,
+ ClipboardList, Calendar, User, AlertCircle, AlertTriangle,
  ChevronDown, Truck, CheckCircle2, Pencil, X, Check, Receipt,
  Plus, Save, Trash2, History, RefreshCw, Undo2, Settings2, Flag, RotateCcw
 } from 'lucide-react'
@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { formatDate } from '../../../lib/utils'
 import { formatTime } from '../../../lib/time'
 import { DATE_CORRECTION_REASONS } from '../../../lib/date-corrections'
@@ -427,24 +427,16 @@ export default function GatePassDetailPage() {
  return (
  <div className="space-y-5 pb-10">
  {/* Header */}
- <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
- <div className="flex items-start gap-3">
- <Link to="/gate-passes" className="mt-1 text-[var(--text-faint)] hover:text-[var(--text-primary)] transition-colors">
- <ArrowLeft className="h-4 w-4" />
- </Link>
- <div>
- <Breadcrumb
- items={[
+ <PageHeader
+ backTo="/gate-passes"
+ title={gp.client_name}
+ subtitle={gp.gate_pass_number}
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Gate Passes', href: '/gate-passes' },
  { label: gp.client_name },
  ]}
- />
- <h1 className="text-dashboard-title mt-1">{gp.client_name}</h1>
- <p className="font-mono text-[12px] text-[var(--text-faint)] mt-0.5">{gp.gate_pass_number}</p>
- </div>
- </div>
-
+ actions={
  <div className="flex items-center gap-2 flex-wrap">
  <StatusBadge status={gp.status} />
 
@@ -541,7 +533,8 @@ export default function GatePassDetailPage() {
  <Receipt className="h-3.5 w-3.5" /> Create Bill
  </Button>
  </div>
- </div>
+ }
+ />
 
  {/* Info Strip */}
  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

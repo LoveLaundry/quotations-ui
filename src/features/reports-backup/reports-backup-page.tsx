@@ -4,7 +4,6 @@ import {
  CalendarDays as CalendarBlank,
  CircleCheck as CheckCircle,
  CloudDownload as CloudArrowDown,
- Database,
  Archive as FileArchive,
  FileText as FilePdf,
  FolderPlus as FolderSimplePlus,
@@ -17,7 +16,7 @@ import {
  CircleAlert as WarningCircle,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
-import { Breadcrumb } from '../../components/ui/breadcrumb'
+import { PageHeader } from '../../components/ui/page-header'
 import { Button } from '../../components/ui/button'
 import { collectDaySnapshot, REPORT_SOURCES } from './collect-snapshot'
 import { collectMonthSnapshot } from './collect-month-snapshot'
@@ -306,21 +305,17 @@ export default function ReportsBackupPage() {
 
  return (
  <div className="space-y-6 pb-10">
- <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'System' }, { label: 'Reports & Backup' }]} />
-
- <div>
- <div className="flex items-center gap-3 mt-1">
- <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--surface-2)] border border-[var(--border)]">
- <Database className="h-4 w-4 text-[var(--brand-text)]" />
- </div>
- <h1 className="text-dashboard-title">Reports &amp; Backup</h1>
- </div>
- <p className="text-[13px] mt-0.5 text-[var(--text-faint)]">
+ <PageHeader
+ title="Reports & Backup"
+ subtitle={
+ <>
  Generate a daily PDF report (with a full month view too) and a machine-readable JSON backup of every business
  area, filed under <span className="font-medium text-[var(--text-primary)]">{structure.year}/{structure.monthDir}/</span> in
  your chosen folder.
- </p>
- </div>
+ </>
+ }
+ breadcrumb={[{ label: 'Home', href: '/' }, { label: 'System' }, { label: 'Reports & Backup' }]}
+ />
 
  <div className="flex items-center gap-2 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2 text-[12px] text-[var(--danger-text)]">
  <ShieldCheck className="h-4 w-4 shrink-0" />

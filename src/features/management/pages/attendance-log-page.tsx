@@ -4,6 +4,8 @@ import { employeesApi, attendanceApi } from '../api/management-api'
 import { toast } from 'sonner'
 import { Save, CalendarDays, CheckCircle2, UserRound } from 'lucide-react'
 import { EmptyState } from '../../../components/ui/empty-state'
+import { PageHeader } from '../../../components/ui/page-header'
+import { Button } from '../../../components/ui/button'
 import { todayISO } from '../../../lib/time'
 import { invalidateResource } from '../../../cache/invalidation'
 
@@ -98,11 +100,10 @@ export default function AttendanceLogPage() {
 
  return (
  <div className="space-y-5">
- <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
- <div>
- <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Log Attendance — All Staff</h1>
- <p className="text-[13px] text-[var(--text-muted)] mt-1">Set attendance status and overtime for all active employees on a single date.</p>
- </div>
+ <PageHeader
+ title="Log Attendance — All Staff"
+ subtitle="Set attendance status and overtime for all active employees on a single date."
+ actions={
  <div className="flex flex-wrap items-center gap-2">
  <label className="flex items-center gap-2 px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">
  <CalendarDays size={16} className="text-[var(--text-muted)]" />
@@ -114,15 +115,16 @@ export default function AttendanceLogPage() {
  aria-label="Attendance date"
  />
  </label>
- <button
+ <Button
  onClick={() => saveMut.mutate()}
  disabled={saveMut.isPending || activeEmployees.length === 0}
- className="flex items-center gap-1.5 px-4 py-2 bg-[var(--brand)] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50"
+ loading={saveMut.isPending}
  >
- <Save size={16} /> {saveMut.isPending ? 'Saving…' : 'Save All'}
- </button>
+ <Save size={16} /> Save All
+ </Button>
  </div>
- </div>
+ }
+ />
 
  <div className="flex flex-wrap gap-2">
  {STATUSES.map(s => (

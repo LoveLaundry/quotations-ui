@@ -15,6 +15,8 @@ import { useWorkers, useCreateWorker, useUpdateWorker, useDeleteWorker } from '.
 import { DEPARTMENTS } from '../types'
 import type { Worker } from '../types'
 import { ErrorState } from '../../../components/ui/error-state'
+import { PageHeader } from '../../../components/ui/page-header'
+import { Button } from '../../../components/ui/button'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
 import { useEscape } from '../../../hooks/use-escape'
@@ -96,19 +98,16 @@ export function WorkersPage() {
 
  return (
  <div className="space-y-5">
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
- <div>
- <h1 className="text-[22px] font-semibold text-[var(--text-primary)] tracking-tight">Staff Management</h1>
- <p className="text-[13px] text-[var(--text-muted)] mt-0.5">Manage your laundry team members</p>
- </div>
- <button
- onClick={openCreate}
- className="flex items-center gap-2 rounded-lg bg-[var(--danger)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--danger)] transition-colors shadow-sm cursor-pointer"
- >
+ <PageHeader
+ title="Staff Management"
+ subtitle="Manage your laundry team members"
+ actions={
+ <Button onClick={openCreate}>
  <Plus size={16} />
  Add Staff
- </button>
- </div>
+ </Button>
+ }
+ />
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  {[

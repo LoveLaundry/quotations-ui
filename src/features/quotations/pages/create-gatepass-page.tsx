@@ -2,12 +2,12 @@ import { useState, useMemo, useEffect } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
- ClipboardList, Plus, Trash2, AlertCircle, ArrowLeft, Link2, X, Sparkles, History, FileClock, RotateCcw,
+ ClipboardList, Plus, Trash2, AlertCircle, Link2, X, Sparkles, History, FileClock, RotateCcw,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '../../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { SearchableSelect, type SearchableOption } from '../../../components/ui'
 import { useDataGrid, mergeRefs } from '../../../hooks/use-data-grid'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
@@ -394,23 +394,16 @@ export default function CreateGatePassPage() {
  return (
  <div className="space-y-5 pb-10">
  {/* Header */}
- <div className="flex items-center gap-3">
- <Link to="/gate-passes" className="text-[var(--text-faint)] hover:text-[var(--text-primary)] transition-colors">
- <ArrowLeft className="h-4 w-4" />
- </Link>
- <div className="flex-1">
- <Breadcrumb
- items={[
+ <PageHeader
+ backTo="/gate-passes"
+ title="New Gate Pass"
+ subtitle="Record laundry items received from a hotel client"
+ breadcrumb={[
  { label: 'Today', href: '/today' },
  { label: 'Gate Passes', href: '/gate-passes' },
  { label: 'New Gate Pass' },
  ]}
- />
- <h1 className="text-dashboard-title mt-1">New Gate Pass</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- Record laundry items received from a hotel client
- </p>
- </div>
+ actions={
  <div className="flex items-center gap-2 shrink-0">
  {dirty && (
  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-white px-2.5 py-1 text-[11px] font-medium text-[var(--text-muted)]">
@@ -422,8 +415,9 @@ export default function CreateGatePassPage() {
  <RotateCcw className="h-3.5 w-3.5" /> Discard draft
  </Button>
  )}
- </div>
- </div>
+  </div>
+ }
+ />
 
  {duplicatePass && (
  <div className="flex items-start gap-3 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] px-4 py-3">

@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
-import { ArrowLeft, Printer, Building2, Calendar, Trash2, Banknote, Wallet, FileText } from 'lucide-react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { Printer, Building2, Calendar, Trash2, Banknote, Wallet, FileText } from 'lucide-react'
 import { Button } from '../../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { PrintTarget } from '../../../components/ui/print-target'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogFooter } from '../../../components/ui/dialog'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { usePrintPrefixChoice } from '../../../lib/use-print-prefix-choice'
@@ -213,26 +213,19 @@ export default function BillDetailPage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
- <div className="min-w-0 flex-1">
- <Breadcrumb
- items={[
+ <div className="print:hidden">
+ <PageHeader
+ backTo="/bills"
+ title="Bill Details"
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Bills', href: '/bills' },
- { label: bill?.client_name ?? '...' },
+ { label: bill?.client_name ?? '…' },
  ]}
- />
- <div className="flex items-center gap-3 mt-1">
- <Link to="/bills" className="text-[var(--text-faint)] hover:text-[var(--text-primary)]">
- <ArrowLeft className="h-4 w-4" />
- </Link>
- <h1 className="text-dashboard-title">Bill Details</h1>
- <BillStatusBadge status={bill?.payment_status} />
- </div>
- </div>
-
- {bill && (
+ actions={
+ bill ? (
  <div className="flex flex-wrap items-center gap-2">
+ <BillStatusBadge status={bill.payment_status} />
  <Button variant="secondary" size="sm" onClick={handlePrintClick}>
  <Printer className="h-3.5 w-3.5" /> Print
  </Button>
@@ -264,7 +257,9 @@ export default function BillDetailPage() {
  <Trash2 className="h-3.5 w-3.5" /> Delete
  </Button>
  </div>
- )}
+ ) : undefined
+ }
+ />
  </div>
 
  {isLoading ? (

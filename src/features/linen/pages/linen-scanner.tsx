@@ -8,7 +8,7 @@ import { LinenTagCompact } from '../components/linen-tag'
 import { LINEN_STATUS_CONFIG, SCAN_ACTIONS, type LinenStatus } from '../../../types/linen'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Camera, CameraOff, Keyboard, Search, CheckCircle, Loader2, RefreshCw, ScanLine, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { parseLinenCode } from '../lib/linen-code'
@@ -86,15 +86,11 @@ export default function LinenScanner() {
 
  return (
  <div className="space-y-5">
- <Breadcrumb items={[{ label: 'Linen' }, { label: 'Scanner' }]} />
-
- <div className="flex items-start justify-between gap-4 flex-wrap">
- <div>
- <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>
- Scan Linen
- </h1>
- <p className="text-sm text-[var(--text-muted)]">Point the camera at a tag QR, or type the linen ID</p>
- </div>
+ <PageHeader
+ title="Scan Linen"
+ subtitle="Point the camera at a tag QR, or type the linen ID"
+ breadcrumb={[{ label: 'Linen' }, { label: 'Scanner' }]}
+ actions={
  <div className="flex gap-2">
  {!camera.active ? (
  <Button variant="outline" size="sm" onClick={(e) => camera.start(e)} disabled={camera.starting} className="gap-2">
@@ -115,7 +111,8 @@ export default function LinenScanner() {
  <Keyboard size={14} /> Manual Entry
  </Button>
  </div>
- </div>
+ }
+ />
 
  {!allowedActions.length && (
  <Card className="border border-[var(--border)] shadow-sm">

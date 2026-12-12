@@ -25,6 +25,8 @@ import { useWorkers, useDailyTasks, useCreateDailyTask, useUpdateDailyTask, useD
 import type { DailyLog, DailyLogCreate, TaskEntry, Worker } from '../types'
 import type { GatePass, GatePassItem } from '../../../types/operations'
 import { ErrorState } from '../../../components/ui/error-state'
+import { PageHeader } from '../../../components/ui/page-header'
+import { Button } from '../../../components/ui/button'
 import { useDataGrid } from '../../../hooks/use-data-grid'
 import { addDaysISO, todayISO } from '../../../lib/time'
 import { Portal } from '../../../components/ui/portal'
@@ -146,19 +148,16 @@ export function DailyTasksPage() {
 
  return (
  <div className="space-y-5">
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
- <div>
- <h1 className="text-[22px] font-semibold text-[var(--text-primary)] tracking-tight">Staff Daily Tasks</h1>
- <p className="text-[13px] text-[var(--text-muted)] mt-0.5">Track tasks, link to gate passes, monitor productivity</p>
- </div>
- <button
- onClick={openCreate}
- className="flex items-center gap-2 rounded-lg bg-[var(--danger)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--danger)] transition-colors shadow-sm cursor-pointer"
- >
+ <PageHeader
+ title="Staff Daily Tasks"
+ subtitle="Track tasks, link to gate passes, monitor productivity"
+ actions={
+ <Button onClick={openCreate}>
  <Plus size={16} />
  Log Task
- </button>
- </div>
+ </Button>
+ }
+ />
 
  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
  {[

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Download, FileSpreadsheet, Plus } from 'lucide-react'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Button } from '../../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Input } from '../../../components/ui/input'
@@ -55,23 +55,15 @@ export default function CamelotCatalogPage() {
 
  return (
  <div className="space-y-5 pb-10 select-none">
- <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
- <div>
- <Breadcrumb
- items={[
+ <PageHeader
+ title="Camelot Quotation Template"
+ subtitle={CAMELOT_TEMPLATE.description}
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Quotations', href: '/quotations' },
  { label: 'Camelot Quotation Template' },
  ]}
- />
- <div className="mt-2 flex items-center gap-2">
- <FileSpreadsheet className="h-5 w-5 text-[var(--danger-text)]" aria-hidden />
- <h1 className="text-dashboard-title">Camelot Quotation Template</h1>
- </div>
- <p className="mt-0.5 text-[13px] text-[var(--text-faint)]">
- {CAMELOT_TEMPLATE.description}
- </p>
- </div>
+ actions={
  <div className="flex flex-wrap gap-2 shrink-0">
  <Button variant="secondary" onClick={() => window.history.back()}>
  <ArrowLeft className="h-3.5 w-3.5" /> Back
@@ -90,7 +82,8 @@ export default function CamelotCatalogPage() {
  </Button>
  </Link>
  </div>
- </div>
+ }
+ />
 
  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
  {[

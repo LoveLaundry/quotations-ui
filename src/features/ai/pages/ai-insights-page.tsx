@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
- TrendingUp, TrendingDown, Wallet, ShieldCheck, BrainCircuit,
+ TrendingUp, TrendingDown, Wallet, ShieldCheck,
  Banknote, Receipt, Sparkles,
 } from 'lucide-react'
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts'
 import { loveAi } from '../api/ai-api'
 import { ChartFrame } from '../../../components/ui/chart-frame'
+import { PageHeader } from '../../../components/ui/page-header'
 
 const fmt = (n: number) => `LKR ${(n || 0).toLocaleString('en-LK', { maximumFractionDigits: 0 })}`
 const fmtShort = (n: number) =>
@@ -95,16 +96,10 @@ export default function AiInsightsPage() {
 
  return (
  <div className="space-y-6">
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div className="flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-gradient-to-br from-zinc-700 to-zinc-700 text-white">
- <BrainCircuit size={22} />
- </div>
- <div>
- <h1 className="text-2xl font-bold">AI Insights & Forecasts</h1>
- <p className="text-sm text-[var(--text-muted)]">Tenant-scoped analytics from the Love AI service — authenticated requests, verified responses</p>
- </div>
- </div>
+ <PageHeader
+ title="AI Insights & Forecasts"
+ subtitle="Tenant-scoped analytics from the Love AI service — authenticated requests, verified responses"
+ actions={
  <div className="flex items-center gap-2">
  {verified && (
  <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
@@ -122,7 +117,8 @@ export default function AiInsightsPage() {
  <option value={24}>24 months</option>
  </select>
  </div>
- </div>
+ }
+ />
 
  {loading && (
  <div className="flex items-center justify-center h-64">

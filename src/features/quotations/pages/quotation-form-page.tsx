@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, Plus, Trash2, GripVertical, X, Download, Upload } from 'lucide-react'
+import { Plus, Trash2, GripVertical, X, Download, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -11,7 +11,7 @@ import { Input } from '../../../components/ui/input'
 import { FormMessage } from '../../../components/ui/form-message'
 import { useDataGrid, mergeRefs } from '../../../hooks/use-data-grid'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { useAuth } from '../../../context/AuthContext'
 import { listAllHotels } from '../../../lib/hotel-registry'
 import { entityId, type RegistryEntity } from '../../platform/services/entity-registry.service'
@@ -551,34 +551,25 @@ export default function QuotationFormPage() {
  return (
  <div className="space-y-5 pb-10 select-none">
  <div>
- <Breadcrumb
- items={[
+ <PageHeader
+ backTo="/quotations"
+ title={isEdit ? 'Edit Quotation' : 'New Quotation'}
+ subtitle={isEdit ? 'Update pricing for this hotel' : 'Create a price list for a hotel or client'}
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Quotations', href: '/quotations' },
  { label: isEdit ? 'Edit Quotation' : 'New Quotation' },
  ]}
- />
- <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
- <div>
- <h1 className="text-dashboard-title">
- {isEdit ? 'Edit Quotation' : 'New Quotation'}
- </h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- {isEdit
- ? 'Update pricing for this hotel'
- : 'Create a price list for a hotel or client'}
- </p>
- </div>
+ actions={
  <div className="flex items-center gap-2">
  {!isEdit && <AutosaveIndicator status={autosaveStatus} />}
- <Button variant="secondary" onClick={() => navigate('/quotations')}>
- <ArrowLeft className="h-3.5 w-3.5" /> Back
- </Button>
  </div>
- </div>
+ }
+ >
  <div className="mt-3">
  <MultiStepProgress steps={['Client', 'Items', 'Review']} current={currentStep} />
  </div>
+ </PageHeader>
  </div>
 
  {draftBannerOpen && (

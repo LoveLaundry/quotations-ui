@@ -22,6 +22,8 @@ import { invalidateResource } from '../../../cache/invalidation'
 import { useAuth } from '../../../context/AuthContext'
 import { formatTimestamp, fromSriLankaDateTimeInput, toSriLankaDateTimeInput } from '../../../lib/time'
 import { Portal } from '../../../components/ui/portal'
+import { PageHeader } from '../../../components/ui/page-header'
+import { Button } from '../../../components/ui/button'
 import { ChartFrame } from '../../../components/ui/chart-frame'
 
 // Order follows JS Date.getDay(): 0=Sunday ... 6=Saturday.
@@ -561,16 +563,14 @@ export default function CompanySettingsPage() {
 
  return (
  <div className="space-y-6">
- <div className="flex items-center justify-between">
- <h1 className="text-2xl font-bold">Company Settings</h1>
- <button
- onClick={handleSave}
- disabled={saveMut.isPending}
- className="flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm disabled:opacity-50"
- >
- <Save size={16} /> {saveMut.isPending ? 'Saving...' : 'Save'}
- </button>
- </div>
+ <PageHeader
+ title="Company Settings"
+ actions={
+ <Button onClick={handleSave} disabled={saveMut.isPending} loading={saveMut.isPending}>
+ <Save size={16} /> Save
+ </Button>
+ }
+ />
 
  <section className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-5 sm:p-6 space-y-5">
  <div>

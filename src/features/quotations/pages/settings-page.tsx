@@ -1,13 +1,12 @@
 import {
  Check,
- Settings2,
  Type,
  Sun,
  Moon,
  Palette,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { useTheme, type FontSize, type ThemePreset } from '../../../context/ThemeContext'
 import { THEMES } from '../../../ll-theme'
 
@@ -77,20 +76,11 @@ export default function SettingsPage() {
 
  return (
  <div className="space-y-6 pb-10 select-none">
- <div>
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Settings' }]} />
- <div className="flex items-center gap-3 mt-1">
- <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--surface-2)] border border-[var(--border)]">
- <Settings2 className="h-4 w-4" style={{ color: 'var(--text-secondary)' }} />
- </div>
- <div>
- <h1 className="text-dashboard-title">Settings</h1>
- <p className="text-[13px] mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
- Customize display, fonts and accessibility
- </p>
- </div>
- </div>
- </div>
+ <PageHeader
+ title="Settings"
+ subtitle="Customize display, fonts and accessibility"
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Settings' }]}
+ />
 
  {/* Theme Preset — Light Themes */}
  <Card>

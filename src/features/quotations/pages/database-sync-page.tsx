@@ -10,7 +10,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { formatTimestamp } from '../../../lib/time'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Button } from '../../../components/ui/button'
 import { Skeleton } from '../../../components/ui/skeleton'
 import billsApi from '../../../api/bills-api'
@@ -103,20 +103,11 @@ export default function DatabaseSyncPage() {
 
  return (
  <div className="space-y-6 pb-10">
- <div>
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Database Sync' }]} />
- <div className="flex items-center gap-3 mt-1">
- <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--surface-2)] border border-[var(--border)]">
- <Database className="h-4 w-4 text-[var(--brand-text)]" />
- </div>
- <div>
- <h1 className="text-dashboard-title">Database Synchronization</h1>
- <p className="text-[13px] mt-0.5 text-[var(--text-faint)]">
- Monitor and manage Main, Secondary, and Local database sync
- </p>
- </div>
- </div>
- </div>
+ <PageHeader
+ title="Database Synchronization"
+ subtitle="Monitor and manage Main, Secondary, and Local database sync"
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Database Sync' }]}
+ />
 
  {isLoading ? (
  <div className="grid gap-4 sm:grid-cols-3">

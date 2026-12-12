@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BedDouble, Shirt, ArrowUpRight } from 'lucide-react'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Card, CardContent } from '../../../components/ui/card'
 
 const TEMPLATES = [
@@ -23,14 +23,11 @@ const TEMPLATES = [
 export default function GatePassHub() {
  return (
  <div className="space-y-5">
- <Breadcrumb items={[{ label: 'Linen', href: '/linen' }, { label: 'Gate Pass' }]} />
-
- <div>
- <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>
- Gate Pass — Camelot
- </h1>
- <p className="text-sm text-[var(--text-muted)]">Kimberley Hotels & Resorts · printable receipt templates</p>
- </div>
+ <PageHeader
+ title="Gate Pass — Camelot"
+ subtitle="Kimberley Hotels & Resorts · printable receipt templates"
+ breadcrumb={[{ label: 'Linen', href: '/linen' }, { label: 'Gate Pass' }]}
+ />
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl">
  {TEMPLATES.map(t => (

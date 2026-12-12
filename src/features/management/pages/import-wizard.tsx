@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Upload, Download, CheckCircle2, XCircle, FileSpreadsheet, ArrowRight } from 'lucide-react'
 import { invalidateResource } from '../../../cache/invalidation'
 import { FormMessage } from '../../../components/ui/form-message'
+import { PageHeader } from '../../../components/ui/page-header'
 
 type Step = 'upload' | 'preview' | 'result'
 
@@ -68,7 +69,7 @@ export default function ImportWizard() {
 
  return (
  <div className="space-y-6 max-w-4xl mx-auto">
- <h1 className="text-2xl font-bold">Historical Data Import Wizard</h1>
+ <PageHeader title="Historical Data Import Wizard" />
 
  {/* Steps indicator */}
  <div className="flex items-center gap-2 text-sm">

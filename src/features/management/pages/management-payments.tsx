@@ -4,6 +4,8 @@ import { paymentsApi, customersApi } from '../api/management-api'
 import { toast } from 'sonner'
 import { Plus, Trash2, X } from 'lucide-react'
 import { TableEmptyRow } from '../../../components/ui/empty-state'
+import { PageHeader } from '../../../components/ui/page-header'
+import { Button } from '../../../components/ui/button'
 import { Pagination } from '../../../components/ui/pagination'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { useEnterFlow } from '../../../hooks/use-enter-flow'
@@ -68,13 +70,14 @@ export default function ManagementPayments() {
 
  return (
  <div className="space-y-4">
- <div className="flex items-center justify-between flex-wrap gap-3">
- <h1 className="text-2xl font-bold">Payments</h1>
- <button onClick={() => setShowForm(true)}
- className="flex items-center gap-1.5 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm">
+ <PageHeader
+ title="Payments"
+ actions={
+ <Button onClick={() => setShowForm(true)}>
  <Plus size={16} /> Record Payment
- </button>
- </div>
+ </Button>
+ }
+ />
 
  <div className="flex gap-3 items-end">
  <select value={customerId} onChange={e => setCustomerId(e.target.value)} className="px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] text-[var(--text-primary)]">

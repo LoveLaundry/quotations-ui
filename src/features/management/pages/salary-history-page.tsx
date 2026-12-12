@@ -7,6 +7,7 @@ import { Eye, Printer, Trash2, XCircle, CheckCircle, Wallet, PlayCircle, Setting
 import { useReactToPrint } from 'react-to-print'
 import { SalarySlipPrint } from '../components/salary-slip-print'
 import { TableEmptyRow } from '../../../components/ui/empty-state'
+import { PageHeader } from '../../../components/ui/page-header'
 import { LoadingSpinner } from '../../../components/ui/loading-spinner'
 import { Pagination } from '../../../components/ui/pagination'
 import { currentMonth, currentYear } from '../../../lib/time'
@@ -226,9 +227,7 @@ export default function SalaryHistoryPage() {
 
  return (
  <div className="space-y-6">
- <div className="flex items-center justify-between">
- <h1 className="text-2xl font-bold">Salary History</h1>
- </div>
+ <PageHeader title="Salary History" />
 
  {/* Tabs */}
  <div className="flex items-center gap-2 border-b border-[var(--border)]">

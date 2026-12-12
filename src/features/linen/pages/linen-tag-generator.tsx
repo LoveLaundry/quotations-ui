@@ -18,7 +18,7 @@ import { listAllHotels } from '../lib/hotel-registry'
 import { LINEN_CATEGORIES } from '../../../types/linen'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { TagPrintDialog } from '../components/tag-print-dialog'
 import { Printer, Plus, CheckCircle } from 'lucide-react'
 import { formatDayMonthYear, todayISO } from '../../../lib/time'
@@ -233,18 +233,17 @@ export default function LinenTagGenerator() {
 
  return (
  <div className="space-y-5">
- <Breadcrumb items={[{ label: 'Linen' }, { label: 'Tag Generator' }]} />
-
- <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
- <div>
- <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>Generate Linen Tags</h1>
- <p className="text-sm text-[var(--text-muted)]">Create linen IDs and preview printable tags</p>
- </div>
+ <PageHeader
+ title="Generate Linen Tags"
+ subtitle="Create linen IDs and preview printable tags"
+ breadcrumb={[{ label: 'Linen' }, { label: 'Tag Generator' }]}
+ actions={
  <Button onClick={() => setPrintOpen(true)}>
  <Printer size={16} className="mr-2" />
  Print all {generatedTags.length} tags
  </Button>
- </div>
+ }
+ />
 
  <div className="flex flex-col lg:flex-row gap-5">
  {/* Form */}

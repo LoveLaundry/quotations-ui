@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { formatDate } from '../../../lib/utils'
 import { useQuotations } from '../hooks/useQuotations'
 
@@ -26,11 +26,11 @@ export default function ClientsPage() {
 
  return (
  <div className="space-y-5 pb-10 select-none">
- <div>
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'By Client' }]} />
- <h1 className="text-dashboard-title mt-1">By Client</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">All hotels and venues with their quotations</p>
- </div>
+ <PageHeader
+ title="By Client"
+ subtitle="All hotels and venues with their quotations"
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'By Client' }]}
+ />
 
  {isLoading ? (
  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -20,7 +20,7 @@ import { Button } from '../../../components/ui/button'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
 import { EmptyState } from '../../../components/ui/empty-state'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { Badge } from '../../../components/ui/badge'
 import { TagPrintDialog } from '../components/tag-print-dialog'
 import { CheckCircle, Printer, Download, X, ChevronLeft, ChevronRight, Search } from 'lucide-react'
@@ -128,19 +128,18 @@ export default function LinenInventory() {
 
  return (
  <div className="space-y-5">
- <Breadcrumb items={[{ label: 'Linen' }, { label: 'Inventory' }]} />
-
- <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
- <div>
- <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>Linen Inventory</h1>
- <p className="text-sm text-[var(--text-muted)]">{data?.total ?? 0} total items</p>
- </div>
+ <PageHeader
+ title="Linen Inventory"
+ subtitle={`${data?.total ?? 0} total items`}
+ breadcrumb={[{ label: 'Linen' }, { label: 'Inventory' }]}
+ actions={
  <div className="flex gap-2">
  <Link to="/linen/scanner"><Button variant="outline" size="sm">Scan</Button></Link>
  <Link to="/linen/tags"><Button variant="outline" size="sm">Generate Tags</Button></Link>
  <Button variant="outline" size="sm" onClick={handleExport} disabled={!data?.items?.length}><Download size={14} className="mr-1" />Export</Button>
  </div>
- </div>
+ }
+ />
 
  {selectedItems.length > 0 && (
  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3">

@@ -5,7 +5,7 @@ import { Button } from '../../../components/ui/button'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { useQuotations } from '../hooks/useQuotations'
 import type { Quotation } from '../../../types/quotation'
 import { BillBuilder } from '../components/bill-builder'
@@ -25,20 +25,16 @@ export default function BillsPage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div>
- <Breadcrumb
- items={[
+ <PageHeader
+ title="Create Bill"
+ subtitle={selected
+ ? 'Search items in this quotation and set quantities to build the bill'
+ : 'Pick a quotation to start a bill for it'}
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Bills' },
  ]}
  />
- <h1 className="text-dashboard-title mt-1">Create Bill</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- {selected
- ? 'Search items in this quotation and set quantities to build the bill'
- : 'Pick a quotation to start a bill for it'}
- </p>
- </div>
 
  {isLoading ? (
  <div className="space-y-3">

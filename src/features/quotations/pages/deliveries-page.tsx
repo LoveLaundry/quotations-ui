@@ -21,7 +21,7 @@ import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { PrintTarget } from '../../../components/ui/print-target'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
 import { formatDateOnly } from '../../../lib/utils'
 import { useDeliveries } from '../hooks/useDeliveries'
@@ -327,27 +327,24 @@ export default function DeliveriesPage() {
  return (
  <div className="space-y-5 pb-10">
  {/* Header */}
- <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
- <div>
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Deliveries' }]} />
- <h1 className="text-dashboard-title mt-1">Deliveries</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- Outgoing laundry returned to hotels — quantities against each gate pass, organized by hotel.
- </p>
- <div className="mt-1.5">
- <span className="text-[12px] font-medium text-[var(--text-muted)]">
- {isLoading ? 'Loading…' : `${rows.length} delivery record${rows.length !== 1 ? 's' : ''}`}
- {hotel ? ` · ${hotel}` : ' · All hotels'}
- </span>
- <SyncStatusBar queryKey={['deliveries']} label="Deliveries" className="mt-2" />
- </div>
- </div>
+ <PageHeader
+ title="Deliveries"
+ subtitle="Outgoing laundry returned to hotels — quantities against each gate pass, organized by hotel."
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Deliveries' }]}
+ actions={
  <Link to="/deliveries/new" className="shrink-0">
  <Button className="bg-[var(--success)] hover:bg-[var(--success)] text-white shadow-lg shadow-green-600/20">
  <Plus className="h-4 w-4" /> Record Delivery
  </Button>
  </Link>
- </div>
+ }
+ >
+ <span className="text-[12px] font-medium text-[var(--text-muted)]">
+ {isLoading ? 'Loading…' : `${rows.length} delivery record${rows.length !== 1 ? 's' : ''}`}
+ {hotel ? ` · ${hotel}` : ' · All hotels'}
+ </span>
+ <SyncStatusBar queryKey={['deliveries']} label="Deliveries" className="mt-2" />
+ </PageHeader>
 
  {/* Compact summary */}
  <CompactMetrics items={kpis} />

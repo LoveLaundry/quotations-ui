@@ -1,15 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import {
- ArrowLeft, Calendar, User, Package, FileText,
+ Calendar, User, Package, FileText,
  ChevronDown, ChevronUp, Send, CheckCircle2, Clock,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { toast } from 'sonner'
 import { formatDate } from '../../../lib/utils'
 import { returns as returnsApi } from '../services/returns.service'
@@ -129,20 +129,16 @@ export default function ReturnDetailPage() {
  return (
  <div className="space-y-5 pb-10 max-w-4xl">
  {/* Header */}
- <div className="flex items-start gap-3">
- <Link to="/returns" className="mt-1 text-[var(--text-faint)] hover:text-[var(--text-primary)] transition-colors">
- <ArrowLeft className="h-4 w-4" />
- </Link>
- <div className="flex-1">
- <Breadcrumb
- items={[
+ <PageHeader
+ backTo="/returns"
+ title={returnData.client_name}
+ subtitle={`Return ID: ${returnData.return_id}`}
+ breadcrumb={[
  { label: 'Dashboard', href: '/' },
  { label: 'Returns', href: '/returns' },
  { label: returnData.return_id },
  ]}
- />
- <div className="flex items-center gap-3 mt-1">
- <h1 className="text-dashboard-title">{returnData.client_name}</h1>
+ actions={
  <span
  className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
  style={{ background: sc.bg, color: sc.text, borderColor: sc.border }}
@@ -150,12 +146,8 @@ export default function ReturnDetailPage() {
  <StatusIcon className="h-3 w-3" />
  {sc.label}
  </span>
- </div>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- Return ID: <span className="font-mono">{returnData.return_id}</span>
- </p>
- </div>
- </div>
+ }
+ />
 
  {/* Info Cards */}
  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

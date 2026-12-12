@@ -79,6 +79,7 @@ import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Badge } from '../../../components/ui/badge'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 
 type Phase = 'select' | 'scanning' | 'summary'
 
@@ -413,17 +414,14 @@ export default function LinenSession() {
  const unresolved = failedTotal(summary)
  return (
  <div className="space-y-5">
- <Breadcrumb items={[{ label: 'Linen' }, { label: 'Scan Session' }, { label: 'Summary' }]} />
- <div className="flex flex-wrap items-start justify-between gap-3">
- <div>
- <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>
- Session Summary
- </h1>
- <p className="text-sm text-[var(--text-muted)] mt-1">
+ <PageHeader
+ title="Session Summary"
+ subtitle={<>
  <span className="font-[family-name:var(--font-mono)]">{session.id}</span> · {target.label} → {statusLabel(session.toStatus)} · {timeOfDay(session.startedAt)}–{timeOfDay(session.endedAt)}
  {location.trim() ? ` · ${location.trim()}` : ''}
- </p>
- </div>
+ </>}
+ breadcrumb={[{ label: 'Linen' }, { label: 'Scan Session' }, { label: 'Summary' }]}
+ actions={
  <div className="flex flex-wrap gap-2">
  {unresolved > 0 && (
  <Button variant="outline" size="sm" onClick={retryUnresolved}>
@@ -437,7 +435,8 @@ export default function LinenSession() {
  New Session
  </Button>
  </div>
- </div>
+ }
+ />
 
  {unresolved > 0 && (
  <Card className="border border-[var(--warning-border)] bg-[var(--warning-soft)] shadow-sm">
@@ -565,16 +564,12 @@ export default function LinenSession() {
  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
  animate={{ opacity: 1, y: 0 }}
  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
- className="flex flex-wrap items-start justify-between gap-3"
  >
- <div className="min-w-0">
- <h1 className="text-2xl font-bold text-[var(--text-primary)]" style={{ fontFamily: '"Spectral", Georgia, serif' }}>
- {target.label} <span className="text-[var(--brand)]">→</span> {statusLabel(session.toStatus)}
- </h1>
- <p className="text-sm text-[var(--text-muted)] mt-1">
- Keep passing tags. Each valid tag is queued once; Press OK when the batch is complete.
- </p>
- </div>
+ <PageHeader
+ title={`${target.label} → ${statusLabel(session.toStatus)}`}
+ subtitle="Keep passing tags. Each valid tag is queued once; Press OK when the batch is complete."
+ breadcrumb={[{ label: 'Linen' }, { label: 'Scan Session' }]}
+ actions={
  <div className="flex flex-wrap gap-2">
  {!camera.active ? (
  <Button variant="secondary" size="sm" onClick={camera.start} disabled={camera.starting}>
@@ -593,6 +588,8 @@ export default function LinenSession() {
  <CheckCircle2 size={14} /> OK — Update {queuedCount} {queuedCount === 1 ? 'Item' : 'Items'}
  </Button>
  </div>
+ }
+ />
  </motion.div>
 
  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-[var(--text-muted)]">

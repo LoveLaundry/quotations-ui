@@ -15,7 +15,7 @@ import { Button } from '../../../components/ui/button'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
-import { Breadcrumb } from '../../../components/ui/breadcrumb'
+import { PageHeader } from '../../../components/ui/page-header'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
 import { formatDate } from '../../../lib/utils'
 import { useLinenFlow } from '../hooks/useLinenFlow'
@@ -261,18 +261,17 @@ export default function HotelLinenFlowPage() {
 
  return (
  <div className="space-y-5 pb-10">
- <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
- <div>
- <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Hotel Linen Flow' }]} />
- <h1 className="text-dashboard-title mt-1">Hotel Linen Flow</h1>
- <p className="text-[13px] text-[var(--text-faint)] mt-0.5">
- {isLoading
+ <PageHeader
+ title="Hotel Linen Flow"
+ subtitle={
+ isLoading
  ? 'Loading…'
- : `${filteredHotels.length} hotel${filteredHotels.length !== 1 ? 's' : ''} · ${totals.gatePassCount} gate passes visible`}
- </p>
+ : `${filteredHotels.length} hotel${filteredHotels.length !== 1 ? 's' : ''} · ${totals.gatePassCount} gate passes visible`
+ }
+ breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Hotel Linen Flow' }]}
+ >
  <SyncStatusBar queryKey={['gatepasses']} label="Gate passes" className="mt-2" />
- </div>
- <div className="hidden md:flex flex-col gap-1 rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-sm">
+ <div className="mt-3 hidden md:flex flex-col gap-1 self-start rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-sm md:ml-auto">
  <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">How to read</p>
  <ul className="text-[11.5px] text-[var(--text-primary)] space-y-1">
  <li><span className="text-[var(--brand-text)] font-semibold">● Blue clusters</span> are gate passes (items received)</li>
@@ -280,7 +279,7 @@ export default function HotelLinenFlowPage() {
  <li><span className="text-[var(--danger-text)] font-semibold">● Red fruit</span> = pieces still pending</li>
  </ul>
  </div>
- </div>
+ </PageHeader>
 
  <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
  {[
