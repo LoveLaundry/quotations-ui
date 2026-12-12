@@ -240,7 +240,7 @@ export default function LinenSession() {
  }
  return next
  })
- }, [verifications, session?.id, catalogue, target])
+ }, [verifications, session?.id, session?.toStatus, catalogue, target])
 
  const processScan = useCallback((raw: string) => {
  if (phase !== 'scanning' || bulkMutation.isPending) return

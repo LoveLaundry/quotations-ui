@@ -140,7 +140,7 @@ export function AppShell() {
  }
  mq.addEventListener('change', onChange)
  return () => mq.removeEventListener('change', onChange)
- }, [])
+ }, [setCollapsed])
 
  const platformOnly = isPlatformOnly(user, support)
  const activeSupportPath = entitySupportPath(support)

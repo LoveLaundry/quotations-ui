@@ -14,7 +14,7 @@ interface BillBuilderProps {
 export function BillBuilder({ quotation }: BillBuilderProps) {
  const navigate = useNavigate()
  const createBill = useCreateBill()
- const lineItems = quotation.line_items ?? []
+ const lineItems = useMemo(() => quotation.line_items ?? [], [quotation.line_items])
 
  const items = useMemo(() => {
  const seen = new Set<string>()

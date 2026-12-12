@@ -13,6 +13,7 @@ import { Breadcrumb } from '../../../components/ui/breadcrumb'
 import { useAuth } from '../../../context/AuthContext'
 import { toast } from 'sonner'
 import authApi from '../../../api/auth-api'
+import type { User } from '../../../types/auth'
 export default function ProfilePage() {
  const { user, setUser } = useAuth()
  const fileInputRef = useRef<HTMLInputElement>(null)
@@ -36,18 +37,21 @@ export default function ProfilePage() {
  }
 
  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
- const file = e.target.files?.[0]
+ const input = e.target
+ const file = input.files?.[0]
  if (!file) return
 
  // Validate file size (max 5MB)
  if (file.size > 5 * 1024 * 1024) {
  toast.error('Image too large (max 5MB)')
+ input.value = ''
  return
  }
 
  // Validate file type
  if (!file.type.startsWith('image/')) {
  toast.error('Please select an image file')
+ input.value = ''
  return
  }
 
@@ -59,29 +63,55 @@ export default function ProfilePage() {
  setAvatarPreview(reader.result as string)
  }
  reader.readAsDataURL(file)
+
+ // Allow re-selecting the same file after it has been read.
+ input.value = ''
  }
 
  const handleSave = async () => {
  if (!user?.id) return
 
+ const trimmedName = form.user_name.trim()
+ if (!trimmedName) {
+ toast.error('Full name is required')
+ return
+ }
+
  setIsSaving(true)
  try {
  const formData = new FormData()
 
- if (form.user_name !== user.user_name) formData.append('user_name', form.user_name)
- if (form.bio_data !== user.bio_data) formData.append('bio_data', form.bio_data || '')
- if (form.email !== user.email) formData.append('email', form.email || '')
- if (form.mobile_number !== user.mobile_number) formData.append('mobile_number', form.mobile_number || '')
+ // Only send fields that actually changed; never send "" for unchanged
+ // optional fields — an empty string would clear saved data.
+ if (trimmedName !== (user.user_name || '').trim()) formData.append('user_name', trimmedName)
+
+ const nextBio = form.bio_data
+ if (nextBio !== (user.bio_data || '')) formData.append('bio_data', nextBio)
+
+ const nextEmail = form.email.trim()
+ if (nextEmail !== (user.email || '').trim()) formData.append('email', nextEmail)
+
+ const nextMobile = form.mobile_number.trim()
+ if (nextMobile !== (user.mobile_number || '').trim()) formData.append('mobile_number', nextMobile)
+
  if (selectedFile) formData.append('avatar', selectedFile)
 
  const response = await authApi.patch(`/users/${user.id}/profile`, formData, {
  headers: { 'Content-Type': 'multipart/form-data' }
  })
 
- setUser(response.data)
+ const updated = response.data as User
+ setUser(updated)
+ setForm({
+ user_name: updated.user_name || '',
+ bio_data: updated.bio_data || '',
+ email: updated.email || '',
+ mobile_number: updated.mobile_number || '',
+ })
  setIsEditing(false)
  setAvatarPreview(null)
  setSelectedFile(null)
+ if (fileInputRef.current) fileInputRef.current.value = ''
  toast.success('Profile updated successfully')
  } catch (error: any) {
  console.error('Profile update failed:', error)
@@ -101,13 +131,14 @@ export default function ProfilePage() {
  setIsEditing(false)
  setAvatarPreview(null)
  setSelectedFile(null)
+ if (fileInputRef.current) fileInputRef.current.value = ''
  }
 
  const avatarUrl = avatarPreview || user?.user_dp
  const initials = user?.user_name?.slice(0, 2).toUpperCase() || 'U'
 
  return (
- <div className="space-y-6 pb-10 select-none">
+ <div className="space-y-6 pb-10">
  <div>
  <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Profile' }]} />
  <div className="flex items-center gap-3 mt-1">

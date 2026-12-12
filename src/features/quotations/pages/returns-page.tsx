@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, Search, RotateCcw, X, Send } from 'lucide-react'
 import { toast } from 'sonner'
@@ -108,7 +108,7 @@ export default function ReturnsPage() {
  return () => clearTimeout(t)
  }, [searchInput])
 
- const fetchReturns = () => {
+ const fetchReturns = useCallback(() => {
  setLoading(true)
  setError(null)
  returnsApi
@@ -121,11 +121,11 @@ export default function ReturnsPage() {
  setError(err?.message || 'Failed to load returns')
  setLoading(false)
  })
- }
+ }, [clientName])
 
  useEffect(() => {
  fetchReturns()
- }, [clientName])
+ }, [clientName, fetchReturns])
 
  const handleResent = async (returnId: string, itemName: string, spec: string) => {
  try {

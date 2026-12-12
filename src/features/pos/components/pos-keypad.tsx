@@ -23,13 +23,17 @@ const KEYS: Array<{ key: string; label: string; span?: boolean; tone?: 'muted' |
 
 export function PosKeypad({ onKey }: PosKeypadProps) {
  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
- if (/^\d$/.test(event.key) || event.key === '.' || event.key === 'Backspace' || event.key === 'Escape') {
+ // Physical digits/./Backspace typed while a keypad button has focus
+ // feed the targeted field. Escape is deliberately NOT handled here:
+ // the POS page's global resolver (lib/pos-keyboard.ts) owns it, so
+ // there is one clear-entry path. The resolver skips digit keys that
+ // originate here, preventing double-append.
+ if (/^\d$/.test(event.key) || event.key === '.' || event.key === 'Backspace') {
  event.preventDefault()
  }
  if (/^\d$/.test(event.key)) onKey(event.key)
  else if (event.key === '.') onKey('.')
  else if (event.key === 'Backspace') onKey('⌫')
- else if (event.key === 'Escape') onKey('C')
  }
 
  return (

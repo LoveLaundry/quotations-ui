@@ -328,7 +328,7 @@ export default function QuotationFormPage() {
  }, [])
 
  const values = watch()
- const lineItems = values.line_items ?? []
+ const lineItems = useMemo(() => values.line_items ?? [], [values.line_items])
  const clientName = values.client_name ?? ''
  const title = values.quotation_title ?? ''
 

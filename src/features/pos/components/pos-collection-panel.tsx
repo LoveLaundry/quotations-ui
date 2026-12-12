@@ -18,6 +18,8 @@ import {
  formatRs,
 } from '../lib/pos'
 import type { PosDraft } from '../types'
+import { normalisePosActor } from '../lib/pos-actor'
+import { normalisePosAuditEntries, posAuditTimestampLabel } from '../lib/pos-audit'
 
 export interface CollectionSelection {
  lineId: string
@@ -27,9 +29,23 @@ export interface CollectionSelection {
 
 interface PosCollectionPanelProps {
  draft: PosDraft
- actor: string
  pending: boolean
  paymentHistory: unknown[]
+ /**
+  * 0009 loading state: payment history is still being read for this order.
+  * While loading with no rows yet, the panel must say so instead of the
+  * false-empty "No payments recorded". Defaults to false so existing
+  * callers/tests render unchanged.
+  */
+ paymentHistoryLoading?: boolean
+ /**
+  * 0011 error state: reading payment history failed. Shown (as an alert,
+  * ahead of the 0009 loading and 0010 empty states) only while no rows have
+  * arrived, so a failed read is never mistaken for "No payments recorded".
+  * Already-loaded rows stay visible. Defaults to undefined so existing
+  * callers/tests render unchanged.
+  */
+ paymentHistoryError?: string
  onCollect: (selections: CollectionSelection[]) => void
 }
 
@@ -43,9 +59,10 @@ function paymentLabel(row: Record<string, any>, index: number): string {
 
 export function PosCollectionPanel({
  draft,
- actor,
  pending,
  paymentHistory,
+ paymentHistoryLoading = false,
+ paymentHistoryError,
  onCollect,
 }: PosCollectionPanelProps) {
  const [selected, setSelected] = useState<Record<string, number>>({})
@@ -60,7 +77,10 @@ export function PosCollectionPanel({
  [selected],
  )
  const meta = draft.meta
- const audit = meta?.audit ?? []
+ // 0007 audit log (display boundary): normalise raw/stored trails the same
+ // way the persistence boundary does — blank-action rows dropped, duplicate
+ // ids deduped (unique React keys, honest count), bounded to the limit.
+ const audit = normalisePosAuditEntries(meta?.audit)
 
  const adjust = (lineId: string, max: number, delta: number) => {
  setSelected((current) => ({
@@ -175,7 +195,7 @@ export function PosCollectionPanel({
  <span className="pos-count">{meta?.collections.length ?? 0}</span>
  </div>
  {(meta?.collections.length ?? 0) === 0 ? (
- <p className="pos-empty">No collection has been recorded yet. Partial collections are saved as separate events.</p>
+ <p className="pos-empty" role="status" aria-live="polite">No collection has been recorded yet. Partial collections are saved as separate events.</p>
  ) : (
  <div className="pos-event-list">
  {meta?.collections.map((event) => (
@@ -185,7 +205,7 @@ export function PosCollectionPanel({
  <span>{new Date(event.at).toLocaleString('en-LK')}</span>
  </div>
  <p>{event.lines.map((entry) => `${entry.itemName} × ${entry.quantity}`).join(', ')}</p>
- <span className="pos-event__by">Collected by {event.by || actor}</span>
+ <span className="pos-event__by">Collected by {normalisePosActor(event.by)}</span>
  </div>
  ))}
  </div>
@@ -197,8 +217,16 @@ export function PosCollectionPanel({
  <h2 id="pos-payment-history-title"><Banknote size={15} aria-hidden="true" /> Payment history</h2>
  <span className="pos-count">{paymentHistory.length}</span>
  </div>
- {paymentHistory.length === 0 ? (
- <p className="pos-empty">No payments recorded. Use the Amount paid field in the billing panel.</p>
+ {paymentHistoryError && paymentHistory.length === 0 ? (
+ <FormMessage tone="danger" role="alert" heading="PAYMENT HISTORY ERROR" title="Could not load payment history.">
+ <p>{paymentHistoryError}</p>
+ </FormMessage>
+ ) : paymentHistoryLoading && paymentHistory.length === 0 ? (
+ <FormMessage tone="info" heading="PAYMENT HISTORY" title="Loading payment history.">
+ <p>Payments for this order are being read; recorded payments will appear here when they load.</p>
+ </FormMessage>
+ ) : paymentHistory.length === 0 ? (
+ <p className="pos-empty" role="status" aria-live="polite">No payments recorded. Use the Amount paid field in the billing panel.</p>
  ) : (
  <div className="pos-event-list">
  {paymentHistory.map((row, index) => {
@@ -223,7 +251,7 @@ export function PosCollectionPanel({
  <span className="pos-count">{audit.length}</span>
  </div>
  {audit.length === 0 ? (
- <p className="pos-empty">Status changes and collection events will appear here.</p>
+ <p className="pos-empty" role="status" aria-live="polite">Status changes and collection events will appear here.</p>
  ) : (
  <div className="pos-audit-list">
  {audit.map((entry) => (
@@ -232,7 +260,7 @@ export function PosCollectionPanel({
  <div>
  <strong>{entry.action}</strong>
  <p>{entry.detail}</p>
- <span>{entry.actor || actor} · {new Date(entry.at).toLocaleString('en-LK')}</span>
+ <span>{normalisePosActor(entry.actor)} · {posAuditTimestampLabel(entry.at)}</span>
  </div>
  </div>
  ))}

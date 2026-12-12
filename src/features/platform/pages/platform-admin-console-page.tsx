@@ -480,7 +480,7 @@ export default function PlatformAdminConsolePage() {
   })
 
   // NOTE: search on allowed columns is enforced server-side; we send a hint.
-  const entities = entitiesQ.data?.items ?? []
+  const entities = useMemo(() => entitiesQ.data?.items ?? [], [entitiesQ.data])
   const filteredEntities = useMemo(() => {
     const q = search.trim().toLowerCase()
     return entities.filter((e) => e.name.toLowerCase().includes(q))
@@ -509,12 +509,13 @@ export default function PlatformAdminConsolePage() {
     return Array.from(bytes, (b) => alphabet[b % 32]).join('')
   }
 
+  const mfaAccount = user?.auth_id || user?.user_name || 'platform-admin'
   const mfaProvisioningUri = useMemo(() => {
     if (!mfaSecret) return ''
-    const account = encodeURIComponent(user?.auth_id || user?.user_name || 'platform-admin')
+    const account = encodeURIComponent(mfaAccount)
     const issuer = encodeURIComponent('LoveLaundry Platform Admin')
     return `otpauth://totp/${issuer}:${account}?secret=${mfaSecret}&issuer=${issuer}&period=30&digits=6&algorithm=SHA1`
-  }, [mfaSecret])
+  }, [mfaSecret, mfaAccount])
 
   async function copyMfaSecret() {
     try {

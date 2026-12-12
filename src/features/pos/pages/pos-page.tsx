@@ -52,6 +52,17 @@ import { PosCollectionPanel, type CollectionSelection } from '../components/pos-
 import { PosOrderWorkspace } from '../components/pos-order-workspace'
 import { PosReceipt } from '../components/pos-receipt'
 import { safePosError } from '../lib/safe-pos-error'
+import { normalisePosActor, resolvePosActor } from '../lib/pos-actor'
+import {
+  isEditableKeyboardTarget,
+  isPosKeypadTarget,
+  resolvePosShortcut,
+} from '../lib/pos-keyboard'
+import {
+  posDraftStorageKey,
+  posHeldCartsStorageKey,
+  resolvePosOrganizationScope,
+} from '../lib/pos-org-scope'
 
 type PosTab = 'order' | 'attention' | 'collection'
 
@@ -79,11 +90,25 @@ function freshKey(prefix: string): string {
 }
 
 
+/**
+ * Organization scoping: the workspace is remounted whenever the signed-in
+ * user's active laundry changes, and persisted draft/held-cart state lives
+ * under per-organization storage keys (`lib/pos-org-scope.ts`), so one
+ * organization's in-progress order can never be resumed — or saved — under
+ * another.
+ */
 export default function PosPage() {
  const { user } = useAuth()
- const actor = user?.user_name || user?.email || 'POS operator'
+ const organizationScope = resolvePosOrganizationScope(user)
+ return <PosPageInner key={organizationScope} />
+}
 
- const [draft, setDraft] = usePersistentState<PosDraft>('ll-pos-draft-v1', emptyDraft())
+function PosPageInner() {
+ const { user } = useAuth()
+ const actor = resolvePosActor(user)
+ const organizationScope = resolvePosOrganizationScope(user)
+
+ const [draft, setDraft] = usePersistentState<PosDraft>(posDraftStorageKey(organizationScope), emptyDraft())
  const [tab, setTab] = useState<PosTab>('order')
  const [field, setField] = useState<KeypadField>({ kind: 'amountPaid' })
  const [entry, setEntry] = useState<Record<string, string>>({})
@@ -93,7 +118,7 @@ export default function PosPage() {
  const [printRequested, setPrintRequested] = useState(false)
  const [shortcutsOpen, setShortcutsOpen] = useState(false)
  const [printSize, setPrintSize] = useState<PosPrintSize>('80mm')
- const [heldCarts, setHeldCarts] = usePersistentState<PosDraft[]>('ll-pos-held-carts-v1', [])
+ const [heldCarts, setHeldCarts] = usePersistentState<PosDraft[]>(posHeldCartsStorageKey(organizationScope), [])
  const [heldOpen, setHeldOpen] = useState(false)
 
  const saveKeyRef = useRef<string | null>(null)
@@ -103,12 +128,12 @@ export default function PosPage() {
  const printRef = useRef<HTMLDivElement>(null)
  const productGridRef = useRef<HTMLDivElement | null>(null)
 
- const { data: customers = [] } = usePosCustomers(customerSearch)
- const { data: items = [], isLoading: catalogLoading } = usePosItems()
+ const { data: customers = [], isFetching: customersFetching, isError: customersError, error: customersLoadError } = usePosCustomers(customerSearch)
+ const { data: items = [], isLoading: catalogLoading, isError: catalogError, error: catalogLoadError } = usePosItems()
  const { data: rates = [] } = usePosCustomerRates(draft.customerId)
  const { data: quotations = [] } = usePosQuotations()
- const { data: billList, isLoading: billsLoading } = usePosBills()
- const { data: paymentHistoryData } = usePosPaymentHistory(lastSaved?.id)
+ const { data: billList, isLoading: billsLoading, isError: billsError, error: billsLoadError } = usePosBills()
+ const { data: paymentHistoryData, isLoading: paymentHistoryLoading, isError: paymentHistoryError, error: paymentHistoryLoadError } = usePosPaymentHistory(lastSaved?.id)
 
  const customerMut = usePosCreateCustomer()
  const createMut = usePosCreateBill()
@@ -436,7 +461,7 @@ export default function PosPage() {
  id: `collection-${Date.now()}`,
  receiptNo: `COL-${Date.now().toString().slice(-8)}`,
  at: new Date().toISOString(),
- by: actor,
+ by: normalisePosActor(actor),
  lines: selections.map((entry) => ({
  lineId: entry.lineId,
  itemName: entry.itemName,
@@ -481,28 +506,43 @@ export default function PosPage() {
 
  useEffect(() => {
  const onKeyDown = (event: KeyboardEvent) => {
- if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+ // 0012 keyboard access: one decision boundary (lib/pos-keyboard.ts).
+ // It suppresses every POS shortcut while a modal dialog is open,
+ // keeps digits/Backspace/Escape native inside text fields, and routes
+ // physical keypad keys to the targeted field from any non-text focus.
+ // Only a resolved action is preventDefault-ed; everything else keeps
+ // its native behaviour (F2 off the order tab, Escape in a field, ...).
+ const action = resolvePosShortcut(
+ {
+ key: event.key,
+ ctrlKey: event.ctrlKey,
+ metaKey: event.metaKey,
+ altKey: event.altKey,
+ repeat: event.repeat,
+ },
+ {
+ modalOpen: shortcutsOpen || heldOpen,
+ editableTarget: isEditableKeyboardTarget(event.target),
+ insideKeypad: isPosKeypadTarget(event.target),
+ tab,
+ },
+ )
+ if (!action) return
  event.preventDefault()
+ switch (action.kind) {
+ case 'save':
  void saveOrder(false)
  return
- }
- if (event.key === 'F2') {
- event.preventDefault()
- if (tab === 'order') productGridRef.current?.focus()
+ case 'focusProductGrid':
+ productGridRef.current?.focus()
  return
- }
- if (event.key === 'F4') {
- event.preventDefault()
+ case 'focusAmountPaid':
  focusField({ kind: 'amountPaid' }, draft.amountPaid)
  return
- }
- if (event.key === 'F8') {
- event.preventDefault()
+ case 'holdCart':
  holdCart()
  return
- }
- if (event.key === 'Escape') {
- event.preventDefault()
+ case 'clearEntry': {
  const key = keypadKey(field)
  setEntry((current) => {
  const next = { ...current }
@@ -511,9 +551,12 @@ export default function PosPage() {
  })
  return
  }
- if (event.altKey && ['1', '2', '3'].includes(event.key)) {
- event.preventDefault()
- setTab((['order', 'attention', 'collection'] as PosTab[])[Number(event.key) - 1])
+ case 'switchTab':
+ setTab(action.tab)
+ return
+ case 'keypadKey':
+ handleKey(action.key)
+ return
  }
  }
  window.addEventListener('keydown', onKeyDown)
@@ -615,6 +658,9 @@ export default function PosPage() {
  bills={bills}
  canManualPrice
  catalogLoading={catalogLoading}
+ catalogError={catalogError ? safePosError(catalogLoadError, 'Could not load the catalogue.') : undefined}
+ customersLoading={customersFetching}
+ customersError={customersError ? safePosError(customersLoadError, 'Could not search customers.') : undefined}
  onAddItem={addItem}
  onAddManualItem={addManualItem}
  onCreateCustomer={(payload) => void createCustomer(payload)}
@@ -631,6 +677,7 @@ export default function PosPage() {
  views={views}
  selectedId={draft.billId}
  loading={billsLoading}
+ error={billsError ? safePosError(billsLoadError, 'Could not load saved orders.') : undefined}
  onSelect={loadBill}
  />
  ) : null}
@@ -638,9 +685,10 @@ export default function PosPage() {
  {tab === 'collection' ? (
  <PosCollectionPanel
  draft={draft}
- actor={actor}
  pending={updateMut.isPending}
  paymentHistory={paymentHistory}
+ paymentHistoryLoading={paymentHistoryLoading}
+ paymentHistoryError={paymentHistoryError ? safePosError(paymentHistoryLoadError, 'Could not load payment history.') : undefined}
  onCollect={(selections) => void collectItems(selections)}
  />
  ) : null}
@@ -676,6 +724,9 @@ export default function PosPage() {
  ['F4', 'Jump to the payment amount field'],
  ['Esc', 'Clear the current keypad entry'],
  ['Ctrl / ⌘ + S', 'Save order'],
+ ['F8', 'Hold the current cart'],
+ ['Alt + 1/2/3', 'Switch New order / Attention board / Collections'],
+ ['0-9 . ⌫', 'Type into the targeted keypad field (outside text fields)'],
  ].map(([key, label]) => (
  <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] px-3 py-2">
  <span className="text-[13px] text-[var(--text-secondary)]">{label}</span>
@@ -701,7 +752,7 @@ export default function PosPage() {
  </DialogHeader>
  <div className="max-h-72 space-y-2 overflow-y-auto">
  {heldCarts.length === 0 ? (
- <p className="text-[13px] text-[var(--text-muted)]">No held carts. Press Hold (F8) to park the current order.</p>
+ <p role="status" aria-live="polite" className="text-[13px] text-[var(--text-muted)]">No held carts. Press Hold (F8) to park the current order.</p>
  ) : (
  heldCarts.map((held, index) => {
  const heldTotals = computeTotals(held, 0)

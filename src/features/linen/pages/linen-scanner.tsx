@@ -144,7 +144,7 @@ export default function LinenScanner() {
  setCameraError(`${name}: ${err?.message}`)
  }
  }
- }, [stopCamera, handleCodeScanned, lastScanned])
+ }, [stopCamera, handleCodeScanned])
 
  useEffect(() => {
  return () => stopCamera()

@@ -602,7 +602,7 @@ function TaskDialog({ open, onClose, editEntry, workers, gatePasses, onSubmit, i
  setEditUnit(editEntry?.task.unit ?? 'PIECES')
  setEditHours(editEntry?.task.hours_spent?.toString() ?? '')
  setEditRemark(editEntry?.task.remark ?? '')
- }, [open, editEntry])
+ }, [open, editEntry, workers])
 
  const addGatePassItem = (item: GatePassItem) => {
  if (!selectedGatePass) return

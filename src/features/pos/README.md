@@ -46,6 +46,29 @@ human-readable instructions
 goes through the real tenant-scoped bill API, so the existing notes history
 still records the change.
 
+Actor attribution (`lib/pos-actor.ts`): audit and collection entries are
+attributed to the signed-in user (display name, then email, then account id),
+resolved at write time and never left blank. Legacy entries with a missing
+actor are shown as `POS operator` — never re-attributed to the current viewer.
+The bill service additionally records the authenticated `auth_id` server-side
+via `log_audit`.
+
+Audit log (`lib/pos-audit.ts`): the in-notes POS trail is normalised at every
+boundary (`parsePosNotes`/`normaliseMeta`/`buildMeta`, the append in
+`withAudit`, and again at render in the collection panel's Audit history).
+Rows need an action — blank-action rows are dropped on read and refused on
+write; duplicate ids keep only the newest copy; the trail is bounded to the
+newest 100 entries (`POS_AUDIT_LIMIT`) everywhere, not only when appending.
+Stored timestamps are preserved verbatim, so a legacy entry with a
+missing/corrupt timestamp renders as `No timestamp recorded` rather than
+being silently deleted or shown as `Invalid Date`. Server-side, the bill
+service's single `log_audit` writer applies the same discipline: it trims
+and requires `action`/`entity_type`/`entity_id` (a blank identifying field
+writes nothing and returns `False`), stubs a blank actor as `system`,
+preserves non-dict `details` under a `value` key, and stamps a trimmed
+`laundry_id` only when one is actually present — which is how the
+dashboard `/audit-logs` reader scopes each entry to its tenant.
+
 ### Independent status dimensions
 
 - **Laundry processing** — `PENDING`, `IN_PROGRESS`, `PARTIALLY_COMPLETED`, `COMPLETED`
@@ -69,11 +92,24 @@ bill discount, extra charges or amount-paid field targets that value. Digits are
 appended as strings so half-typed values such as `0.` survive. Quantities reject
 decimals; discount percentages are capped at 100.
 
-Shortcuts:
+Shortcuts (resolved by `lib/pos-keyboard.ts`; the page only acts on a
+resolved action, so nothing is swallowed when a shortcut does not apply):
 
-- `Ctrl/Cmd + S` — save the current order
-- `F2` — target the amount-paid field
+- `Ctrl/Cmd + S` — save the current order (also while typing in a field)
+- `F2` — focus the product grid (New order tab only)
+- `F4` — target the amount-paid field
+- `F8` — hold the current cart
+- `Esc` — clear the current keypad entry (outside text fields)
 - `Alt + 1/2/3` — switch between New order, Attention board and Collections
+- `0-9`, `.`, `Backspace` — type into the targeted keypad field from any
+  non-text focus (e.g. after selecting a field button by keyboard);
+  inside a text field they keep editing that text, and inside the
+  on-screen keypad its own handler owns them
+- `ArrowDown` in customer search — move into the customer results;
+  `ArrowUp`/`ArrowDown`/`Home`/`End` move within the results
+
+No POS shortcut fires while a modal dialog (Shortcuts / Held carts) is
+open — the dialog owns the keyboard.
 
 ## Duplicate prevention
 
@@ -84,9 +120,34 @@ header; server-side de-duplication is still a backend task.
 
 ## Draft persistence
 
-The in-progress draft is stored under `ll-pos-draft-v1` in local storage, so
-switching tabs or reloading the route does not discard entered data. **Reset**
-clears it.
+The in-progress draft is stored in local storage under an
+organization-scoped key (`ll-pos-draft-v1:<laundry_id>`, held carts under
+`ll-pos-held-carts-v1:<laundry_id>`), so switching tabs or reloading the
+route does not discard entered data. **Reset** clears it.
+
+Organization scoping (`lib/pos-org-scope.ts`): the scope is the signed-in
+user's active laundry — the same identifier the bill service resolves from
+the session claims (`resolve_laundry_id`), never from the request — the
+same convention the offline cache uses in `src/cache/scope.ts`. Drafts and
+held carts therefore never carry across a laundry switch or into another
+organization's POS on a shared terminal, and the workspace remounts when
+the active laundry changes. Drafts saved under the pre-scoping global keys
+are not migrated (their organization cannot be known) and are simply left
+behind.
+
+## Loading, empty, and error states
+
+Panel reads follow one precedence — error, then loading, then empty — so a
+panel never claims data is absent while it is still arriving or while the
+read actually failed. Failures render through the shared danger
+`FormMessage` (`role="alert"`) in the panel that owns the data: customer
+search and catalogue in the order workspace, saved orders in the attention
+board, and payment history in the collection panel. The page passes every
+failure through `safePosError` (0008) with a plain fallback before it
+reaches the alert, so connection strings, credentials, tokens, and stack
+traces never render. Rows already loaded stay visible instead of being
+replaced by an error card. Save/payment failures surface in the billing
+panel's `FormErrorSummary`.
 
 ## Tests
 

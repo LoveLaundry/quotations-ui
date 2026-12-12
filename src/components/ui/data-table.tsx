@@ -299,7 +299,7 @@ export function DataTable<T extends Record<string, any>>({
 
 function TableEmpty() {
  return (
- <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+ <div role="status" className="flex flex-col items-center justify-center px-4 py-10 text-center">
  <div className="mb-2.5 flex size-9 items-center justify-center rounded-sm border border-[var(--border)] bg-[var(--surface)] text-[var(--text-faint)]">
  <Inbox className="size-[18px]" aria-hidden />
  </div>

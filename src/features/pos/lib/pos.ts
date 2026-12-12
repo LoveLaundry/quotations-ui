@@ -5,13 +5,18 @@ import type {
  CollectionStatus,
  KeypadField,
  PaymentStatus,
- PosAuditEntry,
+ PosCollectionEvent,
  PosDraft,
  PosLine,
  PosOrderMeta,
  PosTotals,
  ProcessingStatus,
 } from '../types'
+import { normalisePosActor } from './pos-actor'
+import { appendPosAuditEntry, normalisePosAuditEntries } from './pos-audit'
+
+export { POS_ACTOR_FALLBACK, normalisePosActor, resolvePosActor } from './pos-actor'
+export { POS_AUDIT_LIMIT, appendPosAuditEntry, normalisePosAuditEntries, posAuditTimestampLabel } from './pos-audit'
 
 const META_START = '[[LL_POS_META]]'
 const META_END = '[[/LL_POS_META]]'
@@ -263,6 +268,35 @@ export function parsePosNotes(notes?: string | null): {
  return { instructions, meta }
 }
 
+function metaText(value: unknown): string {
+ return typeof value === 'string' ? value.trim() : value == null ? '' : String(value).trim()
+}
+
+function normaliseCollections(entries: unknown): PosCollectionEvent[] {
+ if (!Array.isArray(entries)) return []
+ return entries.flatMap((entry, index) => {
+  if (!entry || typeof entry !== 'object') return []
+  const raw = entry as Partial<PosCollectionEvent>
+  return [{
+   id: metaText(raw.id) || `collection-legacy-${index}`,
+   receiptNo: metaText(raw.receiptNo),
+   at: metaText(raw.at),
+   by: normalisePosActor(raw.by),
+   lines: Array.isArray(raw.lines)
+    ? raw.lines.flatMap((line) => {
+     if (!line || typeof line !== 'object') return []
+     const item = line as PosCollectionEvent['lines'][number]
+     return [{
+      lineId: metaText(item.lineId),
+      itemName: metaText(item.itemName),
+      quantity: Number(item.quantity) || 0,
+     }]
+    })
+    : [],
+  }]
+ })
+}
+
 export function normaliseMeta(meta?: Partial<PosOrderMeta> | null): PosOrderMeta {
  const lines = Array.isArray(meta?.lines) ? meta.lines : []
  return {
@@ -287,8 +321,8 @@ export function normaliseMeta(meta?: Partial<PosOrderMeta> | null): PosOrderMeta
  ...line,
  id: line.id || `meta-line-${index}`,
  })),
- collections: Array.isArray(meta?.collections) ? meta.collections : [],
- audit: Array.isArray(meta?.audit) ? meta.audit : [],
+ collections: normaliseCollections(meta?.collections),
+ audit: normalisePosAuditEntries(meta?.audit),
  }
 }
 
@@ -312,8 +346,8 @@ export function buildMeta(draft: PosDraft, lifetimePaid = 0): PosOrderMeta {
  collection: derived.collection,
  payment,
  lines: draft.lines.map((line) => ({ ...line })),
- collections: draft.meta?.collections ?? [],
- audit: draft.meta?.audit ?? [],
+ collections: normaliseCollections(draft.meta?.collections),
+ audit: normalisePosAuditEntries(draft.meta?.audit),
  }
 }
 
@@ -323,14 +357,10 @@ export function withAudit(
  action: string,
  detail: string,
 ): PosOrderMeta {
- const entry: PosAuditEntry = {
- id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
- at: new Date().toISOString(),
- actor,
- action,
- detail,
- }
- return { ...meta, audit: [entry, ...meta.audit].slice(0, 100) }
+ // 0007: delegated to lib/pos-audit.ts — a blank action appends nothing
+ // (the existing trail is returned normalised), entries are deduped by
+ // id and the trail stays bounded to POS_AUDIT_LIMIT at every boundary.
+ return { ...meta, audit: appendPosAuditEntry(meta.audit, actor, action, detail) }
 }
 
 export function buildShopBillPayload(draft: PosDraft, lifetimePaid = 0): Record<string, unknown> {
