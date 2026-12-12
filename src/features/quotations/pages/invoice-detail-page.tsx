@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, FileText, Printer } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, FileText, Printer, Trash2 } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
 import { useReactToPrint } from 'react-to-print'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
 import { Button } from '../../../components/ui/button'
+import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { PrintTarget } from '../../../components/ui/print-target'
 import { ConsolidatedInvoiceTemplate } from '../components/consolidated-invoice-template'
@@ -13,6 +14,7 @@ import {
   customersOf,
   getConsolidatedInvoice,
   saveConsolidatedInvoice,
+  softDeleteConsolidatedInvoice,
   type ConsolidatedInvoiceRecord,
 } from '../../../lib/consolidated-invoices'
 import { billService } from '../services/bill.service'
@@ -31,7 +33,9 @@ function totalsOf(bills: ConsolidatedInvoiceRecord['bills']) {
 
 export default function InvoiceDetailPage() {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const [record, setRecord] = useState<ConsolidatedInvoiceRecord | undefined>(() => getConsolidatedInvoice(id))
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const [includePaymentDetails, setIncludePaymentDetails] = useState<boolean>(() => getConsolidatedInvoice(id)?.includePaymentDetails !== false)
   const printRef = useRef<HTMLDivElement>(null)
 
@@ -96,6 +100,13 @@ export default function InvoiceDetailPage() {
     documentTitle: `Consolidated-Invoice-${record?.invoiceNo ?? id}`,
   })
 
+  const confirmDelete = () => {
+    if (!record) return
+    softDeleteConsolidatedInvoice(record.id)
+    setDeleteOpen(false)
+    navigate('/invoices')
+  }
+
   if (!record) {
     return (
       <div className="space-y-5">
@@ -134,6 +145,9 @@ export default function InvoiceDetailPage() {
             <Link to="/invoices">
               <Button variant="secondary"><ArrowLeft className="h-4 w-4 mr-2" /> Invoices</Button>
             </Link>
+            <Button variant="danger-ghost" onClick={() => setDeleteOpen(true)}>
+              <Trash2 className="h-4 w-4 mr-2" /> Delete
+            </Button>
             <Button onClick={handlePrint}><Printer className="h-4 w-4 mr-2" /> Reprint</Button>
           </div>
         </div>
@@ -198,6 +212,15 @@ export default function InvoiceDetailPage() {
           generatedAt={record.createdAt}
         />
       </PrintTarget>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={confirmDelete}
+        title={`Delete ${record.invoiceNo}?`}
+        description="The invoice will be hidden and its bills can be included in a new consolidated invoice."
+        confirmLabel="Delete invoice"
+      />
     </div>
   )
 }
