@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useReactToPrint } from 'react-to-print'
-import { ArrowLeft, Keyboard, Printer, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Keyboard, Printer, RefreshCw, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '../../../components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../../../components/ui/dialog'
@@ -11,10 +12,13 @@ import type { ShopBill, ShopBillCreate, ShopBillPayment } from '../../../types/s
 import {
  usePosBills,
  usePosCreateBill,
+ usePosCreateCatalogItem,
  usePosCreateCustomer,
  usePosCustomerRates,
  usePosCustomers,
+ usePosEntities,
  usePosItems,
+ usePosLinkQuotationEntity,
  usePosPaymentHistory,
  usePosQuotations,
  usePosRecordPayment,
@@ -35,6 +39,7 @@ import {
  keypadKey,
  normaliseMeta,
  parsePosNotes,
+ sumLines,
  validateDraft,
  withAudit,
  type PosBillView,
@@ -51,6 +56,8 @@ import { PosBillingPanel } from '../components/pos-billing-panel'
 import { PosCollectionPanel, type CollectionSelection } from '../components/pos-collection-panel'
 import { PosOrderWorkspace } from '../components/pos-order-workspace'
 import { PosReceipt } from '../components/pos-receipt'
+import { PosSummaryPanel } from '../components/pos-summary-panel'
+import { posKeys } from '../hooks/usePosData'
 import { safePosError } from '../lib/safe-pos-error'
 import { normalisePosActor, resolvePosActor } from '../lib/pos-actor'
 import {
@@ -64,7 +71,7 @@ import {
   resolvePosOrganizationScope,
 } from '../lib/pos-org-scope'
 
-type PosTab = 'order' | 'attention' | 'collection'
+type PosTab = 'order' | 'attention' | 'collection' | 'summary'
 
 type PosPrintSize = '60mm' | '80mm' | '100mm' | '120mm' | 'A4' | 'A3' | 'A5'
 
@@ -107,6 +114,7 @@ function PosPageInner() {
  const { user } = useAuth()
  const actor = resolvePosActor(user)
  const organizationScope = resolvePosOrganizationScope(user)
+ const queryClient = useQueryClient()
 
  const [draft, setDraft] = usePersistentState<PosDraft>(posDraftStorageKey(organizationScope), emptyDraft())
  const [tab, setTab] = useState<PosTab>('order')
@@ -114,6 +122,12 @@ function PosPageInner() {
  const [entry, setEntry] = useState<Record<string, string>>({})
  const [errors, setErrors] = useState<string[]>([])
  const [customerSearch, setCustomerSearch] = useState('')
+ // Debounce the API-facing search: typing must not fire a request per keystroke.
+ const [customerQuery, setCustomerQuery] = useState('')
+ useEffect(() => {
+ const timer = window.setTimeout(() => setCustomerQuery(customerSearch), 250)
+ return () => window.clearTimeout(timer)
+ }, [customerSearch])
  const [lastSaved, setLastSaved] = useState<ShopBill | null>(null)
  const [printRequested, setPrintRequested] = useState(false)
  const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -128,14 +142,17 @@ function PosPageInner() {
  const printRef = useRef<HTMLDivElement>(null)
  const productGridRef = useRef<HTMLDivElement | null>(null)
 
- const { data: customers = [], isFetching: customersFetching, isError: customersError, error: customersLoadError } = usePosCustomers(customerSearch)
+ const { data: customers = [], isFetching: customersFetching, isError: customersError, error: customersLoadError } = usePosCustomers(customerQuery)
  const { data: items = [], isLoading: catalogLoading, isError: catalogError, error: catalogLoadError } = usePosItems()
  const { data: rates = [] } = usePosCustomerRates(draft.customerId)
  const { data: quotations = [] } = usePosQuotations()
+ const { data: portalEntities } = usePosEntities()
+ const entityLinkMut = usePosLinkQuotationEntity()
  const { data: billList, isLoading: billsLoading, isError: billsError, error: billsLoadError } = usePosBills()
  const { data: paymentHistoryData, isLoading: paymentHistoryLoading, isError: paymentHistoryError, error: paymentHistoryLoadError } = usePosPaymentHistory(lastSaved?.id)
 
  const customerMut = usePosCreateCustomer()
+ const catalogItemMut = usePosCreateCatalogItem()
  const createMut = usePosCreateBill()
  const updateMut = usePosUpdateBill()
  const paymentMut = usePosRecordPayment()
@@ -183,7 +200,8 @@ function PosPageInner() {
  const amount = entryNumber(raw)
  setEntry((current) => ({ ...current, [keyId]: raw }))
  setDraft((current) => {
- if (field.kind !== 'amountPaid' && !field.lineId) return current
+ const needsLine = field.kind === 'quantity' || field.kind === 'unitPrice' || field.kind === 'lineDiscount'
+ if (needsLine && !field.lineId) return current
  const lines = current.lines.map((line) => {
  if (line.id !== field.lineId) return line
  if (field.kind === 'quantity') {
@@ -204,7 +222,7 @@ function PosPageInner() {
  })
 
  if (field.kind === 'discount') {
- return { ...current, discount: Math.min(amount, lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0)) }
+ return { ...current, discount: Math.min(amount, sumLines(current.lines)) }
  }
  if (field.kind === 'extraCharges') return { ...current, extraCharges: amount }
  if (field.kind === 'amountPaid') return { ...current, amountPaid: amount }
@@ -273,6 +291,16 @@ function PosPageInner() {
  focusField({ kind: 'unitPrice', lineId: line.id }, unitPrice)
  }
 
+ const saveCatalogItem = (itemName: string, unitPrice: number) => {
+ void catalogItemMut.mutateAsync({
+ name: itemName,
+ default_rate: String(unitPrice || 0),
+ unit: 'PIECE',
+ }).catch(() => {
+ // The mutation's onError already surfaces the server message.
+ })
+ }
+
  const createCustomer = async (payload: Record<string, unknown>) => {
  try {
  const customer = await customerMut.mutateAsync(payload)
@@ -287,6 +315,22 @@ function PosPageInner() {
  } catch {
  // The mutation reports the server message through its toast handler.
  }
+ }
+
+ const linkQuotation = (quotation: Quotation | null) => {
+ setDraft((current) => ({
+ ...current,
+ quotationId: quotation ? String(quotation.id) : undefined,
+ }))
+ }
+
+ const linkQuotationEntity = (kind: 'hotel' | 'shop', entityIdValue: string) => {
+ if (!draft.quotationId) return
+ void entityLinkMut.mutateAsync({
+ quotationId: String(draft.quotationId),
+ kind,
+ entityId: entityIdValue || null,
+ }).catch(() => {})
  }
 
  const loadQuotation = (quotation: Quotation) => {
@@ -315,7 +359,16 @@ function PosPageInner() {
  setLastSaved(view.bill)
  setCustomerSearch(view.bill.client_name || '')
  setErrors([])
+ // Drop any stale keypad target/entry from the previous order so the billing
+ // panel cannot keep editing a field that no longer exists.
+ setField({ kind: 'amountPaid' })
+ setEntry({})
  setTab('order')
+ }
+
+ const refreshAll = () => {
+ void queryClient.invalidateQueries({ queryKey: posKeys.all })
+ toast.message('Refreshing POS data…')
  }
 
  const changeProcessing = (status: ProcessingStatus) => {
@@ -583,6 +636,7 @@ function PosPageInner() {
  ['order', 'New order'],
  ['attention', 'Attention board'],
  ['collection', 'Collections & history'],
+ ['summary', 'Summary'],
  ] as const).map(([key, label]) => (
  <button
  key={key}
@@ -620,6 +674,9 @@ function PosPageInner() {
  </div>
  <Button type="button" size="xs" variant="secondary" onClick={() => setHeldOpen(true)}>
  Hold cart{heldCarts.length > 0 ? ` (${heldCarts.length})` : ''}
+ </Button>
+ <Button type="button" size="xs" variant="secondary" onClick={refreshAll} title="Reload customers, items, orders and payments">
+ <RefreshCw size={14} aria-hidden="true" /> Refresh
  </Button>
  <Button type="button" size="xs" variant="ghost" onClick={() => setShortcutsOpen(true)} aria-label="Open keyboard shortcuts">
  <Keyboard size={14} aria-hidden="true" /> Shortcuts
@@ -663,9 +720,16 @@ function PosPageInner() {
  customersError={customersError ? safePosError(customersLoadError, 'Could not search customers.') : undefined}
  onAddItem={addItem}
  onAddManualItem={addManualItem}
+ onSaveCatalogItem={saveCatalogItem}
+ catalogSaving={catalogItemMut.isPending}
  onCreateCustomer={(payload) => void createCustomer(payload)}
  creatingCustomer={customerMut.isPending}
  onLoadQuotation={loadQuotation}
+ onLinkQuotation={linkQuotation}
+ portalEntities={portalEntities}
+ linkedQuotation={quotations.find((quotation) => String(quotation.id) === String(draft.quotationId))}
+ onLinkQuotationEntity={linkQuotationEntity}
+ entityLinkPending={entityLinkMut.isPending}
  onProcessingChange={changeProcessing}
  onSaveWorkStatus={() => void saveWorkStatus()}
  workPending={updateMut.isPending}
@@ -680,6 +744,10 @@ function PosPageInner() {
  error={billsError ? safePosError(billsLoadError, 'Could not load saved orders.') : undefined}
  onSelect={loadBill}
  />
+ ) : null}
+
+ {tab === 'summary' ? (
+ <PosSummaryPanel views={views} loading={billsLoading} error={billsError ? 'Could not load saved orders.' : null} />
  ) : null}
 
  {tab === 'collection' ? (

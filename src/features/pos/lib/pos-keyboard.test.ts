@@ -1,4 +1,5 @@
 import { createElement } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -70,11 +71,12 @@ describe('0012 keyboard access: save + function-key accelerators', () => {
 })
 
 describe('0012 keyboard access: tab switching', () => {
-  it('Alt+1/2/3 switch tabs; combined or out-of-range chords are untouched', () => {
+  it('Alt+1-4 switch tabs; combined or out-of-range chords are untouched', () => {
     expect(resolveKey('1', {}, { altKey: true })).toEqual({ kind: 'switchTab', tab: 'order' })
     expect(resolveKey('2', { editableTarget: true }, { altKey: true })).toEqual({ kind: 'switchTab', tab: 'attention' })
     expect(resolveKey('3', {}, { altKey: true })).toEqual({ kind: 'switchTab', tab: 'collection' })
-    expect(resolveKey('4', {}, { altKey: true })).toBeNull()
+    expect(resolveKey('4', {}, { altKey: true })).toEqual({ kind: 'switchTab', tab: 'summary' })
+    expect(resolveKey('5', {}, { altKey: true })).toBeNull()
     expect(resolveKey('1', {}, { altKey: true, ctrlKey: true })).toBeNull()
     expect(resolveKey('1', {}, { altKey: true, metaKey: true })).toBeNull()
     expect(resolveKey('1', { modalOpen: true }, { altKey: true })).toBeNull()
@@ -205,7 +207,7 @@ describe('0012 keyboard access: workspace + page wiring', () => {
 
   it('customer results stay native buttons (Tab-reachable, Enter/Space activatable)', () => {
     const markup = renderToStaticMarkup(
-      createElement(PosOrderWorkspace, {
+      createElement(MemoryRouter, null, createElement(PosOrderWorkspace, {
         draft: emptyDraft(),
         setDraft: noop,
         field: { kind: 'amountPaid' as const },
@@ -225,10 +227,11 @@ describe('0012 keyboard access: workspace + page wiring', () => {
         onCreateCustomer: noop,
         creatingCustomer: false,
         onLoadQuotation: noop,
+        onLinkQuotation: noop,
         onProcessingChange: noop,
         onSaveWorkStatus: noop,
         workPending: false,
-      }),
+      })),
     )
     expect(markup).toContain('<button type="button" role="option"')
     expect(markup).toContain('Nimal Perera')

@@ -15,12 +15,18 @@
 .pos-page {
   --pos-gap: 12px;
   --pos-line: 1px solid var(--border, #d8dce3);
+  --pos-brand-grad: linear-gradient(135deg, var(--brand, #164b7a) 0%, color-mix(in srgb, var(--brand, #164b7a) 72%, #0ea5e9) 100%);
+  --pos-surface-grad: linear-gradient(180deg, color-mix(in srgb, var(--surface, #fff) 92%, transparent) 0%, var(--surface, #fff) 100%);
+  --pos-key-grad: linear-gradient(180deg, var(--surface, #fff) 0%, var(--surface-2, #f6f8fb) 100%);
   display: flex;
   flex-direction: column;
   height: 100dvh;
   min-height: 0;
   color: var(--text-primary, #101828);
-  background: var(--bg, #f6f7f9);
+  background:
+    radial-gradient(1200px 500px at 85% -10%, color-mix(in srgb, var(--brand, #164b7a) 10%, transparent), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, color-mix(in srgb, var(--brand, #164b7a) 8%, transparent), transparent 55%),
+    var(--bg, #f6f7f9);
   font-size: 13px;
 }
 
@@ -38,7 +44,9 @@
   min-height: 58px;
   padding: 8px 16px;
   border-bottom: var(--pos-line);
-  background: var(--surface, #fff);
+  background: color-mix(in srgb, var(--surface, #fff) 82%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .pos-page__brand {
@@ -51,15 +59,16 @@
 .pos-page__mark {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex: 0 0 auto;
-  border-radius: 8px;
-  background: var(--brand, #164b7a);
+  border-radius: 10px;
+  background: var(--pos-brand-grad);
   color: var(--brand-contrast, #fff);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.04em;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--brand, #164b7a) 35%, transparent);
 }
 
 .pos-page__brand > div {
@@ -108,9 +117,9 @@
 }
 
 .pos-page__tabs button.is-active {
-  background: var(--surface, #fff);
-  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.05));
-  color: var(--brand-text, var(--brand, #164b7a));
+  background: var(--pos-brand-grad);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--brand, #164b7a) 28%, transparent);
+  color: var(--brand-contrast, #fff);
 }
 
 .pos-page__actions {
@@ -1476,6 +1485,250 @@ textarea.pos-input {
   text-align: center;
 }
 
+/* ── Visual polish ─────────────────────────────────────────────────────────
+   Gradient brand treatment, depth and motion — all scoped to .pos-page so the
+   print receipt and the rest of the app are untouched. */
+
+.pos-page {
+  --pos-grad: linear-gradient(135deg, var(--brand, #164b7a) 0%, var(--brand-hover, #2b6cb0) 55%, var(--brand-active, #0f3a5c) 100%);
+  --pos-grad-soft: linear-gradient(135deg, var(--brand-soft, #eff6ff), var(--surface-2, #f8f9fb));
+  background:
+    radial-gradient(1100px 480px at 88% -12%, color-mix(in srgb, var(--brand, #164b7a) 12%, transparent), transparent 62%),
+    radial-gradient(820px 420px at -12% 112%, color-mix(in srgb, var(--brand, #164b7a) 8%, transparent), transparent 58%),
+    var(--bg, #f6f7f9);
+}
+
+.pos-page__top {
+  background: color-mix(in srgb, var(--surface, #fff) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--border, #d8dce3), 0 14px 30px -24px rgba(16, 24, 40, 0.35);
+}
+
+.pos-page__mark {
+  background: var(--pos-grad);
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--brand, #164b7a) 75%, transparent);
+}
+
+.pos-page__tabs {
+  box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.pos-page__tabs button.is-active {
+  background: var(--pos-grad);
+  color: var(--brand-contrast, #fff);
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--brand, #164b7a) 80%, transparent);
+}
+
+.pos-page__actions .app-button {
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+
+.pos-page__actions .app-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.pos-block {
+  border-radius: 12px;
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.05)), 0 10px 26px -22px rgba(16, 24, 40, 0.35);
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.pos-block:hover {
+  box-shadow: var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.08)), 0 14px 30px -22px rgba(16, 24, 40, 0.4);
+}
+
+.pos-service,
+.pos-item {
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.pos-service:hover,
+.pos-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--brand, #164b7a) 55%, transparent);
+}
+
+.pos-service.is-active {
+  border-color: transparent;
+  background: var(--pos-grad-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand, #164b7a) 35%, transparent);
+}
+
+.pos-item svg {
+  transition: transform 140ms ease, color 140ms ease;
+}
+
+.pos-item:hover svg {
+  transform: scale(1.18);
+  color: var(--brand, #164b7a);
+}
+
+.pos-line__index {
+  background: var(--pos-grad);
+  color: var(--brand-contrast, #fff);
+}
+
+.pos-field-button.is-active,
+.pos-customer-result[aria-selected='true'] {
+  border-color: transparent;
+  background: var(--pos-grad);
+  color: var(--brand-contrast, #fff);
+}
+
+.pos-field-button.is-active span,
+.pos-customer-result[aria-selected='true'] span {
+  color: color-mix(in srgb, var(--brand-contrast, #fff) 78%, transparent);
+}
+
+.pos-selected-customer {
+  background: linear-gradient(135deg, var(--success-soft, #ecfdf3), var(--surface, #fff));
+  box-shadow: 0 8px 20px -16px color-mix(in srgb, var(--success-text, #067647) 60%, transparent);
+}
+
+.pos-asap-toggle {
+  background: linear-gradient(135deg, var(--warning-soft, #fff7ed), var(--surface, #fff));
+  box-shadow: 0 6px 16px -14px color-mix(in srgb, var(--warning-text, #b54708) 70%, transparent);
+}
+
+.pos-chip--button.is-active {
+  border-color: transparent;
+  background: var(--pos-grad);
+  color: var(--brand-contrast, #fff);
+}
+
+.pos-bucket-tabs button.is-active {
+  border-color: transparent;
+  background: var(--pos-grad);
+  box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--brand, #164b7a) 80%, transparent);
+}
+
+.pos-attention-card {
+  border-radius: 12px;
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.05));
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.pos-attention-card:hover,
+.pos-attention-card.is-selected {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -16px rgba(16, 24, 40, 0.35);
+}
+
+.pos-billing {
+  background: linear-gradient(180deg, var(--surface, #fff) 0%, color-mix(in srgb, var(--surface-2, #f8f9fb) 55%, var(--surface, #fff)) 100%);
+}
+
+.pos-totals {
+  border: 1px solid color-mix(in srgb, var(--border, #d8dce3) 70%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2, #f8f9fb) 55%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.pos-grand-total {
+  border-top-color: var(--brand, #164b7a);
+  border-bottom: 0;
+  border-radius: 8px;
+  background: var(--pos-grad-soft);
+}
+
+.pos-grand-total strong {
+  font-size: 23px;
+  background: var(--pos-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pos-entry-preview output {
+  background: var(--pos-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pos-payment-method {
+  transition: transform 130ms ease, box-shadow 130ms ease, border-color 130ms ease, background 130ms ease, color 130ms ease;
+}
+
+.pos-payment-method:hover {
+  transform: translateY(-1px);
+}
+
+.pos-payment-method.is-active {
+  border-color: transparent;
+  background: var(--pos-grad);
+  color: var(--brand-contrast, #fff);
+  box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--brand, #164b7a) 80%, transparent);
+}
+
+.pos-payment-method.is-active svg {
+  color: var(--brand-contrast, #fff);
+}
+
+.pos-key {
+  transition: transform 110ms ease, box-shadow 110ms ease, border-color 110ms ease, background 110ms ease;
+}
+
+.pos-key:hover {
+  border-color: color-mix(in srgb, var(--brand, #164b7a) 55%, var(--border, #d8dce3));
+  background: var(--pos-grad-soft);
+  box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--brand, #164b7a) 60%, transparent);
+}
+
+.pos-key:active {
+  transform: scale(0.96);
+  background: var(--brand-soft, #eff6ff);
+}
+
+.pos-key--danger {
+  background: linear-gradient(135deg, var(--danger-soft, #fef3f2), var(--surface, #fff));
+}
+
+.pos-quick-amounts .app-button {
+  transition: transform 130ms ease, box-shadow 130ms ease, filter 130ms ease;
+}
+
+.pos-quick-amounts .app-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.pos-checkout-actions .app-button {
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+
+.pos-checkout-actions .app-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px -14px color-mix(in srgb, var(--brand, #164b7a) 70%, transparent);
+}
+
+.pos-workspace__scroll::-webkit-scrollbar,
+.pos-billing::-webkit-scrollbar {
+  width: 9px;
+}
+
+.pos-workspace__scroll::-webkit-scrollbar-thumb,
+.pos-billing::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-faint, #98a2b3) 55%, transparent);
+  background-clip: padding-box;
+}
+
+.pos-workspace__scroll::-webkit-scrollbar-thumb:hover,
+.pos-billing::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text-muted, #667085) 70%, transparent);
+  background-clip: padding-box;
+}
+
+.pos-page :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--brand, #164b7a);
+  outline-offset: 1px;
+}
+
 /* ── Responsive behaviour ────────────────────────────────────────────────── */
 
 @media (max-width: 1080px) {
@@ -1586,4 +1839,369 @@ textarea.pos-input {
   .pos-back-link {
     display: none !important;
   }
+}
+
+/* ── Showcase upgrade ───────────────────────────────────────────────────────
+   Cinematic layer: animated brand glow, glass surfaces, gradient borders,
+   staggered entrances and tactile controls. Still fully scoped to .pos-page. */
+
+@keyframes pos-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pos-glow {
+  0%, 100% { box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--brand, #164b7a) 75%, transparent); }
+  50% { box-shadow: 0 8px 26px -4px color-mix(in srgb, var(--brand, #164b7a) 90%, transparent), 0 0 24px color-mix(in srgb, var(--brand, #164b7a) 35%, transparent); }
+}
+
+@keyframes pos-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.pos-page__mark {
+  animation: pos-glow 3.2s ease-in-out infinite;
+}
+
+.pos-block,
+.pos-attention-card {
+  animation: pos-fade-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pos-block:nth-of-type(2),
+.pos-attention-card:nth-of-type(3n + 2) { animation-delay: 40ms; }
+.pos-block:nth-of-type(3),
+.pos-attention-card:nth-of-type(3n) { animation-delay: 80ms; }
+
+.pos-page__top {
+  border-bottom: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface, #fff), var(--surface, #fff)) padding-box,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand, #164b7a) 45%, transparent), transparent) border-box;
+}
+
+.pos-page__tabs {
+  background: color-mix(in srgb, var(--surface-2, #f2f4f7) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border, #d8dce3) 60%, transparent);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.pos-page__tabs button {
+  border-radius: 10px;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.pos-page__tabs button:hover:not(.is-active) {
+  background: color-mix(in srgb, var(--surface, #fff) 70%, transparent);
+  transform: translateY(-1px);
+}
+
+.pos-page__tabs button.is-active {
+  background: var(--pos-grad);
+  background-size: 180% 180%;
+  animation: pos-shimmer 4s linear infinite;
+}
+
+.pos-service,
+.pos-item,
+.pos-field-button,
+.pos-payment-method,
+.pos-key,
+.pos-chip--button {
+  border-radius: 12px;
+}
+
+.pos-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.pos-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120px 60px at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--brand, #164b7a) 14%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+.pos-item:hover::after {
+  opacity: 1;
+}
+
+.pos-key {
+  border-radius: 10px;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--border, #d8dce3) 80%, transparent), 0 4px 10px -6px rgba(16, 24, 40, 0.25);
+}
+
+.pos-key:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--border, #d8dce3) 80%, transparent);
+}
+
+.pos-grand-total {
+  position: relative;
+  overflow: hidden;
+}
+
+.pos-grand-total::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--brand, #164b7a) 12%, transparent) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: pos-shimmer 5s linear infinite;
+  pointer-events: none;
+}
+
+.pos-grand-total strong,
+.pos-grand-total span {
+  position: relative;
+}
+
+.pos-attention-card--asap {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--danger-soft, #fef3f2) 80%, var(--surface, #fff)), var(--surface, #fff));
+}
+
+.pos-attention-card--overdue {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--warning-soft, #fff7ed) 75%, var(--surface, #fff)), var(--surface, #fff));
+}
+
+.pos-attention-card--ready,
+.pos-attention-card--completed {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--success-soft, #ecfdf3) 70%, var(--surface, #fff)), var(--surface, #fff));
+}
+
+.pos-totals {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 22px -18px rgba(16, 24, 40, 0.35);
+}
+
+.pos-payment-method svg {
+  transition: transform 160ms ease;
+}
+
+.pos-payment-method:hover svg {
+  transform: scale(1.15) rotate(-4deg);
+}
+
+.pos-payment-method.is-active {
+  background: var(--pos-brand-grad, var(--pos-grad));
+}
+
+.pos-checkout-actions .app-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.pos-checkout-actions .app-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  background-size: 220% 100%;
+  transform: translateX(-120%);
+  transition: transform 500ms ease;
+  pointer-events: none;
+}
+
+.pos-checkout-actions .app-button:hover::after {
+  transform: translateX(120%);
+}
+
+.pos-workspace__scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-faint, #98a2b3) 60%, transparent) transparent;
+}
+
+.pos-billing {
+  box-shadow: inset 1px 0 0 var(--border, #d8dce3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-page *,
+  .pos-page *::before,
+  .pos-page *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ── Summary tab ─────────────────────────────────────────────────────────── */
+.pos-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--pos-gap, 12px);
+  margin-bottom: 16px;
+}
+
+.pos-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border, #d8dce3);
+  border-radius: 14px;
+  background: var(--pos-grad-soft, linear-gradient(135deg, #ffffff, #f4f7fb));
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+.pos-summary-card__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--pos-brand-grad, var(--pos-grad));
+  flex-shrink: 0;
+}
+
+.pos-summary-card__label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint, #667085);
+}
+
+.pos-summary-card__value {
+  display: block;
+  font-size: 20px;
+  font-weight: 750;
+  color: var(--text-primary, #101828);
+  line-height: 1.2;
+}
+
+.pos-summary-card__hint {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted, #667085);
+}
+
+.pos-bucket-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.pos-bucket-breakdown__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #d8dce3);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  font-size: 12.5px;
+}
+
+.pos-bucket-breakdown__row strong {
+  font-size: 15px;
+}
+
+.pos-bucket-breakdown__row--asap { border-left: 3px solid #dc2626; }
+.pos-bucket-breakdown__row--overdue { border-left: 3px solid #d97706; }
+.pos-bucket-breakdown__row--partial { border-left: 3px solid #2563eb; }
+.pos-bucket-breakdown__row--ready { border-left: 3px solid #16a34a; }
+.pos-bucket-breakdown__row--today { border-left: 3px solid #0891b2; }
+.pos-bucket-breakdown__row--tomorrow { border-left: 3px solid #7c3aed; }
+.pos-bucket-breakdown__row--upcoming { border-left: 3px solid #64748b; }
+.pos-bucket-breakdown__row--completed { border-left: 3px solid #15803d; }
+
+/* ── Item grid "show more" ───────────────────────────────────────────────── */
+.pos-show-more {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border, #d8dce3);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary, #475467);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.pos-show-more:hover {
+  border-color: var(--pos-brand, #2563eb);
+  color: var(--pos-brand, #2563eb);
+  background: color-mix(in srgb, var(--pos-brand, #2563eb) 6%, transparent);
+}
+
+/* ── Catalog setup link & quick-add ──────────────────────────────────────── */
+.pos-catalog-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pos-brand, #2563eb);
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--pos-brand, #2563eb) 35%, transparent);
+  border-radius: 999px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pos-catalog-link:hover {
+  background: color-mix(in srgb, var(--pos-brand, #2563eb) 10%, transparent);
+  border-color: var(--pos-brand, #2563eb);
+}
+
+.pos-catalog-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary, #475467);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pos-catalog-check input {
+  accent-color: var(--pos-brand, #2563eb);
+}
+
+/* ── Quotation linking ───────────────────────────────────────────────────── */
+.pos-link-quotation {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border, #d8dce3);
+}
+
+.pos-link-quotation__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pos-link-quotation__row .pos-select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Quotation entity links ──────────────────────────────────────────────── */
+.pos-link-entities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pos-link-entities label {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-faint, #667085);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }

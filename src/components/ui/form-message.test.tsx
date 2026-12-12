@@ -73,7 +73,7 @@ describe('form message styling contract', () => {
  const css = readFileSync(new URL('../../index.css', import.meta.url), 'utf8')
 
  it('keeps the shared surface outside layered resets that repaint border and radius', () => {
- expect(css).toMatch(/\n\.form-message \{\n/)
+ expect(css).toMatch(/\r?\n\.form-message \{\r?\n/)
  expect(css).toContain('.toast-custom, .form-message,')
  })
 

@@ -57,6 +57,7 @@ export default function PlatformHierarchyPage() {
  const [selectedQuotationId, setSelectedQuotationId] = useState<string>('')
  const [selectedHotelId, setSelectedHotelId] = useState<string>('')
  const [targetLaundryId, setTargetLaundryId] = useState<string>('')
+ const [linkTargetKind, setLinkTargetKind] = useState<'hotel' | 'laundry'>('hotel')
 
  // Fetch full platform hierarchy
  const {
@@ -127,11 +128,16 @@ export default function PlatformHierarchyPage() {
  hotelId: string | null
  laundryId?: string
  }) => {
+ if (linkTargetKind === 'laundry') {
+ return quotationService.linkLaundry(String(quotationId), String(laundryId))
+ }
  return quotationService.linkHotel(quotationId, hotelId, laundryId)
  },
  onSuccess: (updated) => {
  toast.success(
- updated.hotel_id
+ linkTargetKind === 'laundry'
+ ? `Quotation assigned to laundry: ${updated.client_name}`
+ : updated.hotel_id
  ? `Quotation linked to hotel: ${updated.client_name}`
  : 'Quotation unlinked from hotel',
  )
@@ -141,6 +147,7 @@ export default function PlatformHierarchyPage() {
  setLinkModalOpen(false)
  setSelectedQuotationId('')
  setSelectedHotelId('')
+ setLinkTargetKind('hotel')
  },
  onError: (err: Error) => {
  toast.error(err.message || 'Failed to update quotation link')
@@ -673,7 +680,39 @@ export default function PlatformHierarchyPage() {
  </select>
  </div>
 
+ {/* Connect target: hotel entity or the laundry itself */}
+ <div className="space-y-1.5">
+ <label className="text-[12px] font-medium text-[var(--text-primary)]">
+ Connect quotation to
+ </label>
+ <div className="flex gap-2">
+ {(['hotel', 'laundry'] as const).map((kind) => (
+ <button
+ key={kind}
+ type="button"
+ onClick={() => {
+ setLinkTargetKind(kind)
+ setSelectedHotelId('')
+ }}
+ className={`flex-1 rounded-lg border px-3 py-2 text-[12px] font-medium transition-colors ${
+ linkTargetKind === kind
+ ? 'border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand-text)]'
+ : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+ }`}
+ >
+ {kind === 'hotel' ? 'A hotel' : 'The laundry itself'}
+ </button>
+ ))}
+ </div>
+ <p className="text-[11px] text-[var(--text-muted)]">
+ {linkTargetKind === 'hotel'
+ ? 'Links the contract to a hotel entity under this tenant.'
+ : 'Assigns this contract directly to the laundry tenant — no hotel intermediary.'}
+ </p>
+ </div>
+
  {/* Select Target Hotel */}
+ {linkTargetKind === 'hotel' && (
  <div className="space-y-1.5">
  <label className="text-[12px] font-medium text-[var(--text-primary)]">
  Destination Hotel <span className="text-[var(--danger-text)]">*</span>
@@ -697,8 +736,27 @@ export default function PlatformHierarchyPage() {
  </p>
  )}
  </div>
+ )}
 
- {selectedLinkQuotation && selectedLinkHotel && (
+ {linkTargetKind === 'laundry' && selectedLinkQuotation && (
+ <div className="rounded-lg border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-3 text-[12px] text-[var(--brand-text)]">
+ <span className="font-semibold mb-1 block">Proposed connection</span>
+ <div className="flex min-w-0 flex-wrap items-center gap-2 font-medium text-[var(--text-primary)]">
+ <FileText size={13} className="shrink-0" />
+ <span className="min-w-0 truncate">{selectedLinkQuotation.client_name}</span>
+ <Link2 size={13} className="shrink-0 text-[var(--brand)]" />
+ <Buildings size={13} className="shrink-0" />
+ <span className="min-w-0 truncate">
+ {hierarchy?.laundries.find((l) => l.laundry_id === targetLaundryId)?.name || targetLaundryId}
+ </span>
+ </div>
+ <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+ The contract will belong directly to this laundry tenant.
+ </p>
+ </div>
+ )}
+
+ {linkTargetKind === 'hotel' && selectedLinkQuotation && selectedLinkHotel && (
  <div className="rounded-lg border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-3 text-[12px] text-[var(--brand-text)]">
  <span className="font-semibold mb-1 block">Proposed connection</span>
  <div className="flex min-w-0 flex-wrap items-center gap-2 font-medium text-[var(--text-primary)]">
@@ -724,13 +782,13 @@ export default function PlatformHierarchyPage() {
  disabled={
  !targetLaundryId ||
  !selectedQuotationId ||
- !selectedHotelId ||
+ (linkTargetKind === 'hotel' && !selectedHotelId) ||
  linkMutation.isPending
  }
  onClick={() => {
  linkMutation.mutate({
  quotationId: selectedQuotationId,
- hotelId: selectedHotelId,
+ hotelId: linkTargetKind === 'hotel' ? selectedHotelId : null,
  laundryId: targetLaundryId || undefined,
  })
  }}

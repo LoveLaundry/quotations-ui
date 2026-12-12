@@ -1,6 +1,8 @@
 import { customersApi, itemsApi } from '../../management/api/management-api'
 import { shopBillService } from '../../shop-bills/services/shop-bill.service'
 import { quotationService } from '../../quotations/services/quotation.service'
+import { hotelRegistry, shopRegistry, entityId } from '../../platform/services/entity-registry.service'
+import type { RegistryEntity } from '../../platform/services/entity-registry.service'
 import type { ShopBill, ShopBillCreate, ShopBillPayment } from '../../../types/shop-bill'
 import type { Quotation } from '../../../types/quotation'
 import type { PosCatalogItem, PosCustomer, PosRate } from '../types'
@@ -26,6 +28,36 @@ function identity(row: Record<string, any>): string {
 export interface PosBillList {
  items: ShopBill[]
  total: number
+}
+
+function isEncryptedBlob(value: unknown): boolean {
+ return Boolean(
+ value && typeof value === 'object' && 'ciphertext' in (value as Record<string, unknown>),
+ )
+}
+
+/**
+ * Defensive normalisation: if a backend ever returns an undecryptable
+ * envelope ({ciphertext, nonce, is_json}) or a wrong-typed field, coerce it to
+ * a safe value instead of letting React try to render an object as a child.
+ */
+function sanitizeBill(bill: ShopBill): ShopBill {
+ const raw = bill as Record<string, any>
+ const clean = { ...raw }
+ for (const key of ['client_name', 'notes', 'delivery_date', 'bill_number', 'status', 'payment_status']) {
+ if (isEncryptedBlob(clean[key]) || (clean[key] != null && typeof clean[key] === 'object')) {
+ clean[key] = key === 'bill_number' ? '—' : ''
+ }
+ }
+ if (!Array.isArray(clean.items)) clean.items = []
+ else {
+ clean.items = clean.items.map((item: any) =>
+ item && typeof item === 'object' && isEncryptedBlob(item.item_name)
+ ? { ...item, item_name: '' }
+ : item,
+ )
+ }
+ return clean as ShopBill
 }
 
 export const posService = {
@@ -78,16 +110,54 @@ export const posService = {
  }))
  },
 
+ async createCatalogItem(payload: Record<string, unknown>): Promise<PosCatalogItem> {
+ const response = await itemsApi.create(payload)
+ const row = (response.data ?? {}) as Record<string, any>
+ return {
+ id: identity(row),
+ name: String(row.name ?? payload.name ?? ''),
+ defaultRate: Number(row.default_rate ?? row.rate ?? payload.default_rate ?? 0) || 0,
+ unit: String(row.unit ?? 'PIECE'),
+ categoryId: row.category_id ? String(row.category_id) : undefined,
+ }
+ },
+
  async quotations(): Promise<Quotation[]> {
  return quotationService.listQuotations()
  },
 
+ async portalEntities(): Promise<{
+ hotels: Array<{ id: string; name: string }>
+ shops: Array<{ id: string; name: string }>
+ }> {
+ const toOption = (row: RegistryEntity) => ({ id: entityId(row), name: row.name || entityId(row) })
+ const [hotels, shops] = await Promise.all([
+ hotelRegistry.list({ limit: 200 }).catch(() => ({ items: [] as RegistryEntity[] })),
+ shopRegistry.list({ limit: 200 }).catch(() => ({ items: [] as RegistryEntity[] })),
+ ])
+ const hotelItems = Array.isArray((hotels as any)?.items) ? (hotels as any).items : Array.isArray(hotels) ? hotels : []
+ const shopItems = Array.isArray((shops as any)?.items) ? (shops as any).items : Array.isArray(shops) ? shops : []
+ return { hotels: hotelItems.map(toOption), shops: shopItems.map(toOption) }
+ },
+
+ linkQuotationHotel(quotationId: string, hotelId: string | null): Promise<Quotation> {
+ return quotationService.linkHotel(quotationId, hotelId)
+ },
+
+ async linkQuotationShop(quotationId: string, shopId: string | null): Promise<Quotation> {
+ // Shop linkage is a native quotation field; the PATCH endpoint merges it.
+ return quotationService.updateQuotation(quotationId, { shop_id: shopId ?? undefined } as any)
+ },
+
  bills(params: { limit?: number } = {}): Promise<PosBillList> {
- return shopBillService.list({ limit: params.limit ?? 500 })
+ return shopBillService.list({ limit: params.limit ?? 500 }).then((data) => ({
+ items: (data?.items ?? []).map(sanitizeBill),
+ total: Number(data?.total ?? 0) || 0,
+ }))
  },
 
  bill(id: string): Promise<ShopBill> {
- return shopBillService.get(id)
+ return shopBillService.get(id).then(sanitizeBill)
  },
 
  createBill(payload: ShopBillCreate, idempotencyKey?: string): Promise<ShopBill> {

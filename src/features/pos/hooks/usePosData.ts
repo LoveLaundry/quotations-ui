@@ -47,6 +47,29 @@ export function usePosQuotations() {
  })
 }
 
+export function usePosEntities() {
+ return useQuery({
+ queryKey: [...posKeys.all, 'entities'],
+ queryFn: () => posService.portalEntities(),
+ staleTime: 60_000,
+ })
+}
+
+export function usePosLinkQuotationEntity() {
+ const qc = useQueryClient()
+ return useMutation({
+ mutationFn: ({ quotationId, kind, entityId }: { quotationId: string; kind: 'hotel' | 'shop'; entityId: string | null }) =>
+ kind === 'hotel'
+ ? posService.linkQuotationHotel(quotationId, entityId)
+ : posService.linkQuotationShop(quotationId, entityId),
+ onSuccess: () => {
+ qc.invalidateQueries({ queryKey: posKeys.quotations() })
+ toast.success('Quotation entity link saved')
+ },
+ onError: (error: Error) => toast.error(error.message || 'Could not link the quotation entity'),
+ })
+}
+
 export function usePosBills() {
  return useQuery({
  queryKey: posKeys.bills(),
@@ -60,6 +83,18 @@ export function usePosPaymentHistory(billId?: string) {
  queryKey: posKeys.paymentHistory(billId ?? ''),
  queryFn: () => posService.paymentHistory(billId ?? ''),
  enabled: Boolean(billId),
+ })
+}
+
+export function usePosCreateCatalogItem() {
+ const qc = useQueryClient()
+ return useMutation({
+ mutationFn: (payload: Record<string, unknown>) => posService.createCatalogItem(payload),
+ onSuccess: () => {
+ qc.invalidateQueries({ queryKey: posKeys.items() })
+ toast.success('Item added to catalogue')
+ },
+ onError: (error: Error) => toast.error(error.message || 'Could not add item to catalogue'),
  })
 }
 
@@ -81,7 +116,10 @@ export function usePosCreateBill() {
  mutationFn: ({ payload, key }: { payload: ShopBillCreate; key: string }) =>
  posService.createBill(payload, key),
  onSuccess: () => {
- qc.invalidateQueries({ queryKey: posKeys.bills() })
+ // Broad invalidation: bills, payment history, collections meta and customer
+ // rates all derive from the same documents — a narrow invalidate leaves the
+ // attention board and collection panel showing stale rows.
+ qc.invalidateQueries({ queryKey: posKeys.all })
  qc.invalidateQueries({ queryKey: shopBillKeys.all })
  toast.success('Order saved')
  },
@@ -95,7 +133,7 @@ export function usePosUpdateBill() {
  mutationFn: ({ id, payload }: { id: string; payload: Record<string, unknown> }) =>
  posService.updateBill(id, payload),
  onSuccess: () => {
- qc.invalidateQueries({ queryKey: posKeys.bills() })
+ qc.invalidateQueries({ queryKey: posKeys.all })
  qc.invalidateQueries({ queryKey: shopBillKeys.all })
  },
  onError: (error: Error) => toast.error(error.message || 'Could not update order'),
@@ -115,7 +153,7 @@ export function usePosRecordPayment() {
  key: string
  }) => posService.recordPayment(id, payload, key),
  onSuccess: () => {
- qc.invalidateQueries({ queryKey: posKeys.bills() })
+ qc.invalidateQueries({ queryKey: posKeys.all })
  qc.invalidateQueries({ queryKey: shopBillKeys.all })
  toast.success('Payment recorded')
  },

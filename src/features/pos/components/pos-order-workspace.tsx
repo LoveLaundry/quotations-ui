@@ -1,4 +1,5 @@
 import { useMemo, useState, type Dispatch, type FormEvent, type KeyboardEvent, type Ref, type SetStateAction } from 'react'
+import { Link } from 'react-router-dom'
 import {
  AlertTriangle, Check, Clock, FileText, Minus, Plus, Search, Shirt, Trash2, UserPlus, Users, X,
 } from 'lucide-react'
@@ -62,9 +63,16 @@ interface PosOrderWorkspaceProps {
  customersError?: string
  onAddItem: (item: PosCatalogItem, service: string) => void
  onAddManualItem: (itemName: string, unitPrice: number, service: string) => void
+ onSaveCatalogItem?: (itemName: string, unitPrice: number) => void
+ catalogSaving?: boolean
  onCreateCustomer: (payload: Record<string, unknown>) => void
  creatingCustomer: boolean
  onLoadQuotation: (quotation: Quotation) => void
+ onLinkQuotation: (quotation: Quotation | null) => void
+ portalEntities?: { hotels: Array<{ id: string; name: string }>; shops: Array<{ id: string; name: string }> }
+ linkedQuotation?: Quotation | null
+ onLinkQuotationEntity?: (kind: 'hotel' | 'shop', entityId: string) => void
+ entityLinkPending?: boolean
  onProcessingChange: (status: ProcessingStatus) => void
  onSaveWorkStatus: () => void
  workPending: boolean
@@ -95,9 +103,16 @@ export function PosOrderWorkspace({
  customersError,
  onAddItem,
  onAddManualItem,
+ onSaveCatalogItem,
+ catalogSaving = false,
  onCreateCustomer,
  creatingCustomer,
  onLoadQuotation,
+ onLinkQuotation,
+ portalEntities,
+ linkedQuotation,
+ onLinkQuotationEntity,
+ entityLinkPending = false,
  onProcessingChange,
  onSaveWorkStatus,
  workPending,
@@ -106,8 +121,11 @@ export function PosOrderWorkspace({
  const [showRegister, setShowRegister] = useState(false)
  const [manualName, setManualName] = useState('')
  const [manualPrice, setManualPrice] = useState('')
+ const [saveToCatalog, setSaveToCatalog] = useState(false)
  const [itemQuery, setItemQuery] = useState('')
  const [category, setCategory] = useState<string>('ALL')
+ const [showAllItems, setShowAllItems] = useState(false)
+ const ITEM_PAGE = 48
 
  const rateMap = useMemo(() => new Map(rates.map((rate) => [rate.itemId, rate.rate])), [rates])
  const selectedCustomer = customers.find((customer) => customer.id === draft.customerId)
@@ -121,7 +139,7 @@ export function PosOrderWorkspace({
  return Array.from(names.values())
  }, [items])
 
- const visibleItems = useMemo(() => {
+ const filteredItems = useMemo(() => {
  const query = itemQuery.trim().toLowerCase()
  return items.filter((item) => {
  const inCategory = category === 'ALL' || (item.categoryName || '') === category
@@ -132,6 +150,9 @@ export function PosOrderWorkspace({
  return inCategory && matches
  })
  }, [items, itemQuery, category])
+
+ // Render a bounded grid: hundreds of catalogue rows must not paint at once.
+ const visibleItems = showAllItems ? filteredItems : filteredItems.slice(0, ITEM_PAGE)
 
  const previousOrders = useMemo(() => {
  const name = draft.customerName.trim().toLowerCase()
@@ -177,9 +198,12 @@ export function PosOrderWorkspace({
  const submitManual = (event: FormEvent<HTMLFormElement>) => {
  event.preventDefault()
  if (!manualName.trim()) return
- onAddManualItem(manualName.trim(), Number(manualPrice) || 0, activeService)
+ const price = Number(manualPrice) || 0
+ onAddManualItem(manualName.trim(), price, activeService)
+ if (saveToCatalog && onSaveCatalogItem) onSaveCatalogItem(manualName.trim(), price)
  setManualName('')
  setManualPrice('')
+ setSaveToCatalog(false)
  }
 
  // 0012 keyboard access: customer results are a listbox of native
@@ -293,7 +317,7 @@ export function PosOrderWorkspace({
  </div>
  ) : null}
 
- {!selectedCustomer && customers.length > 0 ? (
+ {!selectedCustomer && customerSearch.trim() && customers.length > 0 ? (
  <div className="pos-customer-results" role="listbox" aria-label="Customer results" onKeyDown={onCustomerResultsKeyDown}>
  {customers.slice(0, 6).map((customer) => (
  <button
@@ -383,6 +407,7 @@ export function PosOrderWorkspace({
  <section className="pos-block" aria-labelledby="pos-services-title">
  <div className="pos-block__head">
  <h2 id="pos-services-title"><Shirt size={15} aria-hidden="true" /> Services / clothing</h2>
+ <Link to="/management/items" className="pos-catalog-link">Catalog setup</Link>
  </div>
  <div className="pos-service-grid" role="group" aria-label="Service category">
  {SERVICE_PRESETS.map((service) => (
@@ -476,9 +501,27 @@ export function PosOrderWorkspace({
  })}
  </div>
  )}
+ {filteredItems.length > ITEM_PAGE ? (
+ <button
+ type="button"
+ className="pos-show-more"
+ onClick={() => setShowAllItems((current) => !current)}
+ >
+ {showAllItems ? 'Show fewer items' : `Show all ${filteredItems.length} items`}
+ </button>
+ ) : null}
 
  {canManualPrice ? (
  <form className="pos-inline-form pos-inline-form--manual" onSubmit={submitManual}>
+ <label className="pos-catalog-check">
+ <input
+ type="checkbox"
+ checked={saveToCatalog}
+ onChange={(event) => setSaveToCatalog(event.target.checked)}
+ disabled={catalogSaving}
+ />
+ <span>Save to catalog</span>
+ </label>
  <input
  className="pos-input"
  value={manualName}
@@ -647,6 +690,73 @@ export function PosOrderWorkspace({
  placeholder="Fold separately, call before collection…"
  />
  </label>
+
+ <div className="pos-link-quotation">
+ <span className="pos-mini-label">Linked quotation</span>
+ <div className="pos-link-quotation__row">
+ <select
+ className="pos-input pos-select"
+ value={draft.quotationId ?? ''}
+ onChange={(event) => {
+ const found = quotations.find((quotation) => String(quotation.id) === event.target.value)
+ onLinkQuotation(found ?? null)
+ }}
+ aria-label="Link a quotation to this order"
+ >
+ <option value="">No quotation linked</option>
+ {quotations.map((quotation) => (
+ <option key={quotation.id} value={String(quotation.id)}>
+ {quotation.quotation_title || `Quotation ${quotation.id}`}
+ {quotation.client_name ? ` — ${quotation.client_name}` : ''}
+ </option>
+ ))}
+ </select>
+ {draft.quotationId ? (
+ <Button type="button" size="xs" variant="ghost" onClick={() => onLinkQuotation(null)}>
+ <X size={13} aria-hidden="true" /> Unlink
+ </Button>
+ ) : null}
+ </div>
+ <p className="pos-hint">
+ {draft.quotationId
+ ? 'This order is linked to the selected quotation; the link is saved with the bill.'
+ : 'Link a quotation to keep POS billing traceable to the agreed prices.'}
+ </p>
+ {draft.quotationId && portalEntities && onLinkQuotationEntity ? (
+ <div className="pos-link-entities">
+ <label>
+ <span>Hotel</span>
+ <select
+ className="pos-input pos-select"
+ value={linkedQuotation?.hotel_id ?? ''}
+ disabled={entityLinkPending}
+ onChange={(event) => onLinkQuotationEntity('hotel', event.target.value)}
+ aria-label="Link quotation to a hotel"
+ >
+ <option value="">No hotel linked</option>
+ {portalEntities.hotels.map((hotel) => (
+ <option key={hotel.id} value={hotel.id}>{hotel.name}</option>
+ ))}
+ </select>
+ </label>
+ <label>
+ <span>Shop</span>
+ <select
+ className="pos-input pos-select"
+ value={linkedQuotation?.shop_id ?? ''}
+ disabled={entityLinkPending}
+ onChange={(event) => onLinkQuotationEntity('shop', event.target.value)}
+ aria-label="Link quotation to a shop"
+ >
+ <option value="">No shop linked</option>
+ {portalEntities.shops.map((shop) => (
+ <option key={shop.id} value={shop.id}>{shop.name}</option>
+ ))}
+ </select>
+ </label>
+ </div>
+ ) : null}
+ </div>
 
  <div className="pos-status-grid" aria-label="Independent order statuses">
  <div><span>Laundry processing</span><strong>{PROCESSING_LABELS[processing]}</strong></div>

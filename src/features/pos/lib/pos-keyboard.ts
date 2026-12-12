@@ -64,7 +64,7 @@ export interface PosShortcutContext {
   /** Focus is already inside the on-screen keypad. */
   insideKeypad?: boolean
   /** Active POS tab; F2 only applies to the order tab. */
-  tab?: 'order' | 'attention' | 'collection'
+  tab?: 'order' | 'attention' | 'collection' | 'summary'
 }
 
 export type PosShortcutAction =
@@ -73,13 +73,14 @@ export type PosShortcutAction =
   | { kind: 'focusAmountPaid' }
   | { kind: 'holdCart' }
   | { kind: 'clearEntry' }
-  | { kind: 'switchTab'; tab: 'order' | 'attention' | 'collection' }
+  | { kind: 'switchTab'; tab: 'order' | 'attention' | 'collection' | 'summary' }
   | { kind: 'keypadKey'; key: string }
 
-const TAB_BY_ALT_KEY: Record<string, 'order' | 'attention' | 'collection'> = {
+const TAB_BY_ALT_KEY: Record<string, 'order' | 'attention' | 'collection' | 'summary'> = {
   '1': 'order',
   '2': 'attention',
   '3': 'collection',
+  '4': 'summary',
 }
 
 /** True when a keydown originated in a text-entry element. Structural so

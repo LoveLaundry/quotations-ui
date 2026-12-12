@@ -1,4 +1,5 @@
 import { createElement } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -21,7 +22,7 @@ const noop = () => undefined
 
 function workspaceMarkup(customersLoading: boolean): string {
   return renderToStaticMarkup(
-    createElement(PosOrderWorkspace, {
+    createElement(MemoryRouter, null, createElement(PosOrderWorkspace, {
       draft: emptyDraft(),
       setDraft: noop,
       field: { kind: 'amountPaid' as const },
@@ -42,10 +43,11 @@ function workspaceMarkup(customersLoading: boolean): string {
       onCreateCustomer: noop,
       creatingCustomer: false,
       onLoadQuotation: noop,
+      onLinkQuotation: noop,
       onProcessingChange: noop,
       onSaveWorkStatus: noop,
       workPending: false,
-    }),
+    })),
   )
 }
 
