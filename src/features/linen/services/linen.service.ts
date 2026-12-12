@@ -1,4 +1,5 @@
 import billsApi from '../../../api/bills-api'
+import type { QueuedOfflineResponse } from '../../../cache/offline-adapter'
 import { getStoredUser, getSupportSession } from '../../../lib/auth-token'
 import { assertScanActionAllowed } from '../../../lib/scan-access'
 import type { User } from '../../../types/auth'
@@ -53,9 +54,21 @@ async function createLinenBulk(payload: LinenBulkCreate): Promise<{ items: Linen
  return response.data
 }
 
-async function generateTags(payload: LinenTagGenerate): Promise<{ items: Linen[]; count: number }> {
- const response = await billsApi.post<{ items: Linen[]; count: number }>('/linens/generate-tags', payload)
+export interface LinenTagGenerateResult {
+ items: Linen[]
+ count: number
+}
+
+async function generateTags(payload: LinenTagGenerate): Promise<LinenTagGenerateResult | QueuedOfflineResponse> {
+ const response = await billsApi.post<LinenTagGenerateResult | QueuedOfflineResponse>('/linens/generate-tags', payload)
  return response.data
+}
+
+/** True when the offline outbox accepted the write instead of the server. */
+export function isQueuedTagResponse(
+ response: LinenTagGenerateResult | QueuedOfflineResponse,
+): response is QueuedOfflineResponse {
+ return 'queued' in response && response.queued === true
 }
 
 async function scanLinen(docId: string, payload: LinenScanAction): Promise<Linen> {

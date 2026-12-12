@@ -1,6 +1,6 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { linenService } from '../services/linen.service'
+import { linenService, isQueuedTagResponse } from '../services/linen.service'
 import type {
  Linen,
  LinenListParams,
@@ -136,9 +136,16 @@ export function useGenerateTags() {
  mutationFn: (payload: LinenTagGenerate) => linenService.generateTags(payload),
  onSuccess: (data) => {
  qc.invalidateQueries({ queryKey: linenKeys.all })
+ if (isQueuedTagResponse(data)) {
+ toast.warning('Tag generation queued — tags will be created when the connection is restored')
+ } else {
  toast.success(`Generated ${data.count} linen tags`)
+ }
  },
- onError: () => toast.error('Failed to generate tags'),
+ onError: (error) => {
+ const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail
+ toast.error(detail || 'Failed to generate tags')
+ },
  })
 }
 

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, type CSSProperties } from 're
 import { QRCodeSVG } from 'qrcode.react'
 import JsBarcode from 'jsbarcode'
 import { useGenerateTags } from '../hooks/useLinen'
+import { isQueuedTagResponse } from '../services/linen.service'
 import { useTagPrintOptions } from '../hooks/useTagPrintOptions'
 import { checkLetters } from '../lib/linen-code'
 import {
@@ -179,6 +180,7 @@ export default function LinenTagGenerator() {
  },
  {
  onSuccess: (data) => {
+ if (isQueuedTagResponse(data)) return
  setGeneratedTags(data.items.map(i => ({
  linen_id: i.linen_id,
  category: i.category,
