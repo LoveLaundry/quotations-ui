@@ -16,7 +16,7 @@ import { Skeleton } from '../../../components/ui/skeleton'
 import { Breadcrumb } from '../../../components/ui/breadcrumb'
 import { Notice } from '../../../components/ui/notice'
 import { formatDate } from '../../../lib/utils'
-import { listConsolidatedInvoices, recordFromBills, saveConsolidatedInvoice } from '../../../lib/consolidated-invoices'
+import { listAllConsolidatedInvoices, recordFromBills, saveConsolidatedInvoice } from '../../../lib/consolidated-invoices'
 import { ConsolidatedInvoiceTemplate } from '../components/consolidated-invoice-template'
 import type { Bill } from '../../../types/bill'
 import { startOfMonthISO, todayISO } from '../../../lib/time'
@@ -78,7 +78,7 @@ export default function InvoiceCreatePage() {
  })
 
  const unpaid = useMemo(() => (data?.items ?? []).filter(isUnpaid), [data])
- const [savedCount] = useState(() => listConsolidatedInvoices().length)
+ const [savedCount] = useState(() => listAllConsolidatedInvoices().length)
  const nowStr = todayISO().replace(/-/g, '')
  const invoiceNo = `INV-${nowStr}-${String(savedCount + 1).padStart(4, '0')}`
 
