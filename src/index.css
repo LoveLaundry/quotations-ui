@@ -581,27 +581,27 @@
 }
 
 /* ── Surfaces ──────────────────────────────────────────────────────────────── */
-:root .bg-white:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .page-sheet *)),
-:root .bg-white\/80:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-white\/90:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-white:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *, .page-sheet *)),
+:root .bg-white\/80:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-white\/90:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--surface);
 }
 
-:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#FAFAFA\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#F4F4F4\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#F5F5F5\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#FAFAFA\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#F4F4F4\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#F5F5F5\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--surface-2);
 }
 
-:root .bg-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--surface-3);
 }
 
@@ -611,43 +611,43 @@
    a 0.5px step is invisible yet it fragments the scale, so each is pulled onto
    the nearest whole step. Applied with the same `:root`-prefixed specificity
    trick the colour normalisation above relies on. */
-:root .text-\[10\.5px\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[10\.5px\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   font-size: var(--text-micro);
 }
-:root .text-\[11\.5px\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[11\.5px\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   font-size: var(--text-xs);
 }
-:root .text-\[12\.5px\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[12\.5px\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   font-size: var(--text-sm);
 }
-:root .text-\[13\.5px\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[13\.5px\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   font-size: var(--text-base);
 }
 
 /* ── Hover / active surfaces ───────────────────────────────────────────────── */
-:root .hover\:bg-\[\#E7EAEE\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *)),
-:root .hover\:bg-\[\#FAFAFA\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *)),
-:root .hover\:bg-\[\#E7EAEE\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *)),
-:root .hover\:bg-\[\#E7EAEE\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *)),
-:root .hover\:bg-\[\#E7EAEE\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *)),
-:root .hover\:bg-\[\#E7EAEE\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *)) {
+:root .hover\:bg-\[\#E7EAEE\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-\[\#FAFAFA\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-\[\#E7EAEE\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-\[\#E7EAEE\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-\[\#E7EAEE\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-\[\#E7EAEE\]:hover:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--surface-hover);
 }
 
 /* ── Borders ───────────────────────────────────────────────────────────────── */
-:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-gray-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-gray-300:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-gray-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-gray-300:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   border-color: var(--border);
 }
 
-:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   border-color: var(--border-2);
 }
 
@@ -657,49 +657,48 @@
   border-color: var(--border);
 }
 
-:root .ring-\[\#BFBFBF\]:not(:is(.quotation-print-page *, #printable-receipt *)),
-:root .ring-\[\#BFBFBF\]:not(:is(.quotation-print-page *, #printable-receipt *)) {
+:root .ring-\[\#BFBFBF\]:not(:is(.quotation-print-page *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .ring-\[\#BFBFBF\]:not(:is(.quotation-print-page *, #printable-receipt *, .dr-page, .dr-page *)) {
   --tw-ring-color: var(--border);
 }
 
-:root .focus-within\:border-\[\#FF0000\]:focus-within,
-:root .focus-within\:ring-\[\rgba(255, 0, 0, 0.12)\]:focus-within {
+:root .focus-within\:border-\[\#FF0000\]:focus-within {
   --tw-ring-color: var(--brand-border);
 }
 
 /* ── Text ──────────────────────────────────────────────────────────────────── */
-:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-gray-900:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-gray-900:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--text-primary);
 }
 
-:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-gray-800:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-gray-800:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--text-secondary);
 }
 
-:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-gray-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#000000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-gray-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--text-tertiary);
 }
 
-:root .text-\[\#3A5277\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#767676\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
+:root .text-\[\#3A5277\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#767676\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
 /* gray-400 / #767676 / #A6A6A6 / slate-500 land on --text-muted, not on
    --text-faint. These ~115 call sites are readable copy — form labels, helper
    text, table metadata — not decoration. --text-faint measures 3.16:1 on a
    white surface, which fails WCAG AA (4.5:1) for body text; --text-muted
    measures 5.67:1. A deliberate one-step loss of granularity between gray-400
    and gray-500 is the price for making all of that text legible. */
-:root .text-\[\#767676\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#A6A6A6\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-gray-400:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-gray-500:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#767676\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#A6A6A6\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-gray-400:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-gray-500:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--text-muted);
 }
 
@@ -709,36 +708,32 @@
   color: var(--text-placeholder);
 }
 
-:root .hover\:text-\[\#000000\]:hover:not(:is(.quotation-print-page *, #printable-receipt *)),
-:root .hover\:text-\[\#000000\]:hover:not(:is(.quotation-print-page *, #printable-receipt *)) {
+:root .hover\:text-\[\#000000\]:hover:not(:is(.quotation-print-page *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:text-\[\#000000\]:hover:not(:is(.quotation-print-page *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--text-primary);
 }
-:root .hover\:text-\[\#000000\]:hover:not(:is(.quotation-print-page *, #printable-receipt *)) {
+:root .hover\:text-\[\#000000\]:hover:not(:is(.quotation-print-page *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--text-primary);
 }
 
 /* ── Brand ─────────────────────────────────────────────────────────────────── */
-:root .text-\[\#FF0000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#FF0000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-red-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#FF0000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#FF0000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--brand-text);
 }
 
-:root .bg-\[\#FF0000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#FF0000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-red-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-\[\#FF0000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#FF0000\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-red-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--brand);
 }
 
-:root .bg-\[\rgba(255, 0, 0, 0.12)\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\rgba(255, 0, 0, 0.12)\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-red-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-red-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--brand-soft);
 }
 
-:root .border-\[\rgba(255, 0, 0, 0.25)\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-\[\rgba(255, 0, 0, 0.12)\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-red-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .border-red-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   border-color: var(--brand-border);
 }
 
@@ -747,78 +742,242 @@
 :root .hover\:text-\[\#FF0000\]:hover { color: var(--brand-hover); }
 
 /* ── Status · success ──────────────────────────────────────────────────────── */
-:root .text-\[\#15803D\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-green-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#15803D\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-green-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--success-text);
 }
-:root .text-\[\#15803D\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-green-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#15803D\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-green-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--success-text);
 }
-:root .text-green-800:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *)) {
+:root .text-green-800:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--success-text);
 }
-:root .bg-\[\#E8F2EC\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-green-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-\[\#E8F2EC\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-green-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--success-soft);
 }
-:root .border-\[\#BDDBC9\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-green-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .border-\[\#BDDBC9\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-green-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   border-color: var(--success-border);
 }
-:root .border-green-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .border-green-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   border-color: var(--success-border);
 }
-:root .bg-\[\#15803D\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-\[\#15803D\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--success-text);
 }
 
 /* ── Status · warning ──────────────────────────────────────────────────────── */
-:root .text-\[\#CC3D47\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-red-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#CC3D47\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--warning-text);
 }
-:root .text-\[\#7D0C14\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#CC3D47\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#7D0C14\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-red-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-red-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#7D0C14\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#CC3D47\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#7D0C14\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--warning-text);
 }
-:root .bg-\[\rgba(255, 0, 0, 0.25)\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\rgba(255, 0, 0, 0.12)\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\rgba(255, 0, 0, 0.12)\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-red-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-red-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-red-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-red-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--warning-soft);
 }
-:root .border-\[\#DD7D84\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-\[\rgba(255, 0, 0, 0.25)\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-red-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-red-300:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-red-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .border-\[\#DD7D84\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-red-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-red-300:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-red-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   border-color: var(--warning-border);
 }
-:root .text-\[\#CC3D47\]:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *)) {
+:root .text-\[\#CC3D47\]:not(:is(.quotation-print-page *, .bill-print-page *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--warning-text);
 }
 
 /* ── Status · info ─────────────────────────────────────────────────────────── */
-:root .text-\[\#0F2C59\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-zinc-800:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#0F2C59\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-zinc-800:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--info-text);
 }
-:root .text-\[\#0F2C59\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-zinc-900:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#0F2C59\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-zinc-900:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--info-text);
 }
-:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-zinc-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-zinc-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--info-soft);
 }
-:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-zinc-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .border-\[\#BFBFBF\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-zinc-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   border-color: var(--info-border);
+}
+
+/* ── Status · danger — remaining red-* utilities ──────────────────────────────
+   text-red-600/700 and bg-red-50/600 already resolve to warning/brand above;
+   the rest of the ramp lands on the danger tokens so error UI stays red in
+   every preset instead of falling back to Tailwind's static palette. */
+:root .text-red-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-300:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-400:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-500:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-800:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-900:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-red-950:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  color: var(--danger-text);
+}
+:root .bg-red-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-red-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-red-900\/10:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-red-900\/20:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-red-900\/30:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-red-900\/40:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-red-950\/30:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--danger-soft);
+}
+:root .bg-red-500:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-red-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--danger-text);
+}
+:root .border-red-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-red-400:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-red-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-red-800:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  border-color: var(--danger-border);
+}
+:root .ring-red-500:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .focus\:ring-red-500:focus {
+  --tw-ring-color: var(--danger-text);
+}
+:root .hover\:bg-red-50:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-red-100:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-red-200:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-red-900\/30:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-red-900\/40:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--danger-soft);
+}
+:root .hover\:bg-red-600:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--brand-hover);
+}
+:root .hover\:text-red-500:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:text-red-600:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:text-red-700:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .group-hover\:text-red-500:is(:hover *) {
+  color: var(--danger-text);
+}
+:root .hover\:border-red-300:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:border-red-400:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  border-color: var(--danger-border);
+}
+
+/* ── Status · success — remaining green and emerald utilities ──────────────── */
+:root .text-green-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-green-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-green-300:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-green-400:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-green-500:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-green-900:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-green-950:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-emerald-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  color: var(--success-text);
+}
+:root .bg-green-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-green-900\/10:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-green-900\/20:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-green-900\/30:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-green-900\/40:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-green-950\/30:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-green-950\/50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--success-soft);
+}
+:root .bg-green-500:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-green-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-green-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--success-text);
+}
+:root .border-green-300:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-green-400:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-green-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-green-900:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  border-color: var(--success-border);
+}
+:root .hover\:bg-green-50:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-green-100:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-green-900\/40:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-green-950\/50:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--success-soft);
+}
+:root .hover\:bg-green-700:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--success-text);
+}
+:root .hover\:border-green-400:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  border-color: var(--success-border);
+}
+
+/* ── Neutral ramp — zinc/neutral/stone leftovers ──────────────────────────────
+   Dark-mode `dark:` pairs are untouched: these rules only cover the
+   light-mode utilities. bg-zinc-800/900 stay literal — they are fixed-dark
+   controls paired with text-white and must not invert with the theme. */
+:root .bg-zinc-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-zinc-50\/60:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-neutral-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--surface-2);
+}
+:root .text-zinc-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-neutral-500:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-neutral-600:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  color: var(--text-tertiary);
+}
+:root .border-zinc-900\/60:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-neutral-300:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  border-color: var(--border);
+}
+:root .border-neutral-400:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  border-color: var(--border-2);
+}
+:root .ring-zinc-700\/40:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .focus-visible\:ring-zinc-700\/40:focus-visible {
+  --tw-ring-color: var(--ring);
+}
+:root .hover\:bg-zinc-50:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-zinc-100:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .hover\:bg-zinc-900:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--surface-hover);
+}
+/* Decorative avatar gradient — resolves to the brand fill so it follows the
+   active palette instead of a static zinc pair. */
+:root .from-zinc-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .to-zinc-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  --tw-gradient-from: var(--brand);
+  --tw-gradient-to: var(--brand);
+}
+
+/* ── Neutral ramp — gray leftovers ───────────────────────────────────────────
+   bg-gray-600/700/900 stay literal: they are fixed-dark fills paired with
+   text-white (selected tabs, disabled controls) and must not invert. */
+:root .bg-gray-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-gray-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--surface-2);
+}
+:root .bg-gray-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--surface-3);
+}
+:root .text-gray-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-gray-300:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  color: var(--text-faint);
+}
+:root .text-black:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  color: var(--text-primary);
+}
+:root .border-gray-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-gray-100:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  border-color: var(--border);
+}
+:root .hover\:bg-gray-200:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  background-color: var(--surface-hover);
+}
+:root .hover\:text-gray-600:hover:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
+  color: var(--text-tertiary);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -830,34 +989,34 @@
    The one non-semantic status tone. It used to be hard-coded Tailwind violet,
    which meant it rendered identically in all nine palettes and was
    light-on-light in the dark ones. It now resolves like every other tone. */
-:root .text-\[\#0F2C59\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#0F2C59\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#3A5277\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-zinc-800:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-zinc-900:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#0F2C59\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#0F2C59\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#3A5277\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-zinc-800:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-zinc-900:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--accent-text);
 }
-:root .text-\[\#0F2C59\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-\[\#767676\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .text-zinc-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .text-\[\#0F2C59\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-\[\#767676\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .text-zinc-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   color: var(--accent-text);
 }
-:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-zinc-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-zinc-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-\[\#E7EAEE\]:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-zinc-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-zinc-50:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--accent-soft);
 }
-:root .bg-zinc-950\/20:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-zinc-950\/20:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-zinc-950\/20:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-zinc-950\/20:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--accent-soft);
 }
-:root .border-zinc-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .border-zinc-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .border-zinc-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .border-zinc-200:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   border-color: var(--accent-border);
 }
-:root .bg-zinc-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)),
-:root .bg-zinc-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *)) {
+:root .bg-zinc-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)),
+:root .bg-zinc-700:not(:is(.quotation-print-page *, .bill-print-page *, .dls-page *, .gp-page-bg *, .gps-page *, .slip-container *, #printable-receipt *, .dr-page, .dr-page *)) {
   background-color: var(--accent-text);
 }
 
