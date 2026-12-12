@@ -17,6 +17,7 @@ const STRUCTURED_ID = /^([A-Z]{2}[A-Z0-9]{1,5})-([A-Z])(\d{4})([A-Z]{2})$/
 const TAG_TOKEN = /\b[A-Z]{2}[A-Z0-9]{1,5}-[A-Z]\d{4}[A-Z]{2}\b/
 const WRAPPERS = /^[\s"'`<([{]+|[\s"'`>)[\]}]+$/g
 /** NFC/keyboard artefacts: NUL, the URI-record status byte, CR/LF and TAB. */
+// oxlint-disable-next-line no-control-regex -- intentionally strips C0/C1 control chars from scans
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g
 
 /** Two check letters: weighted mod-676 over the tag base, same as both APIs. */

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useReactToPrint } from 'react-to-print'
 import {
@@ -142,6 +142,54 @@ export default function DeliveriesPage() {
  ]
  }, [withStatus])
 
+ const requestPrint = useCallback((delivery: Delivery) => setPrintTarget(delivery), [])
+
+ const renderCard = useCallback((row: DeliveryRow) => {
+ const delivery = row.delivery
+ return (
+ <div className="rounded-xl border border-[var(--border)] bg-white p-4 shadow-[var(--shadow-xs)] transition-shadow hover:shadow-md">
+ <div className="flex items-start justify-between gap-2">
+ <div className="flex min-w-0 items-start gap-3">
+ <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--success-text)]">
+ <Truck size={16} />
+ </div>
+ <div className="min-w-0">
+ <p className="font-mono text-[12px] font-semibold text-[var(--text-primary)]">
+ DLV-{delivery.id.slice(-8).toUpperCase()}
+ </p>
+ <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+ {!hotel && <HotelBadge name={delivery.client_name} />}
+ {hotel && (
+ <p className="truncate text-[12px] text-[var(--text-muted)]">{delivery.client_name || '—'}</p>
+ )}
+ </div>
+ <p className="mt-1 text-[11px] text-[var(--text-faint)]">
+ {formatDateOnly(delivery.delivery_date)} · {renderGatePassCell(delivery)}
+ </p>
+ </div>
+ </div>
+ <DeliveryStatusPill status={row.status} />
+ </div>
+
+ <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border)] pt-3 text-[12px] text-[var(--text-muted)]">
+ <span><span className="font-semibold text-[var(--text-primary)]">{(delivery.items ?? []).length}</span> types</span>
+ <span>
+ by <span className="font-medium text-[var(--text-primary)]">{delivery.delivered_by || '—'}</span>
+ </span>
+ </div>
+
+ <div className="mt-2 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-2">
+ <div className="flex-1">{renderProgress(delivery)}</div>
+ <EntityCardActions
+ onQuickView={() => setQuickView({ row })}
+ onOpen={() => navigate(`/deliveries/${delivery.id}`)}
+ onPrint={() => requestPrint(delivery)}
+ />
+ </div>
+ </div>
+ )
+ }, [hotel, setQuickView, navigate, requestPrint])
+
  const sections = useMemo<StatusSection<DeliveryRow>[]>(() => {
  const byKey: Record<SectionKey, DeliveryRow[]> = { pending: [], partial: [], completed: [], history: [] }
  for (const row of rows) byKey[sectionKeyFor(row.status)].push(row)
@@ -161,7 +209,7 @@ export default function DeliveriesPage() {
  items: byKey[key],
  renderItem: (row: DeliveryRow) => renderCard(row),
  }))
- }, [rows])
+ }, [rows, renderCard])
 
  // Print support
  const printRef = useRef<HTMLDivElement>(null)
@@ -184,7 +232,6 @@ export default function DeliveriesPage() {
  return () => clearTimeout(timer)
  }, [printTarget])
 
- const requestPrint = (delivery: Delivery) => setPrintTarget(delivery)
 
  /**
  * Progress per source gate pass, from the server's balance totals.
@@ -275,51 +322,7 @@ export default function DeliveriesPage() {
  )
  }
 
- const renderCard = (row: DeliveryRow) => {
- const delivery = row.delivery
- return (
- <div className="rounded-xl border border-[var(--border)] bg-white p-4 shadow-[var(--shadow-xs)] transition-shadow hover:shadow-md">
- <div className="flex items-start justify-between gap-2">
- <div className="flex min-w-0 items-start gap-3">
- <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--success-text)]">
- <Truck size={16} />
- </div>
- <div className="min-w-0">
- <p className="font-mono text-[12px] font-semibold text-[var(--text-primary)]">
- DLV-{delivery.id.slice(-8).toUpperCase()}
- </p>
- <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
- {!hotel && <HotelBadge name={delivery.client_name} />}
- {hotel && (
- <p className="truncate text-[12px] text-[var(--text-muted)]">{delivery.client_name || '—'}</p>
- )}
- </div>
- <p className="mt-1 text-[11px] text-[var(--text-faint)]">
- {formatDateOnly(delivery.delivery_date)} · {renderGatePassCell(delivery)}
- </p>
- </div>
- </div>
- <DeliveryStatusPill status={row.status} />
- </div>
 
- <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border)] pt-3 text-[12px] text-[var(--text-muted)]">
- <span><span className="font-semibold text-[var(--text-primary)]">{(delivery.items ?? []).length}</span> types</span>
- <span>
- by <span className="font-medium text-[var(--text-primary)]">{delivery.delivered_by || '—'}</span>
- </span>
- </div>
-
- <div className="mt-2 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-2">
- <div className="flex-1">{renderProgress(delivery)}</div>
- <EntityCardActions
- onQuickView={() => setQuickView({ row })}
- onOpen={() => navigate(`/deliveries/${delivery.id}`)}
- onPrint={() => requestPrint(delivery)}
- />
- </div>
- </div>
- )
- }
 
  return (
  <div className="space-y-5 pb-10">

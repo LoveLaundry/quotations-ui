@@ -1,13 +1,18 @@
 import billsApi from '../../../api/bills-api'
+import type { QueuedOfflineResponse } from '../../../cache/offline-adapter'
 import { idempotencyKey } from '../../../lib/idempotency'
 import type { Bill, BillPayload, BillListParams, BillListResponse, UnbilledGatePass } from '../../../types/bill'
 
-async function createBill(payload: BillPayload): Promise<Bill> {
+async function createBill(payload: BillPayload): Promise<Bill | QueuedOfflineResponse> {
  const key = await idempotencyKey(payload)
- const response = await billsApi.post<Bill>('/bills', payload, {
+ const response = await billsApi.post<Bill | QueuedOfflineResponse>('/bills', payload, {
  headers: { 'X-Idempotency-Key': key },
  })
  return response.data
+}
+
+export function isQueuedBillResponse(response: Bill | QueuedOfflineResponse): response is QueuedOfflineResponse {
+ return 'queued' in response && response.queued === true
 }
 
 async function getBills(params: BillListParams = {}): Promise<BillListResponse> {

@@ -1,7 +1,7 @@
-import axios from 'axios'
 import { attachResponseInterceptor } from './interceptors'
 import { getActiveToken } from '../lib/auth-token'
 import { installOfflineAdapter } from '../cache/offline-adapter'
+import { createApiClient } from '../ll_web'
 
 function normalizeBaseUrl(url: string): string {
   // Vercel redirects http -> https; preflight requests cannot follow
@@ -12,17 +12,15 @@ function normalizeBaseUrl(url: string): string {
   return url
 }
 
-const workersApi = axios.create({
-  baseURL: normalizeBaseUrl(import.meta.env.VITE_WORKERS_API_URL ?? '/api/workers'),
-  timeout: 10000,
-  headers: { 'Content-Type': 'application/json' },
-})
-
-workersApi.interceptors.request.use((config) => {
-  const token = getActiveToken()
-  if (token) config.headers.Authorization = `Bearer ${token}`
-  return config
-})
+const workersApi = createApiClient(
+  normalizeBaseUrl(import.meta.env.VITE_WORKERS_API_URL ?? '/api/workers'),
+  {
+    getToken: getActiveToken,
+    // Session expiry is handled inside attachResponseInterceptor.
+    onUnauthorized: () => {},
+    config: { timeout: 10000 },
+  },
+)
 
 attachResponseInterceptor(workersApi)
 installOfflineAdapter(workersApi, 'workers')

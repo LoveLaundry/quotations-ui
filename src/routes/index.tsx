@@ -1,3 +1,6 @@
+/* oxlint-disable react/only-export-components -- route table intentionally colocates
+   lazy page components with the non-component `router` export; fast-refresh
+   granularity is meaningless for this entry module. */
 import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AppShell } from '../components/layout/app-shell'

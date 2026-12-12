@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Plus, Search, Receipt, X, Calendar, Download, BadgeCheck, Archive, AlertTriangle, Wallet, Boxes, RotateCw, Link2 } from 'lucide-react'
 import { Button } from '../../../components/ui/button'
@@ -25,6 +25,8 @@ import type { UnbilledGatePass } from '../../../types/bill'
 
 const SECTION_ORDER = ['outstanding', 'unbilled', 'paid', 'history'] as const
 type SectionKey = (typeof SECTION_ORDER)[number]
+
+const EMPTY_BILLS: Bill[] = []
 
 function isPaid(bill: Bill) {
  return bill.payment_status === 'PAID' || (bill.outstanding_amount ?? 0) <= 0
@@ -83,7 +85,7 @@ export default function BillsListPage() {
 
  const { data: unbilled = [] } = useUnbilledGatePasses(hotel, true, hotelId)
 
- const bills = data?.items ?? []
+ const bills = data?.items ?? EMPTY_BILLS
  const hasFilters = Boolean(search || dateFrom || dateTo)
 
  const clearFilters = () => {
@@ -123,136 +125,7 @@ export default function BillsListPage() {
  ]
  }, [bills, unbilled])
 
- const sections = useMemo<StatusSection<Bill | UnbilledGatePass>[]>(() => {
- const outstanding: Bill[] = []
- const paid: Bill[] = []
- const history: Bill[] = []
- for (const bill of bills) {
- const bucket = bucketFor(bill)
- if (bucket === 'outstanding') outstanding.push(bill)
- else if (bucket === 'paid') paid.push(bill)
- else history.push(bill)
- }
- const sortMoney = (a: Bill, b: Bill) => (b.outstanding_amount ?? 0) - (a.outstanding_amount ?? 0)
- outstanding.sort(sortMoney)
-
- const defs: Record<SectionKey, { label: string; icon: ReactNode; tone?: 'blue' | 'green' | 'amber' | 'red' | 'gray' }> = {
- outstanding: { label: 'Outstanding', icon: <Wallet size={13} />, tone: 'red' },
- unbilled: { label: 'Unbilled', icon: <Boxes size={13} />, tone: 'amber' },
- paid: { label: 'Paid', icon: <BadgeCheck size={13} />, tone: 'green' },
- history: { label: 'History', icon: <Archive size={13} />, tone: 'gray' },
- }
-
- const sections: StatusSection<Bill | UnbilledGatePass>[] = SECTION_ORDER.map(key => ({
- key,
- label: defs[key].label,
- icon: defs[key].icon,
- tone: defs[key].tone,
- items: key === 'unbilled' ? unbilled : key === 'outstanding' ? outstanding : key === 'paid' ? paid : history,
- renderItem: (item: Bill | UnbilledGatePass, _index: number) =>
- key === 'unbilled' ? renderUnbilledCard(item as UnbilledGatePass) : renderBillCard(item as Bill),
- }))
-
- return sections
- }, [bills, unbilled])
-
- const billColumns = useMemo<Column<Bill>[]>(
- () => [
- {
- key: 'client',
- header: 'Client',
- render: (bill) => <span className="font-medium text-[var(--text-primary)]">{bill.client_name}</span>,
- },
- {
- key: 'type',
- header: 'Type',
- render: (bill) => <span className="text-[var(--text-muted)]">{bill.quotation_title || 'Price List'}</span>,
- },
- {
- key: 'items',
- header: 'Items',
- align: 'right',
- numeric: true,
- render: (bill) => <span className="tabular-nums">{bill.total_quantity ?? bill.items.length}</span>,
- },
- {
- key: 'total',
- header: 'Total',
- align: 'right',
- numeric: true,
- render: (bill) => <span className="font-semibold tabular-nums text-[var(--text-primary)]">{formatRs(bill.grand_total ?? bill.total_amount)}</span>,
- },
- {
- key: 'paid',
- header: 'Paid',
- align: 'right',
- numeric: true,
- render: (bill) => <span className="tabular-nums">{formatRs(bill.paid_amount ?? 0)}</span>,
- },
- {
- key: 'balance',
- header: 'Balance',
- align: 'right',
- numeric: true,
- render: (bill) => (
- <span className="tabular-nums">{formatRs(Math.max(0, (bill.grand_total ?? bill.total_amount) - (bill.paid_amount ?? 0)))}</span>
- ),
- },
- { key: 'status', header: 'Status', render: (bill) => <BillStatusBadge status={bill.payment_status} /> },
- {
- key: 'date',
- header: 'Date',
- render: (bill) => <span className="text-[var(--text-secondary)]">{formatDate(bill.created_at)}</span>,
- },
- ],
- [],
- )
-
- const handleExportCsv = () => {
- if (!bills.length) return
- const headers = [
- 'Bill ID',
- 'Client Name',
- 'Quotation Title',
- 'Total Quantity',
- 'Total Amount',
- 'Grand Total',
- 'Paid Amount',
- 'Outstanding Amount',
- 'Status',
- 'Date',
- ]
- const rows = bills.map(bill => [
- bill.id,
- bill.client_name,
- bill.quotation_title || 'N/A',
- bill.total_quantity,
- bill.total_amount,
- bill.grand_total ?? bill.total_amount,
- bill.paid_amount || 0,
- bill.outstanding_amount ?? bill.total_amount,
- bill.payment_status || 'DRAFT',
- formatDate(bill.created_at),
- ])
- const escapeCsv = (value: unknown) => `"${String(value ?? '').replaceAll('"', '""')}"`
- const csv = [headers, ...rows].map(row => row.map(escapeCsv).join(',')).join('\r\n')
- const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' })
- const url = URL.createObjectURL(blob)
- const anchor = document.createElement('a')
- anchor.href = url
- anchor.download = 'bills_export.csv'
- anchor.click()
- URL.revokeObjectURL(url)
- }
-
- const confirmDelete = () => {
- if (!deleting) return
- deleteBill.mutate(deleting.id, {
- onSettled: () => setDeleting(null),
- })
- }
-
- const renderBillCard = (bill: Bill) => {
+ const renderBillCard = useCallback((bill: Bill) => {
  const grandTotal = bill.grand_total ?? bill.total_amount
  const paid = bill.paid_amount ?? 0
  const isDraft = (bill.payment_status ?? 'DRAFT') === 'DRAFT'
@@ -352,9 +225,9 @@ export default function BillsListPage() {
  </div>
  </div>
  )
- }
+ }, [hotel, navigate, setQuickView, setDeleting])
 
- const renderUnbilledCard = (gp: UnbilledGatePass) => {
+ const renderUnbilledCard = useCallback((gp: UnbilledGatePass) => {
  return (
  <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] transition-shadow hover:shadow-md">
  <div className="flex items-start justify-between gap-2">
@@ -416,6 +289,135 @@ export default function BillsListPage() {
  </div>
  </div>
  )
+ }, [hotel, navigate])
+
+ const sections = useMemo<StatusSection<Bill | UnbilledGatePass>[]>(() => {
+ const outstanding: Bill[] = []
+ const paid: Bill[] = []
+ const history: Bill[] = []
+ for (const bill of bills) {
+ const bucket = bucketFor(bill)
+ if (bucket === 'outstanding') outstanding.push(bill)
+ else if (bucket === 'paid') paid.push(bill)
+ else history.push(bill)
+ }
+ const sortMoney = (a: Bill, b: Bill) => (b.outstanding_amount ?? 0) - (a.outstanding_amount ?? 0)
+ outstanding.sort(sortMoney)
+
+ const defs: Record<SectionKey, { label: string; icon: ReactNode; tone?: 'blue' | 'green' | 'amber' | 'red' | 'gray' }> = {
+ outstanding: { label: 'Outstanding', icon: <Wallet size={13} />, tone: 'red' },
+ unbilled: { label: 'Unbilled', icon: <Boxes size={13} />, tone: 'amber' },
+ paid: { label: 'Paid', icon: <BadgeCheck size={13} />, tone: 'green' },
+ history: { label: 'History', icon: <Archive size={13} />, tone: 'gray' },
+ }
+
+ const sections: StatusSection<Bill | UnbilledGatePass>[] = SECTION_ORDER.map(key => ({
+ key,
+ label: defs[key].label,
+ icon: defs[key].icon,
+ tone: defs[key].tone,
+ items: key === 'unbilled' ? unbilled : key === 'outstanding' ? outstanding : key === 'paid' ? paid : history,
+ renderItem: (item: Bill | UnbilledGatePass, _index: number) =>
+ key === 'unbilled' ? renderUnbilledCard(item as UnbilledGatePass) : renderBillCard(item as Bill),
+ }))
+
+ return sections
+ }, [bills, unbilled, renderBillCard, renderUnbilledCard])
+
+ const billColumns = useMemo<Column<Bill>[]>(
+ () => [
+ {
+ key: 'client',
+ header: 'Client',
+ render: (bill) => <span className="font-medium text-[var(--text-primary)]">{bill.client_name}</span>,
+ },
+ {
+ key: 'type',
+ header: 'Type',
+ render: (bill) => <span className="text-[var(--text-muted)]">{bill.quotation_title || 'Price List'}</span>,
+ },
+ {
+ key: 'items',
+ header: 'Items',
+ align: 'right',
+ numeric: true,
+ render: (bill) => <span className="tabular-nums">{bill.total_quantity ?? bill.items.length}</span>,
+ },
+ {
+ key: 'total',
+ header: 'Total',
+ align: 'right',
+ numeric: true,
+ render: (bill) => <span className="font-semibold tabular-nums text-[var(--text-primary)]">{formatRs(bill.grand_total ?? bill.total_amount)}</span>,
+ },
+ {
+ key: 'paid',
+ header: 'Paid',
+ align: 'right',
+ numeric: true,
+ render: (bill) => <span className="tabular-nums">{formatRs(bill.paid_amount ?? 0)}</span>,
+ },
+ {
+ key: 'balance',
+ header: 'Balance',
+ align: 'right',
+ numeric: true,
+ render: (bill) => (
+ <span className="tabular-nums">{formatRs(Math.max(0, (bill.grand_total ?? bill.total_amount) - (bill.paid_amount ?? 0)))}</span>
+ ),
+ },
+ { key: 'status', header: 'Status', render: (bill) => <BillStatusBadge status={bill.payment_status} /> },
+ {
+ key: 'date',
+ header: 'Date',
+ render: (bill) => <span className="text-[var(--text-secondary)]">{formatDate(bill.created_at)}</span>,
+ },
+ ],
+ [],
+ )
+
+ const handleExportCsv = () => {
+ if (!bills.length) return
+ const headers = [
+ 'Bill ID',
+ 'Client Name',
+ 'Quotation Title',
+ 'Total Quantity',
+ 'Total Amount',
+ 'Grand Total',
+ 'Paid Amount',
+ 'Outstanding Amount',
+ 'Status',
+ 'Date',
+ ]
+ const rows = bills.map(bill => [
+ bill.id,
+ bill.client_name,
+ bill.quotation_title || 'N/A',
+ bill.total_quantity,
+ bill.total_amount,
+ bill.grand_total ?? bill.total_amount,
+ bill.paid_amount || 0,
+ bill.outstanding_amount ?? bill.total_amount,
+ bill.payment_status || 'DRAFT',
+ formatDate(bill.created_at),
+ ])
+ const escapeCsv = (value: unknown) => `"${String(value ?? '').replaceAll('"', '""')}"`
+ const csv = [headers, ...rows].map(row => row.map(escapeCsv).join(',')).join('\r\n')
+ const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' })
+ const url = URL.createObjectURL(blob)
+ const anchor = document.createElement('a')
+ anchor.href = url
+ anchor.download = 'bills_export.csv'
+ anchor.click()
+ URL.revokeObjectURL(url)
+ }
+
+ const confirmDelete = () => {
+ if (!deleting) return
+ deleteBill.mutate(deleting.id, {
+ onSettled: () => setDeleting(null),
+ })
  }
 
  return (

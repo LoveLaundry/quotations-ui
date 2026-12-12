@@ -35,6 +35,7 @@ import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
 import { useBusinessDashboard, type DashboardPeriod } from '../hooks/useBusinessDashboard'
+import { ChartFrame } from '../../../components/ui/chart-frame'
 
 const PERIODS: { key: DashboardPeriod; label: string }[] = [
  { key: 'day', label: 'Day' },
@@ -381,7 +382,7 @@ export default function BusinessDashboardPage() {
  </CardHeader>
  <CardContent className="pt-4">
  {current.revenueSeries.length > 0 ? (
- <ResponsiveContainer width="100%" height={280}>
+ <ChartFrame label="Revenue versus collection"><ResponsiveContainer width="100%" height={280}>
  <AreaChart data={current.revenueSeries} margin={{ left: 4, right: 8, top: 8 }}>
  <defs>
  <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
@@ -420,7 +421,7 @@ export default function BusinessDashboardPage() {
  fill="url(#col)"
  />
  </AreaChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  ) : (
  <div className="flex h-[280px] items-center justify-center text-[13px] text-[var(--text-faint)]">
  No revenue data for this period
@@ -435,7 +436,7 @@ export default function BusinessDashboardPage() {
  </CardHeader>
  <CardContent className="pt-4">
  {current.paymentStatus.length > 0 ? (
- <ResponsiveContainer width="100%" height={280}>
+ <ChartFrame label="Payment status breakdown"><ResponsiveContainer width="100%" height={280}>
  <PieChart>
  <Pie
  data={current.paymentStatus}
@@ -451,7 +452,7 @@ export default function BusinessDashboardPage() {
  </Pie>
  <Tooltip content={<ChartTooltip />} />
  </PieChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  ) : (
  <div className="flex h-[280px] items-center justify-center text-[13px] text-[var(--text-faint)]">
  No billing data
@@ -477,7 +478,7 @@ export default function BusinessDashboardPage() {
  </CardHeader>
  <CardContent className="pt-4">
  {current.topClients.length > 0 ? (
- <ResponsiveContainer width="100%" height={260}>
+ <ChartFrame label="Top clients by revenue"><ResponsiveContainer width="100%" height={260}>
  <BarChart
  data={current.topClients}
  layout="vertical"
@@ -500,7 +501,7 @@ export default function BusinessDashboardPage() {
  <Tooltip content={<ChartTooltip />} />
  <Bar dataKey="revenue" name="Revenue" fill="var(--danger-text)" radius={[0, 4, 4, 0]} />
  </BarChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  ) : (
  <div className="flex h-[260px] items-center justify-center text-[13px] text-[var(--text-faint)]">
  No client data for this period
@@ -522,7 +523,7 @@ export default function BusinessDashboardPage() {
  </div>
  ))}
  </div>
- <ResponsiveContainer width="100%" height={120}>
+ <ChartFrame label="Sales pipeline"><ResponsiveContainer width="100%" height={120}>
  <BarChart data={pipeline} margin={{ left: 8, right: 8, top: 8 }}>
  <XAxis dataKey="name" stroke="var(--text-faint)" fontSize={12} tickLine={false} axisLine={false} />
  <Tooltip cursor={false} content={<ChartTooltip money={false} />} />
@@ -532,7 +533,7 @@ export default function BusinessDashboardPage() {
  ))}
  </Bar>
  </BarChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  <div className="flex items-center justify-between rounded-xl bg-[var(--surface-2)] px-4 py-3">
  <div className="flex items-center gap-2 text-[13px] text-[var(--text-muted)]">
  <FileText size={16} className="text-[var(--brand-text)]" />

@@ -1,4 +1,4 @@
-import { useMemo, useState, type Dispatch, type FormEvent, type Ref, type SetStateAction } from 'react'
+import { useMemo, useState, type Dispatch, type FormEvent, type KeyboardEvent, type Ref, type SetStateAction } from 'react'
 import { Link } from 'react-router-dom'
 import {
  AlertTriangle, Check, Clock, FileText, Minus, Plus, Search, Shirt, Trash2, UserPlus, Users, X,
@@ -17,6 +17,7 @@ import {
  lineTotal,
  keypadKey,
 } from '../lib/pos'
+import { posCustomerResultIndexAfterKey } from '../lib/pos-keyboard'
 import type {
  KeypadField,
  PosCatalogItem,
@@ -44,6 +45,22 @@ interface PosOrderWorkspaceProps {
  bills: ShopBill[]
  canManualPrice: boolean
  catalogLoading: boolean
+ catalogError?: string
+ /**
+  * 0009 loading state: a customer search is in flight. Shown only while a
+  * search term is entered and no results have arrived yet, so an in-flight
+  * search is never mistaken for "no such customer". Defaults to false so
+  * existing callers/tests render unchanged.
+  */
+ customersLoading?: boolean
+ /**
+  * 0011 error state: the customer search itself failed. Shown (as an alert,
+  * ahead of the 0009 loading and 0010 no-match states) only while a search
+  * term is entered and no results/customer have arrived, so a failed search
+  * is never mistaken for "no such customer". Defaults to undefined so
+  * existing callers/tests render unchanged.
+  */
+ customersError?: string
  onAddItem: (item: PosCatalogItem, service: string) => void
  onAddManualItem: (itemName: string, unitPrice: number, service: string) => void
  onSaveCatalogItem?: (itemName: string, unitPrice: number) => void
@@ -81,6 +98,9 @@ export function PosOrderWorkspace({
  bills,
  canManualPrice,
  catalogLoading,
+ catalogError,
+ customersLoading = false,
+ customersError,
  onAddItem,
  onAddManualItem,
  onSaveCatalogItem,
@@ -186,6 +206,36 @@ export function PosOrderWorkspace({
  setSaveToCatalog(false)
  }
 
+ // 0012 keyboard access: customer results are a listbox of native
+ // buttons (Tab + Enter/Space already works). ArrowDown in the search
+ // input enters the list, and ArrowUp/ArrowDown/Home/End move within
+ // it, following the listbox keyboard pattern. Focus is only stolen
+ // (and the key only consumed) when a result actually takes focus.
+ const focusCustomerResult = (scope: HTMLElement, key: string, currentIndex: number): boolean => {
+ const results = Array.from(scope.querySelectorAll<HTMLElement>('.pos-customer-result'))
+ const next = posCustomerResultIndexAfterKey(key, currentIndex, results.length)
+ if (next == null) return false
+ results[next]?.focus()
+ return true
+ }
+
+ const onCustomerSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+ if (event.key !== 'ArrowDown') return
+ const section = event.currentTarget.closest<HTMLElement>('section')
+ if (section && focusCustomerResult(section, event.key, -1)) {
+ event.preventDefault()
+ }
+ }
+
+ const onCustomerResultsKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+ if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+ const results = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('.pos-customer-result'))
+ const currentIndex = results.indexOf(document.activeElement as HTMLElement)
+ if (focusCustomerResult(event.currentTarget, event.key, currentIndex)) {
+ event.preventDefault()
+ }
+ }
+
  const processing = draft.meta?.processing ?? 'PENDING'
  const collection = draft.meta?.collection ?? 'NOT_COLLECTED'
  const payment = draft.meta?.payment ?? 'UNPAID'
@@ -240,13 +290,35 @@ export function PosOrderWorkspace({
  setDraft((current) => ({ ...current, customerId: '', customerName: '', customerPhone: '' }))
  }
  }}
+ onKeyDown={onCustomerSearchKeyDown}
  placeholder="077 XXX XXXX or customer name"
  aria-label="Search customer by mobile number or name"
+ aria-busy={customersLoading || undefined}
  />
  </div>
 
+ {customersError && customerSearch.trim() && !selectedCustomer && customers.length === 0 ? (
+ <FormMessage tone="danger" role="alert" heading="CUSTOMER SEARCH ERROR" title="Could not search customers.">
+ <p>{customersError}</p>
+ </FormMessage>
+ ) : null}
+
+ {customersLoading && !customersError && customerSearch.trim() && !selectedCustomer && customers.length === 0 ? (
+ <p className="pos-empty" role="status" aria-live="polite" aria-busy="true">Searching customers…</p>
+ ) : null}
+
+ {!customersLoading && !customersError && customerSearch.trim() && !selectedCustomer && customers.length === 0 ? (
+ <div className="pos-empty" role="status" aria-live="polite">
+ <p>No customers match &ldquo;{customerSearch.trim()}&rdquo;. Check the number, or register a new customer.</p>
+ <Button type="button" size="xs" variant="ghost" className="mt-2" onClick={() => setShowRegister(true)}>
+ <UserPlus size={14} aria-hidden="true" />
+ Register a new customer
+ </Button>
+ </div>
+ ) : null}
+
  {!selectedCustomer && customerSearch.trim() && customers.length > 0 ? (
- <div className="pos-customer-results" role="listbox" aria-label="Customer results">
+ <div className="pos-customer-results" role="listbox" aria-label="Customer results" onKeyDown={onCustomerResultsKeyDown}>
  {customers.slice(0, 6).map((customer) => (
  <button
  key={customer.id}
@@ -398,7 +470,11 @@ export function PosOrderWorkspace({
  ) : null}
  </div>
 
- {catalogLoading ? (
+ {catalogError ? (
+ <FormMessage tone="danger" role="alert" heading="CATALOG ERROR" title="Could not load this tenant's catalogue.">
+ <p>{catalogError}</p>
+ </FormMessage>
+ ) : catalogLoading ? (
  <FormMessage tone="info" heading="CATALOG" title="Loading items from this tenant's catalogue.">
  <p>You can still add a manual item while the catalogue loads.</p>
  </FormMessage>
@@ -474,7 +550,7 @@ export function PosOrderWorkspace({
  </div>
 
  {draft.lines.length === 0 ? (
- <p className="pos-empty">Choose a service and an item to start the order.</p>
+ <p className="pos-empty" role="status" aria-live="polite">Choose a service and an item to start the order.</p>
  ) : (
  <div className="pos-lines">
  {draft.lines.map((line, index) => (

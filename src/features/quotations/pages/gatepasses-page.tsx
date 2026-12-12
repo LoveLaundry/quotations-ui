@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useReactToPrint } from 'react-to-print'
 import {
@@ -40,6 +40,8 @@ import { todayISO } from '../../../lib/time'
 const SECTION_ORDER = ['pending', 'received', 'partial', 'completed', 'historical'] as const
 type SectionKey = (typeof SECTION_ORDER)[number]
 
+const EMPTY_GATE_PASSES: GatePass[] = []
+
 function sectionKeyFor(gp: GatePass): SectionKey {
  if (gp.status === 'CANCELLED') return 'historical'
  if (gp.status === 'DELIVERED') return 'completed'
@@ -60,6 +62,8 @@ export default function GatePassesPage() {
 
  // Selection for Quick View
  const [quickView, setQuickView] = useState<GatePass | null>(null)
+ const [includePrefix, setIncludePrefix] = useState(true)
+ const { choose: choosePrefix, dialog: prefixDialog } = usePrintPrefixChoice()
 
  const { data: gatePasses, isLoading, isError, error } = useGatePasses(
  hotelId
@@ -68,7 +72,7 @@ export default function GatePassesPage() {
  ? { client_name: hotel }
  : undefined,
  )
- const allGatePasses = gatePasses ?? []
+ const allGatePasses = gatePasses ?? EMPTY_GATE_PASSES
 
  const hasFilters = Boolean(searchInput || dateFrom || dateTo)
  const clearFilters = () => {
@@ -96,72 +100,14 @@ export default function GatePassesPage() {
  })
  }, [allGatePasses, searchQuery, dateFrom, dateTo])
 
- const sections = useMemo<StatusSection<GatePass>[]>(() => {
- const byKey: Record<SectionKey, GatePass[]> = { pending: [], received: [], partial: [], completed: [], historical: [] }
- for (const gp of rows) byKey[sectionKeyFor(gp)].push(gp)
-
- const defs: Record<SectionKey, { label: string; icon?: ReactNode; tone?: 'blue' | 'green' | 'amber' | 'red' | 'gray' }> = {
- pending: { label: 'Pending', icon: <Clock size={13} />, tone: 'amber' },
- received: { label: 'Received', icon: <Inbox size={13} />, tone: 'blue' },
- partial: { label: 'Partially received', icon: <AlertTriangle size={13} />, tone: 'red' },
- completed: { label: 'Completed', icon: <CheckCircle2 size={13} />, tone: 'green' },
- historical: { label: 'Historical', icon: <History size={13} />, tone: 'gray' },
- }
-
- return SECTION_ORDER.map(key => ({
- key,
- label: defs[key].label,
- icon: defs[key].icon,
- tone: defs[key].tone,
- items: byKey[key],
- renderItem: (gp: GatePass) => renderCard(gp),
- }))
- }, [rows])
-
- // Print support
- const printRef = useRef<HTMLDivElement>(null)
- const [printTarget, setPrintTarget] = useState<GatePass | null>(null)
- const handlePrint = useReactToPrint({
- contentRef: printRef,
- documentTitle: printTarget ? `Gate-Pass-${printTarget.gate_pass_number}` : 'Gate-Pass',
- })
- const handlePrintRef = useRef<() => void>(() => {})
- useEffect(() => {
- handlePrintRef.current = handlePrint
- }, [handlePrint])
-
- const [includePrefix, setIncludePrefix] = useState(true)
- const { choose: choosePrefix, dialog: prefixDialog } = usePrintPrefixChoice()
-
- useEffect(() => {
- if (!printTarget) return
- const timer = setTimeout(() => {
- handlePrintRef.current()
- setPrintTarget(null)
- }, 120)
- return () => clearTimeout(timer)
- }, [printTarget])
-
- const requestPrint = async (gp: GatePass) => {
+ const requestPrint = useCallback(async (gp: GatePass) => {
  const choice = await choosePrefix()
  if (choice === null) return
  setIncludePrefix(choice)
  setPrintTarget(gp)
- }
+ }, [choosePrefix])
 
- const kpis: MetricItem[] = useMemo(() => {
- const today = todayISO()
- return [
- { id: 'total', label: 'Total Gate Passes', value: allGatePasses.length, icon: <ClipboardList size={15} />, tone: 'blue' },
- { id: 'today', label:"Today's Receipts", value: allGatePasses.filter(gp => String(gp.receiving_date || '').slice(0, 10) === today).length, icon: <CalendarDays size={15} />, tone: 'blue' },
- { id: 'pending', label: 'Pending', value: allGatePasses.filter(gp => sectionKeyFor(gp) === 'pending').length, icon: <PackageOpen size={15} />, tone: 'amber' },
- { id: 'received', label: 'Received', value: allGatePasses.filter(gp => sectionKeyFor(gp) === 'received').length, icon: <Inbox size={15} />, tone: 'gray' },
- { id: 'mismatch', label: 'Partially received', value: allGatePasses.filter(gp => sectionKeyFor(gp) === 'partial').length, icon: <AlertTriangle size={15} />, tone: 'red' },
- { id: 'completed', label: 'Completed', value: allGatePasses.filter(gp => sectionKeyFor(gp) === 'completed').length, icon: <CheckCircle2 size={15} />, tone: 'green' },
- ]
- }, [allGatePasses])
-
- const renderCard = (gp: GatePass) => {
+ const renderCard = useCallback((gp: GatePass) => {
  const total = (gp.items ?? []).reduce((sum, item) => sum + (item.received_qty || 0), 0)
  const mismatches = (gp.items ?? []).filter(item => (item.difference ?? 0) !== 0).length
  const rewashed = (gp.items ?? []).filter(item => item.rewashed)
@@ -213,7 +159,65 @@ export default function GatePassesPage() {
  </div>
  </div>
  )
+ }, [hotel, navigate, requestPrint])
+
+ const sections = useMemo<StatusSection<GatePass>[]>(() => {
+ const byKey: Record<SectionKey, GatePass[]> = { pending: [], received: [], partial: [], completed: [], historical: [] }
+ for (const gp of rows) byKey[sectionKeyFor(gp)].push(gp)
+
+ const defs: Record<SectionKey, { label: string; icon?: ReactNode; tone?: 'blue' | 'green' | 'amber' | 'red' | 'gray' }> = {
+ pending: { label: 'Pending', icon: <Clock size={13} />, tone: 'amber' },
+ received: { label: 'Received', icon: <Inbox size={13} />, tone: 'blue' },
+ partial: { label: 'Partially received', icon: <AlertTriangle size={13} />, tone: 'red' },
+ completed: { label: 'Completed', icon: <CheckCircle2 size={13} />, tone: 'green' },
+ historical: { label: 'Historical', icon: <History size={13} />, tone: 'gray' },
  }
+
+ return SECTION_ORDER.map(key => ({
+ key,
+ label: defs[key].label,
+ icon: defs[key].icon,
+ tone: defs[key].tone,
+ items: byKey[key],
+ renderItem: (gp: GatePass) => renderCard(gp),
+ }))
+ }, [rows, renderCard])
+
+ // Print support
+ const printRef = useRef<HTMLDivElement>(null)
+ const [printTarget, setPrintTarget] = useState<GatePass | null>(null)
+ const handlePrint = useReactToPrint({
+ contentRef: printRef,
+ documentTitle: printTarget ? `Gate-Pass-${printTarget.gate_pass_number}` : 'Gate-Pass',
+ })
+ const handlePrintRef = useRef<() => void>(() => {})
+ useEffect(() => {
+ handlePrintRef.current = handlePrint
+ }, [handlePrint])
+
+
+ useEffect(() => {
+ if (!printTarget) return
+ const timer = setTimeout(() => {
+ handlePrintRef.current()
+ setPrintTarget(null)
+ }, 120)
+ return () => clearTimeout(timer)
+ }, [printTarget])
+
+
+ const kpis: MetricItem[] = useMemo(() => {
+ const today = todayISO()
+ return [
+ { id: 'total', label: 'Total Gate Passes', value: allGatePasses.length, icon: <ClipboardList size={15} />, tone: 'blue' },
+ { id: 'today', label:"Today's Receipts", value: allGatePasses.filter(gp => String(gp.receiving_date || '').slice(0, 10) === today).length, icon: <CalendarDays size={15} />, tone: 'blue' },
+ { id: 'pending', label: 'Pending', value: allGatePasses.filter(gp => sectionKeyFor(gp) === 'pending').length, icon: <PackageOpen size={15} />, tone: 'amber' },
+ { id: 'received', label: 'Received', value: allGatePasses.filter(gp => sectionKeyFor(gp) === 'received').length, icon: <Inbox size={15} />, tone: 'gray' },
+ { id: 'mismatch', label: 'Partially received', value: allGatePasses.filter(gp => sectionKeyFor(gp) === 'partial').length, icon: <AlertTriangle size={15} />, tone: 'red' },
+ { id: 'completed', label: 'Completed', value: allGatePasses.filter(gp => sectionKeyFor(gp) === 'completed').length, icon: <CheckCircle2 size={15} />, tone: 'green' },
+ ]
+ }, [allGatePasses])
+
 
  return (
  <div className="space-y-5 pb-10">

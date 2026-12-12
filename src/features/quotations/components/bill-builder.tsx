@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui
 import { Button } from '../../../components/ui/button'
 import { Badge } from '../../../components/ui/badge'
 import { useCreateBill } from '../hooks/useBills'
+import { isQueuedBillResponse } from '../services/bill.service'
 import type { Quotation } from '../../../types/quotation'
 
 interface BillBuilderProps {
@@ -14,7 +15,7 @@ interface BillBuilderProps {
 export function BillBuilder({ quotation }: BillBuilderProps) {
  const navigate = useNavigate()
  const createBill = useCreateBill()
- const lineItems = quotation.line_items ?? []
+ const lineItems = useMemo(() => quotation.line_items ?? [], [quotation.line_items])
 
  const items = useMemo(() => {
  const seen = new Set<string>()
@@ -100,6 +101,7 @@ export function BillBuilder({ quotation }: BillBuilderProps) {
  },
  {
  onSuccess: bill => {
+ if (isQueuedBillResponse(bill)) return
  navigate(`/bills/${bill.id}`)
  },
  },

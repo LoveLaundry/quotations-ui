@@ -27,7 +27,7 @@ interface PosAttentionBoardProps {
  views: PosBillView[]
  selectedId?: string
  loading: boolean
- error?: string | null
+ error?: string
  onSelect: (view: PosBillView) => void
 }
 
@@ -85,9 +85,9 @@ export function PosAttentionBoard({ views, selectedId, loading, error, onSelect 
  ))}
  </div>
 
- {error && !loading ? (
- <FormMessage tone="danger" heading="QUEUE UNAVAILABLE" title={error}>
- <p>Orders already on screen are kept; press Refresh in the top bar to retry the load.</p>
+ {error ? (
+ <FormMessage tone="danger" role="alert" heading="ORDER LOAD ERROR" title="Could not load saved orders.">
+ <p>{error}</p>
  </FormMessage>
  ) : loading ? (
  <FormMessage tone="info" heading="LOADING QUEUE" title="Reading this laundry's saved orders.">

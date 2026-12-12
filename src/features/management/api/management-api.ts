@@ -1,7 +1,7 @@
-import axios from 'axios'
 import { installOfflineAdapter } from '../../../cache/offline-adapter'
 import { attachResponseInterceptor } from '../../../api/interceptors'
 import { getActiveToken } from '../../../lib/auth-token'
+import { createApiClient } from '../../../ll_web'
 
 export interface Paginated<T> {
  items: T[]
@@ -10,16 +10,11 @@ export interface Paginated<T> {
  offset: number
 }
 
-export const mgmtApi = axios.create({
- baseURL: import.meta.env.VITE_MGMT_API_URL ?? '/api/management',
- timeout: 15000,
- headers: { 'Content-Type': 'application/json' },
-})
-
-mgmtApi.interceptors.request.use((config) => {
- const token = getActiveToken()
- if (token) config.headers.Authorization = `Bearer ${token}`
- return config
+export const mgmtApi = createApiClient(import.meta.env.VITE_MGMT_API_URL ?? '/api/management', {
+ getToken: getActiveToken,
+ // Session expiry is handled inside attachResponseInterceptor.
+ onUnauthorized: () => {},
+ config: { timeout: 15000 },
 })
 
 // Without this, a 401 from the management backend would neither clear the

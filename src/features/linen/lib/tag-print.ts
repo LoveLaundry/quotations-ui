@@ -389,5 +389,5 @@ Promise.all([fontsReady].concat(imagesReady)).then(function() {
 }
 if (document.readyState === 'complete') llPrintAll();
 else window.addEventListener('load', llPrintAll);
-<\/script></body></html>`
+</script></body></html>`
 }

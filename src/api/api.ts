@@ -1,18 +1,15 @@
-import axios from 'axios'
 import { attachResponseInterceptor } from './interceptors'
 import { getActiveToken } from '../lib/auth-token'
 import { installOfflineAdapter } from '../cache/offline-adapter'
+import { createApiClient } from '../ll_web'
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? '/api',
-  timeout: 10000,
-  headers: { 'Content-Type': 'application/json' },
-})
-
-api.interceptors.request.use((config) => {
-  const token = getActiveToken()
-  if (token) config.headers.Authorization = `Bearer ${token}`
-  return config
+// Session expiry is handled inside attachResponseInterceptor, which knows how
+// to distinguish a rejected login from a genuinely expired token — the shared
+// client's onUnauthorized stays a no-op here.
+const api = createApiClient(import.meta.env.VITE_API_URL ?? '/api', {
+  getToken: getActiveToken,
+  onUnauthorized: () => {},
+  config: { timeout: 10000 },
 })
 
 attachResponseInterceptor(api)

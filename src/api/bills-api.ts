@@ -1,18 +1,13 @@
-import axios from 'axios'
 import { attachResponseInterceptor } from './interceptors'
 import { getActiveToken } from '../lib/auth-token'
 import { installOfflineAdapter } from '../cache/offline-adapter'
+import { createApiClient } from '../ll_web'
 
-const billsApi = axios.create({
-  baseURL: import.meta.env.VITE_BILLS_API_URL ?? '/api/bills',
-  timeout: 30000,
-  headers: { 'Content-Type': 'application/json' },
-})
-
-billsApi.interceptors.request.use((config) => {
-  const token = getActiveToken()
-  if (token) config.headers.Authorization = `Bearer ${token}`
-  return config
+const billsApi = createApiClient(import.meta.env.VITE_BILLS_API_URL ?? '/api/bills', {
+  getToken: getActiveToken,
+  // Session expiry is handled inside attachResponseInterceptor.
+  onUnauthorized: () => {},
+  config: { timeout: 30000 },
 })
 
 attachResponseInterceptor(billsApi)

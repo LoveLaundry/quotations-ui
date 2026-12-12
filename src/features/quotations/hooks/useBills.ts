@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { billService } from '../services/bill.service'
+import { billService, isQueuedBillResponse } from '../services/bill.service'
 import type { BillPayload, BillListParams } from '../../../types/bill'
 
 export const billKeys = {
@@ -36,9 +36,10 @@ export function useCreateBill() {
  const qc = useQueryClient()
  return useMutation({
  mutationFn: (payload: BillPayload) => billService.createBill(payload),
- onSuccess: () => {
+ onSuccess: (bill) => {
  qc.invalidateQueries({ queryKey: billKeys.all })
- toast.success('Bill saved')
+ if (isQueuedBillResponse(bill)) toast.warning('Bill queued for sync')
+ else toast.success('Bill saved')
  },
  onError: () => toast.error('Failed to save bill'),
  })

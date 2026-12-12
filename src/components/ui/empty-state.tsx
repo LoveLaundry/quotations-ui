@@ -53,6 +53,7 @@ export function EmptyState({
 
  return (
  <Wrapper
+ role="status"
  className={cn(
  'empty-state flex flex-col items-center justify-center px-6 py-10 text-center',
  !bare && 'bg-[var(--surface-2)]',
@@ -80,6 +81,10 @@ interface TableEmptyRowProps {
  title?: string
  description?: string
  icon?: React.ReactNode
+ /** Chooses the default icon and headline for the reason data is missing. */
+ kind?: EmptyKind
+ /** Next step, e.g. a "Clear filters" button — mirrors <EmptyState>. */
+ action?: React.ReactNode
  className?: string
 }
 
@@ -93,24 +98,31 @@ interface TableEmptyRowProps {
  */
 export function TableEmptyRow({
  colSpan,
- title = 'Nothing to show yet',
+ title,
  description,
  icon,
+ kind = 'default',
+ action,
  className,
 }: TableEmptyRowProps) {
+ const Icon = KIND_ICON[kind]
+ // Preserve the historical table headline for the default kind; a named
+ // reason (search/permission/offline/…) keeps its EmptyState wording.
+ const heading = title ?? (kind === 'default' ? 'Nothing to show yet' : KIND_TITLE[kind])
  return (
  <tr>
  <td colSpan={colSpan} className={cn('px-4 py-10 text-center', className)}>
- <div className="flex flex-col items-center justify-center">
+ <div role="status" className="flex flex-col items-center justify-center">
  <div className="mb-2.5 flex size-9 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-faint)]">
- {icon ?? <Inbox className="size-[18px]" aria-hidden />}
+ {icon ?? <Icon className="size-[18px]" aria-hidden />}
  </div>
- <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">{title}</p>
+ <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">{heading}</p>
  {description && (
  <p className="mt-1 max-w-sm text-[12.5px] leading-[1.55] text-[var(--text-muted)]">
  {description}
  </p>
  )}
+ {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
  </div>
  </td>
  </tr>

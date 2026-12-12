@@ -189,7 +189,7 @@ export default function CreateGatePassPage() {
  }
 
  // Quotation item names for autocomplete & custom detection
- const quotationItemList = selectedQuotation?.line_items ?? []
+ const quotationItemList = useMemo(() => selectedQuotation?.line_items ?? [], [selectedQuotation])
 
  const quotationItemOptions = useMemo(() => toQuotationOptions(quotationItemList), [quotationItemList])
 

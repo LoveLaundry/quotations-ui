@@ -18,7 +18,7 @@ import { useDeliveries, useUpdateDeliveryDate } from '../hooks/useDeliveries'
 import { useAdjustGatePass, useGatePasses, useUpdateGatePassDate } from '../hooks/useGatePasses'
 import { useQuotations } from '../hooks/useQuotations'
 import { billKeys, useUnbilledGatePasses } from '../hooks/useBills'
-import { billService } from '../services/bill.service'
+import { billService, isQueuedBillResponse } from '../services/bill.service'
 import { MonthlyOperationsReport, type MonthlyReportSection } from '../components/monthly-operations-report'
 import { deliveries as deliveriesApi, type PendingGatePass } from '../services/delivery.service'
 import {
@@ -44,6 +44,7 @@ import {
  Textarea,
 } from '../../../components/ui'
 import { cn } from '../../../lib/utils'
+import { formatISODate, getDateParts } from '../../../lib/time'
 import { PrintTarget } from '../../../components/ui/print-target'
 import { usePrintPrefixChoice } from '../../../lib/use-print-prefix-choice'
 import {
@@ -94,6 +95,13 @@ const formatAmount = (value: number) =>
  }).format(value)
 
 const formatQuantity = (value: number) => new Intl.NumberFormat('en-LK').format(value)
+
+function receivingDateISO(value?: string | null): string | null {
+ if (!value) return null
+ const time = new Date(value).getTime()
+ if (Number.isNaN(time)) return null
+ return formatISODate(getDateParts(time))
+}
 
 interface QuantityPriceSummary {
  totalQty: number
@@ -1099,6 +1107,11 @@ export default function MonthlyOperationsPage() {
  [kind, hotel, year, month, quotationId],
  )
 
+ useEffect(() => {
+ setInvoiceDays([])
+ setInvoiceDialogOpen(false)
+ }, [kind, hotel, year, month])
+
  const { data, isLoading, isFetching, isError, error, refetch } = useMonthlyMatrix(params)
  const { data: quotations = [] } = useQuotations()
  const {
@@ -1177,17 +1190,30 @@ export default function MonthlyOperationsPage() {
  return monthlyUnbilledGatePasses.filter((gatePass) => selectedGatePassIds.has(gatePass.id))
  }, [invoiceDays, data, monthlyUnbilledGatePasses])
 
+ useEffect(() => {
+ setInvoiceDays((prev) => {
+ const invoiceableDays = new Set(unbilledByDay.keys())
+ const next = prev.filter((day) => invoiceableDays.has(day))
+ return next.length === prev.length ? prev : next
+ })
+ }, [unbilledByDay])
+
  const toggleInvoiceDay = (day: number) => {
  setInvoiceDays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]))
  }
 
- const openInvoicePage = (billIds: string[]) => {
- const dateFrom = `${year}-${String(month).padStart(2, '0')}-01`
- const dateTo = `${year}-${String(month).padStart(2, '0')}-${String(new Date(year, month, 0).getDate()).padStart(2, '0')}`
+ const openInvoicePage = (billIds: string[], receivingDates: Array<string | null | undefined> = []) => {
+ const monthNumber = String(month).padStart(2, '0')
+ const fallbackFrom = `${year}-${monthNumber}-01`
+ const fallbackTo = `${year}-${monthNumber}-${String(new Date(year, month, 0).getDate()).padStart(2, '0')}`
+ const invoiceDates = receivingDates
+ .map(receivingDateISO)
+ .filter((date): date is string => Boolean(date))
+ .sort()
  const search = new URLSearchParams({
  client_name: hotel ?? '',
- date_from: dateFrom,
- date_to: dateTo,
+ date_from: invoiceDates[0] ?? fallbackFrom,
+ date_to: invoiceDates[invoiceDates.length - 1] ?? fallbackTo,
  bill_ids: billIds.join(','),
  })
  navigate(`/invoices/new?${search.toString()}`)
@@ -1199,6 +1225,8 @@ export default function MonthlyOperationsPage() {
  setInvoiceCreating(true)
  setInvoiceDialogOpen(false)
  const createdBillIds: string[] = []
+ const createdReceivingDates: string[] = []
+ let queuedBillCount = 0
  const monthLabel = `${MONTH_NAMES[month - 1]} ${year}`
 
  try {
@@ -1215,16 +1243,25 @@ export default function MonthlyOperationsPage() {
  items: [],
  notes: `Monthly receiving invoice · ${monthLabel}`,
  })
+ if (isQueuedBillResponse(bill)) {
+ queuedBillCount += 1
+ continue
+ }
+ if (!bill.id) throw new Error('Bill creation returned no bill id')
  createdBillIds.push(bill.id)
+ createdReceivingDates.push(gatePass.receiving_date)
  }
  } catch (cause) {
  await queryClient.invalidateQueries({ queryKey: billKeys.all })
  const message = cause instanceof Error ? cause.message : 'Unknown billing error'
+ const queuedNote = queuedBillCount > 0 ? ` ${queuedBillCount} bill(s) were queued for sync.` : ''
  if (createdBillIds.length > 0) {
  toast.error(
- `Created ${createdBillIds.length} of ${selectedUnbilledGatePasses.length} bills. Opening an invoice for the completed bills. ${message}`,
+ `Created ${createdBillIds.length} of ${selectedUnbilledGatePasses.length} bills.${queuedNote} Opening an invoice for the completed bills. ${message}`,
  )
- openInvoicePage(createdBillIds)
+ openInvoicePage(createdBillIds, createdReceivingDates)
+ } else if (queuedBillCount > 0) {
+ toast.warning(`${queuedBillCount} monthly bill(s) were queued for sync. ${message}`)
  } else {
  toast.error(`Could not create the monthly invoice: ${message}`)
  }
@@ -1233,8 +1270,21 @@ export default function MonthlyOperationsPage() {
  }
 
  await queryClient.invalidateQueries({ queryKey: billKeys.all })
+ if (queuedBillCount > 0) {
+ if (createdBillIds.length > 0) {
+ toast.warning(
+ `${queuedBillCount} monthly bill(s) were queued for sync. Opening an invoice for the ${createdBillIds.length} created bill(s).`,
+ )
+ openInvoicePage(createdBillIds, createdReceivingDates)
+ } else {
+ toast.warning(`${queuedBillCount} monthly bill(s) were queued for sync. The invoice will be available after they sync.`)
+ }
+ setInvoiceCreating(false)
+ return
+ }
+
  toast.success(`Created monthly invoice from ${createdBillIds.length} received gate pass(es)`)
- openInvoicePage(createdBillIds)
+ openInvoicePage(createdBillIds, createdReceivingDates)
  setInvoiceCreating(false)
  }
 
@@ -1292,20 +1342,24 @@ export default function MonthlyOperationsPage() {
  <Receipt /> Create invoice ({monthlyUnbilledGatePasses.length})
  </Button>
  )}
+ {kind === 'receiving' && (
  <Button
  variant="primary"
  size="sm"
- disabled={invoiceDays.length === 0}
+ disabled={selectedUnbilledGatePasses.length === 0}
  loading={invoiceCreating}
  title={
  invoiceDays.length === 0
  ? 'Select confirmed dates in the monthly table first'
- : `Create a consolidated invoice from the selected dates`
+ : selectedUnbilledGatePasses.length === 0
+ ? 'The selected dates have no unbilled received quantities'
+ : `Create a consolidated invoice from ${selectedUnbilledGatePasses.length} received gate pass(es)`
  }
  onClick={() => void createMonthlyInvoice()}
  >
  <Receipt /> Create invoice from selected dates
  </Button>
+ )}
  <Button variant="secondary" size="sm" onClick={() => void refetch()} loading={isFetching}>
  <RefreshCw /> Refresh
  </Button>
