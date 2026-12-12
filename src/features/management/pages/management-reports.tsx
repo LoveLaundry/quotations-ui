@@ -8,8 +8,10 @@ import { currentMonth, currentYear, todayISO } from '../../../lib/time'
 import { useQuotations } from '../../quotations/hooks/useQuotations'
 import { reports as operationsReports } from '../../quotations/services/reports.service'
 import { toast } from 'sonner'
-import * as XLSX from 'xlsx'
+// xlsx is imported lazily inside exportLinenExcel so the ~1 MB library only
+// downloads when the user actually exports a spreadsheet.
 import { useAuth } from '../../../context/AuthContext'
+import { ChartFrame } from '../../../components/ui/chart-frame'
 
 const COLORS = ['var(--danger-text)', 'var(--brand-text)', 'var(--success-text)', 'var(--danger-text)', 'var(--brand-text)', 'var(--danger-text)', 'var(--success-text)', 'var(--danger-text)']
 const LIST_LIMIT = 500
@@ -317,8 +319,9 @@ export default function ManagementReports() {
  }
  }
 
- const exportLinenExcel = () => {
+ const exportLinenExcel = async () => {
  if (!masterReportData) return
+ const XLSX = await import('xlsx')
  const workbook = XLSX.utils.book_new()
  const dailyRows = (masterReportData.daily_details || []).flatMap((day: any) => day.items.map((item: any) => ({
  Date: day.date,
@@ -514,7 +517,7 @@ export default function ManagementReports() {
  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
  <div className="bg-[var(--surface)] rounded-xl border p-5">
  <h3 className="font-semibold mb-3">Revenue by Customer</h3>
- <ResponsiveContainer width="100%" height={300}>
+ <ChartFrame label="Revenue by customer"><ResponsiveContainer width="100%" height={300}>
  <BarChart data={plData.revenue_by_customer || []} layout="vertical">
  <CartesianGrid strokeDasharray="3 3" />
  <XAxis type="number" />
@@ -522,12 +525,12 @@ export default function ManagementReports() {
  <Tooltip formatter={(v: number) => `LKR ${v.toLocaleString()}`} />
  <Bar dataKey="value" fill="var(--success-text)" />
  </BarChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  </div>
 
  <div className="bg-[var(--surface)] rounded-xl border p-5">
  <h3 className="font-semibold mb-3">Revenue by Category</h3>
- <ResponsiveContainer width="100%" height={300}>
+ <ChartFrame label="Revenue by category"><ResponsiveContainer width="100%" height={300}>
  <PieChart>
  <Pie data={plData.revenue_by_category || []} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label>
  {(plData.revenue_by_category || []).map((_: any, i: number) => (
@@ -537,7 +540,7 @@ export default function ManagementReports() {
  <Tooltip formatter={(v: number) => `LKR ${v.toLocaleString()}`} />
  <Legend />
  </PieChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  </div>
  </div>
 
@@ -686,7 +689,7 @@ export default function ManagementReports() {
  <Save size={15} />{editingSavedReportId ? 'Update saved report' : 'Save report'}
  </button>
  <button type="button" onClick={() => window.print()} disabled={!masterReportData} title="Print or save as PDF" className="inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-sm disabled:opacity-50"><Printer size={15} />PDF</button>
- <button type="button" onClick={exportLinenExcel} disabled={!masterReportData} className="inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-sm disabled:opacity-50"><FileSpreadsheet size={15} />Excel</button>
+ <button type="button" onClick={() => void exportLinenExcel()} disabled={!masterReportData} className="inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-sm disabled:opacity-50"><FileSpreadsheet size={15} />Excel</button>
  {editingSavedReportId && <button type="button" title="Stop editing this saved report" onClick={() => setEditingSavedReportId(null)} className="inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-sm"><X size={15} />Cancel edit</button>}
  </div>
 
@@ -727,7 +730,7 @@ export default function ManagementReports() {
  <p className="text-xs text-[var(--text-muted)]">Quotation-priced value of confirmed items received each day.</p>
  </div>
  <div className="h-65 min-w-0">
- <ResponsiveContainer width="100%" height="100%">
+ <ChartFrame label="Income by receiving day"><ResponsiveContainer width="100%" height="100%">
  <BarChart data={receivingIncomeByDay} margin={{ top: 8, right: 12, left: 8, bottom: 4 }}>
  <CartesianGrid strokeDasharray="3 3" vertical={false} />
  <XAxis dataKey="date" minTickGap={24} tick={{ fontSize: 11 }} />
@@ -735,7 +738,7 @@ export default function ManagementReports() {
  <Tooltip formatter={(value: number) => [fmtMoney(value), 'Receiving income']} />
  <Bar dataKey="income" name="Receiving income" fill="var(--success-text)" radius={[3, 3, 0, 0]} maxBarSize={28} />
  </BarChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  </div>
  </section>
  <section className="min-w-0 rounded-xl border bg-white p-4">
@@ -745,7 +748,7 @@ export default function ManagementReports() {
  </div>
  {expenseMix.length ? (
  <div className="h-65 min-w-0">
- <ResponsiveContainer width="100%" height="100%">
+ <ChartFrame label="Expense mix"><ResponsiveContainer width="100%" height="100%">
  <PieChart>
  <Pie data={expenseMix} dataKey="value" nameKey="name" innerRadius={54} outerRadius={88} paddingAngle={3}>
  {expenseMix.map(entry => <Cell key={entry.name} fill={entry.color} />)}
@@ -753,7 +756,7 @@ export default function ManagementReports() {
  <Tooltip formatter={(value: number) => fmtMoney(value)} />
  <Legend verticalAlign="bottom" height={32} />
  </PieChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  </div>
  ) : <p className="py-12 text-center text-sm text-[var(--text-muted)]">No expenses recorded for this period.</p>}
  </section>

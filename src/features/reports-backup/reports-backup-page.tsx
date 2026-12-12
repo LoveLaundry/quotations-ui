@@ -22,8 +22,8 @@ import { Button } from '../../components/ui/button'
 import { collectDaySnapshot, REPORT_SOURCES } from './collect-snapshot'
 import { collectMonthSnapshot } from './collect-month-snapshot'
 import { buildVerifiedJsonBackup, supportsGzip } from './json-backup'
-import { generateReportPdf } from './pdf-report'
-import { generateMonthReportPdf } from './pdf-month-report'
+// pdfmake + vfs_fonts (~2 MB) are imported lazily inside runExport so they
+// only download when the user actually exports a PDF.
 import {
  checkExisting,
  checkExistingMonth,
@@ -197,8 +197,8 @@ export default function ReportsBackupPage() {
  if (mode === 'pdf' || mode === 'both') {
  appendLog('Building PDF (pdfmake)…')
  pdfBlob = isMonth
- ? await generateMonthReportPdf(snapshot as MonthlyReportSnapshot)
- : await generateReportPdf(snapshot as DailyReportSnapshot)
+ ? await (await import('./pdf-month-report')).generateMonthReportPdf(snapshot as MonthlyReportSnapshot)
+ : await (await import('./pdf-report')).generateReportPdf(snapshot as DailyReportSnapshot)
  appendLog(`PDF ready: ${fmtBytes(pdfBlob.size)}`)
  files.push({ name: `${filePrefix}.pdf`, size: pdfBlob.size, overwritten: false })
  modesUsed.push('pdf')

@@ -27,6 +27,7 @@ import { useDashboardOverview, type DashboardOverviewData, type DashboardPeriod 
 import { reports } from '../services/reports.service'
 import { BalancesPopup } from '../components/balances-popup'
 import { toast } from 'sonner'
+import { ChartFrame } from '../../../components/ui/chart-frame'
 
 const TOOLTIP_STYLE = {
  borderRadius: 'var(--radius-md)',
@@ -123,7 +124,7 @@ function ChartsRow({ data }: { data: DashboardOverviewData }) {
  {series.length === 0 ? (
  <div className="flex items-center justify-center h-full text-[13px]" style={{ color: 'var(--text-muted)' }}>No data for this period</div>
  ) : (
- <ResponsiveContainer width="100%" height="100%">
+ <ChartFrame label="Revenue versus collection"><ResponsiveContainer width="100%" height="100%">
  <AreaChart data={series}>
  <defs>
  <linearGradient id="gradRevenue" x1="0" y1="0" x2="0" y2="1">
@@ -158,7 +159,7 @@ function ChartsRow({ data }: { data: DashboardOverviewData }) {
  <Area type="monotone" dataKey="collected" stroke="var(--success-text)" fill="url(#gradCollected)" strokeWidth={2} name="Collected" />
  <Legend wrapperStyle={{ fontSize: 11.5, color: 'var(--text-muted)' }} iconType="plainline" />
  </AreaChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  )}
  </CardContent>
  </Card>
@@ -936,7 +937,7 @@ function YearlyTrendChart({ data }: { data: DashboardOverviewData }) {
  {trend.length === 0 ? (
  <div className="flex items-center justify-center h-full text-[13px]" style={{ color: 'var(--text-muted)' }}>No data yet</div>
  ) : (
- <ResponsiveContainer width="100%" height="100%">
+ <ChartFrame label="Yearly revenue trend"><ResponsiveContainer width="100%" height="100%">
  <ComposedChart data={trend}>
  <defs>
  <linearGradient id="gradYearRevenue" x1="0" y1="0" x2="0" y2="1">
@@ -960,7 +961,7 @@ function YearlyTrendChart({ data }: { data: DashboardOverviewData }) {
  <Bar dataKey="bills" fill="var(--border-2)" radius={[6, 6, 0, 0]} name="Bills" barSize={16} />
  <Legend wrapperStyle={{ fontSize: 11.5, color: 'var(--text-muted)' }} iconType="plainline" />
  </ComposedChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  )}
  </CardContent>
  </Card>

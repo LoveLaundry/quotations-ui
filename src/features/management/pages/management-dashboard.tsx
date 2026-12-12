@@ -8,6 +8,7 @@ import { PageHeader } from '../../../components/ui/page-header'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
 import { LoadingSpinner } from '../../../components/ui/loading-spinner'
 import { usePermissions } from '../../../hooks/usePermissions'
+import { ChartFrame } from '../../../components/ui/chart-frame'
 
 /**
  * All eight targets are admin-only routes. A STAFF session may open this
@@ -86,7 +87,7 @@ export default function ManagementDashboard() {
  <div className="motion-stagger grid grid-cols-1 lg:grid-cols-2 gap-6">
  <div className="bg-[var(--surface)] rounded-xl border p-5">
  <h3 className="font-semibold mb-4">Revenue & Expenses (6 Months)</h3>
- <ResponsiveContainer width="100%" height={300}>
+ <ChartFrame label="Revenue and expenses for the last six months"><ResponsiveContainer width="100%" height={300}>
  <BarChart data={d.monthly_revenue || []}>
  <CartesianGrid strokeDasharray="3 3" />
  <XAxis dataKey="month" />
@@ -96,12 +97,12 @@ export default function ManagementDashboard() {
  <Bar dataKey="revenue" fill="var(--success-text)" name="Revenue" />
  <Bar dataKey="expenses" fill="var(--danger-text)" name="Expenses" />
  </BarChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  </div>
 
  <div className="bg-[var(--surface)] rounded-xl border p-5">
  <h3 className="font-semibold mb-4">Profit Trend</h3>
- <ResponsiveContainer width="100%" height={300}>
+ <ChartFrame label="Monthly profit trend"><ResponsiveContainer width="100%" height={300}>
  <LineChart data={d.monthly_profit || []}>
  <CartesianGrid strokeDasharray="3 3" />
  <XAxis dataKey="month" />
@@ -109,7 +110,7 @@ export default function ManagementDashboard() {
  <Tooltip formatter={(v: number) => `LKR ${v.toLocaleString()}`} />
  <Line type="monotone" dataKey="profit" stroke="var(--brand-text)" strokeWidth={2} />
  </LineChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  </div>
  </div>
 

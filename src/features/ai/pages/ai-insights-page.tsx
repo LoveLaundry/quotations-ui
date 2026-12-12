@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts'
 import { loveAi } from '../api/ai-api'
+import { ChartFrame } from '../../../components/ui/chart-frame'
 
 const fmt = (n: number) => `LKR ${(n || 0).toLocaleString('en-LK', { maximumFractionDigits: 0 })}`
 const fmtShort = (n: number) =>
@@ -55,7 +56,7 @@ function ForecastChart({ title, series, forecast, color, formatter = fmt }: {
  {Math.abs(forecast.growth_pct ?? 0).toFixed(1)}% / mo
  </span>
  </div>
- <ResponsiveContainer width="100%" height={280}>
+ <ChartFrame label="Insight trend"><ResponsiveContainer width="100%" height={280}>
  <LineChart data={data}>
  <CartesianGrid strokeDasharray="3 3" />
  <XAxis dataKey="month" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
@@ -65,7 +66,7 @@ function ForecastChart({ title, series, forecast, color, formatter = fmt }: {
  <Line type="monotone" dataKey="historical" name="History" stroke={color} strokeWidth={2.5} dot={false} />
  <Line type="monotone" dataKey="forecasted" name="Forecast" stroke="var(--text-faint)" strokeWidth={2} strokeDasharray="5 4" dot={false} />
  </LineChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  <p className="text-xs text-[var(--text-faint)] mt-2">
  Projected next 3 months: {(forecast.forecast || []).map(f => fmt(Math.round(f))).join(' · ')}
  </p>

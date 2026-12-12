@@ -3768,3 +3768,26 @@ body,
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
+
+/* ── Mobile touch targets ────────────────────────────────────────────────
+   The dense desktop sizing (h-7/h-8 buttons, size-10 icons) is too small for
+   touch at phone/tablet widths. Floor every interactive element at 44px. */
+@media (max-width: 768px) {
+  .app-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  button:not(.app-button),
+  [role='button']:not(.app-button),
+  select {
+    min-height: 44px;
+  }
+  /* Inline text links keep their layout but gain a real hit area. */
+  a.login-story-form-link,
+  .guest-shop a,
+  .linen-track a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

@@ -22,6 +22,7 @@ import { invalidateResource } from '../../../cache/invalidation'
 import { useAuth } from '../../../context/AuthContext'
 import { formatTimestamp, fromSriLankaDateTimeInput, toSriLankaDateTimeInput } from '../../../lib/time'
 import { Portal } from '../../../components/ui/portal'
+import { ChartFrame } from '../../../components/ui/chart-frame'
 
 // Order follows JS Date.getDay(): 0=Sunday ... 6=Saturday.
 const DOW_LABELS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -878,7 +879,7 @@ export default function CompanySettingsPage() {
  <p className="py-8 text-sm text-[var(--text-muted)]">Add meter readings to see the chart.</p>
  ) : (
  <div className="h-72 mt-3">
- <ResponsiveContainer width="100%" height="100%">
+ <ChartFrame label="Meter readings over time"><ResponsiveContainer width="100%" height="100%">
  <LineChart data={readingChartData}>
  <CartesianGrid strokeDasharray="3 3" />
  <XAxis
@@ -906,7 +907,7 @@ export default function CompanySettingsPage() {
  <Line type="monotone" dataKey="meter_1" name="meter_1" stroke="var(--brand-text)" connectNulls dot />
  <Line type="monotone" dataKey="meter_2" name="meter_2" stroke="var(--danger-text)" connectNulls dot />
  </LineChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  </div>
  )}
  </div>
@@ -931,7 +932,7 @@ export default function CompanySettingsPage() {
  </p>
  ) : (
  <div className="h-72 mt-3">
- <ResponsiveContainer width="100%" height="100%">
+ <ChartFrame label="Monthly electricity cost"><ResponsiveContainer width="100%" height="100%">
  <BarChart data={costChartData}>
  <CartesianGrid strokeDasharray="3 3" />
  <XAxis dataKey="period" />
@@ -961,7 +962,7 @@ export default function CompanySettingsPage() {
  ))}
  </Bar>
  </BarChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  </div>
  )}
  </div>
@@ -1230,7 +1231,7 @@ export default function CompanySettingsPage() {
  </div>
  </div>
  <div className="h-72">
- <ResponsiveContainer width="100%" height="100%">
+ <ChartFrame label="Meter projection"><ResponsiveContainer width="100%" height="100%">
  <ComposedChart data={projChartData}>
  <CartesianGrid strokeDasharray="3 3" />
  <XAxis dataKey="date" minTickGap={28} tick={{ fontSize: 11 }} />
@@ -1266,7 +1267,7 @@ export default function CompanySettingsPage() {
  strokeDasharray="2 3"
  />
  </ComposedChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  </div>
  <p className="text-xs text-[var(--text-muted)] mt-2">
  Solid bars are measured days, faded bars the forecast. The dashed line is the fitted usage trend;
@@ -1354,7 +1355,7 @@ export default function CompanySettingsPage() {
  Bars are kWh per day; the analytical lines are the 7-day trailing averages of each meter (and the combined total).
  </p>
  <div className="h-80 mt-3">
- <ResponsiveContainer width="100%" height="100%">
+ <ChartFrame label="Daily usage with seven-day trend"><ResponsiveContainer width="100%" height="100%">
  <ComposedChart data={usageRows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
  <CartesianGrid strokeDasharray="3 3" />
  <XAxis dataKey="date" minTickGap={24} />
@@ -1372,7 +1373,7 @@ export default function CompanySettingsPage() {
  <Line type="monotone" dataKey="meter_2_ma7" name={`${usageMeters?.meter_2?.name || form.electricity_meter_2_name} · 7-day avg`} stroke="var(--danger-text)" strokeWidth={2} dot={false} />
  <Line type="monotone" dataKey="combined_ma7" name="Combined · 7-day avg" stroke="var(--success-text)" strokeWidth={2} dot={false} />
  </ComposedChart>
- </ResponsiveContainer>
+ </ResponsiveContainer></ChartFrame>
  </div>
  </div>
 
