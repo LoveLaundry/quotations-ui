@@ -4,7 +4,7 @@ import {
  employeesApi,
  salaryApi,
  mgmtApi,
-} from '../management/api/management-api'
+} from '../management/api/mgmt-api'
 import billsApi from '../../api/bills-api'
 import {
  arrayRows,
@@ -491,7 +491,7 @@ export async function collectMonthSnapshot(period: string): Promise<MonthlyRepor
  generated_at: new Date().toISOString(),
  generator: 'Lovelaundry Manager (quotations-ui)',
  api_bases: {
- mgmt_api: import.meta.env.VITE_MGMT_API_URL ?? '/api/management',
+ mgmt_api: import.meta.env.VITE_MGMT_API_URL ?? '/api/mgmt',
  bills_api: import.meta.env.VITE_BILLS_API_URL ?? '/api/bills',
  },
  },

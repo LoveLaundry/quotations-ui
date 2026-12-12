@@ -10,7 +10,7 @@ export interface Paginated<T> {
  offset: number
 }
 
-export const mgmtApi = createApiClient(import.meta.env.VITE_MGMT_API_URL ?? '/api/management', {
+export const mgmtApi = createApiClient(import.meta.env.VITE_MGMT_API_URL ?? '/api/mgmt', {
  getToken: getActiveToken,
  // Session expiry is handled inside attachResponseInterceptor.
  onUnauthorized: () => {},

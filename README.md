@@ -15,7 +15,7 @@ npm run dev
 
 Copy `.env.example` to `.env` and fill in the values (the AI service URL is
 required for the AI features). The default API bases are same-origin
-(`/api`, `/api/bills`, `/api/user`, `/api/workers`, `/api/management`).
+(`/api`, `/api/bills`, `/api/user`, `/api/workers`, `/api/mgmt`).
 
 ## Tests
 
