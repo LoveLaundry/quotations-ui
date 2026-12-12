@@ -282,7 +282,13 @@ function moneySection(data: DailyRecordsResponse, mgmtDaily: MgmtDailySummary | 
       line('Other Income', inc.other_income),
       line('TOTAL INCOME', inc.total_income, true),
       { text: 'Less: Total Expenses', fontSize: 7.5, color: INK, margin: [0, 4, 0, 0] },
-      { text: `NET ${net >= 0 ? 'PROFIT' : '(LOSS)'}`, bold: true, fontSize: 9, color: INK, margin: [0, 2, 0, 0] },
+      {
+        columns: [
+          { width: '*', text: `NET ${net >= 0 ? 'PROFIT' : 'LOSS'}`, bold: true, fontSize: 9, color: INK },
+          { width: 'auto', text: fmtMoney(Math.abs(net)), bold: true, fontSize: 9, color: net >= 0 ? '#047857' : '#b91c1c', alignment: 'right' },
+        ],
+        margin: [0, 2, 0, 0],
+      },
     ],
   }
   const right = {

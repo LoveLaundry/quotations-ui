@@ -947,6 +947,18 @@
 /* Numeric alignment for money and quantity columns. */
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* Long unbroken values (IDs, tracking numbers, URLs, emails) wrap inside a
+   ledger cell rather than forcing the column — or the whole sheet — wider.
+   `break-word` only engages when the token cannot fit, so ordinary prose is
+   untouched. */
+.ledger tbody td { overflow-wrap: break-word; }
+.ledger tbody td.num, .ledger thead th.num { overflow-wrap: normal; }
+
+/* A grid or flex child defaults to min-width:auto, which lets one wide
+   descendant push the whole page past the viewport. Zeroing the floor on the
+   canvas's direct children keeps every page inside its measure. */
+.app-canvas > *, .route-enter > * { min-width: 0; }
+
 /* Label / value pair used across detail screens. */
 .kv { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 6px 16px; }
 .kv dt { color: var(--text-muted); font-size: 12.5px; }
