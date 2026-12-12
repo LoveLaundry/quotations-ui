@@ -571,7 +571,7 @@
   .login-story-form-link {
     display: inline-flex;
     align-items: center;
-    min-height: 2.5rem;
+    min-height: 44px;
     color: var(--brand-text);
     font-size: 0.85rem;
     font-weight: 650;

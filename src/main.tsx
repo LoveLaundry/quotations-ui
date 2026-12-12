@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import './ll-design-tokens.css'
+import './ll-ui/tokens.css'
 import './surface-polish.css'
 import './layout-polish.css'
 import './features/pos/pos.css'

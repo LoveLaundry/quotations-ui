@@ -1114,16 +1114,16 @@
 /* Comfortable touch targets on pointer-coarse devices. */
 @media (pointer: coarse) {
   :where(button, a, [role='button'], input[type='checkbox'], input[type='radio']) {
-    min-height: 40px;
+    min-height: 44px;
   }
   /* A control whose only content is a glyph has no intrinsic width, so the
      width floor is unconditional. Labelled controls keep their measured size
      because a long label already supplies the hit area. */
   :where(button, [role='button']) {
-    min-width: 40px;
+    min-width: 44px;
   }
   :where(button[aria-label], a[aria-label], [role='button'][aria-label]) {
-    min-width: 40px;
+    min-width: 44px;
   }
   /* Inputs and selects keep their own height so dense grids stay dense. */
   :where(input:not([type='checkbox']):not([type='radio']), select, textarea) {
@@ -2655,12 +2655,18 @@ button:not(:disabled):active,
 /* 10.5 · Phone-width touch targets. The pointer-coarse floor above covers real
    devices; this viewport-based floor keeps the same hit areas in emulators and
    desktop narrow windows. */
-@media (max-width: 767px) {
+@media (max-width: 1023.98px) {
   :root body :where(button, a, [role='button']):not(.sr-only):not(.sr-only *) {
-    min-height: 40px;
+    min-height: 44px;
   }
   :root body :where(button, [role='button']):not(.sr-only):not(.sr-only *) {
-    min-width: 40px;
+    min-width: 44px;
+  }
+  /* layout-polish zeroes min-width on every .flex/.grid child (ID specificity);
+     re-assert the touch floor on interactive ones so icon buttons keep a 44px
+     hit area on phones and tablets. */
+  #main-content :is(.flex, .grid):is(button, a, [role='button']) {
+    min-width: 44px;
   }
 }
 
@@ -3767,27 +3773,4 @@ body,
 .about-page :where(a, button, summary, [tabindex], input, select, textarea):focus-visible {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
-}
-
-/* ── Mobile touch targets ────────────────────────────────────────────────
-   The dense desktop sizing (h-7/h-8 buttons, size-10 icons) is too small for
-   touch at phone/tablet widths. Floor every interactive element at 44px. */
-@media (max-width: 768px) {
-  .app-button {
-    min-height: 44px;
-    min-width: 44px;
-  }
-  button:not(.app-button),
-  [role='button']:not(.app-button),
-  select {
-    min-height: 44px;
-  }
-  /* Inline text links keep their layout but gain a real hit area. */
-  a.login-story-form-link,
-  .guest-shop a,
-  .linen-track a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
 }

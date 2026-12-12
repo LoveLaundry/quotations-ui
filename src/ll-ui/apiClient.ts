@@ -41,6 +41,12 @@ export interface ApiClientOptions {
   makeIdempotencyKey?: () => string
   /** Extra request config (timeout, headers). */
   config?: AxiosRequestConfig
+  /**
+   * Send cookies cross-origin (needed when the session lives in an httpOnly
+   * cookie, e.g. the hotel/shop portals). Default false — Bearer-token apps
+   * should leave it off.
+   */
+  withCredentials?: boolean
 }
 
 const WRITE_KEY_TTL_MS = 60_000
@@ -92,6 +98,7 @@ export function createApiClient(baseURL: string, options: ApiClientOptions): Axi
     baseURL,
     timeout: 15000,
     headers: { 'Content-Type': 'application/json' },
+    withCredentials: options.withCredentials ?? false,
     ...(options.config ?? {}),
   })
   const makeKey = options.makeIdempotencyKey ?? defaultKey
