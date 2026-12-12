@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui
 import { Button } from '../../../components/ui/button'
 import { Badge } from '../../../components/ui/badge'
 import { useCreateBill } from '../hooks/useBills'
+import { isQueuedBillResponse } from '../services/bill.service'
 import type { Quotation } from '../../../types/quotation'
 
 interface BillBuilderProps {
@@ -100,6 +101,7 @@ export function BillBuilder({ quotation }: BillBuilderProps) {
  },
  {
  onSuccess: bill => {
+ if (isQueuedBillResponse(bill)) return
  navigate(`/bills/${bill.id}`)
  },
  },
