@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useRef, type CSSProperties } from 're
 import { QRCodeSVG } from 'qrcode.react'
 import JsBarcode from 'jsbarcode'
 import { useGenerateTags } from '../hooks/useLinen'
-import { isQueuedTagResponse } from '../services/linen.service'
+import { isQueuedTagResponse, linenService } from '../services/linen.service'
+import { listAll as listOutbox, subscribeOutbox } from '../../../cache/outbox'
 import { useTagPrintOptions } from '../hooks/useTagPrintOptions'
 import { checkLetters } from '../lib/linen-code'
 import {
@@ -34,6 +35,23 @@ interface TagItem {
  category: string
  item_type: string
  client_name: string
+}
+
+interface PendingBatch {
+ hotelName: string
+ /** Item + hotel code prefix shared by every tag in the batch. */
+ codePrefix: string
+ quantity: number
+ outboxId: number
+}
+
+function tagItemsFromLinens(items: TagItem[]): TagItem[] {
+ return items.map(i => ({
+  linen_id: i.linen_id,
+  category: i.category,
+  item_type: i.item_type,
+  client_name: i.client_name,
+ }))
 }
 
 /** Mirrors `item_code()` in bill-service so the preview matches printed tags. */
@@ -158,6 +176,10 @@ export default function LinenTagGenerator() {
  const [quantity, setQuantity] = useState(10)
  const [startNumber, setStartNumber] = useState(1)
  const [generatedTags, setGeneratedTags] = useState<TagItem[]>([])
+ // A queued generate-tags write has no server response to preview. Keep the
+ // batch description so the preview can reconcile from the server once the
+ // outbox row syncs instead of staying empty forever.
+ const [pendingBatch, setPendingBatch] = useState<PendingBatch | null>(null)
  const generateMutation = useGenerateTags()
 
  const [printOpen, setPrintOpen] = useState(false)
@@ -180,13 +202,17 @@ export default function LinenTagGenerator() {
  },
  {
  onSuccess: (data) => {
- if (isQueuedTagResponse(data)) return
- setGeneratedTags(data.items.map(i => ({
- linen_id: i.linen_id,
- category: i.category,
- item_type: i.item_type,
- client_name: i.client_name,
- })))
+ if (isQueuedTagResponse(data)) {
+ setPendingBatch({
+  hotelName: selectedHotel.name,
+  codePrefix: `${ITEM_CODE_BY_CATEGORY[category] || 'OT'}${hotelCode}-`,
+  quantity,
+  outboxId: data.outbox_id,
+ })
+ return
+ }
+ setPendingBatch(null)
+ setGeneratedTags(tagItemsFromLinens(data.items))
  },
  },
  )
@@ -229,6 +255,41 @@ export default function LinenTagGenerator() {
  })
  return () => { active = false }
  }, [])
+
+ // While a batch is queued, wait for its outbox row to sync and then load
+ // the created tags from the server. The response may also have been lost
+ // after the server already created them, so this runs on every outbox change.
+ useEffect(() => {
+ if (!pendingBatch) return
+ let active = true
+ const check = async () => {
+ if (!active) return
+ const rows = await listOutbox().catch(() => [])
+ if (!active || rows.some(row => row.id === pendingBatch.outboxId)) return
+ try {
+ const page = await linenService.listLinens({
+  client_name: pendingBatch.hotelName,
+  sort_by: 'created_at',
+  sort_order: 'desc',
+  limit: 500,
+ })
+ if (!active) return
+ const matching = page.items
+  .filter(item => item.linen_id.startsWith(pendingBatch.codePrefix))
+  .slice(0, pendingBatch.quantity)
+ if (matching.length) setGeneratedTags(tagItemsFromLinens(matching))
+ setPendingBatch(null)
+ } catch {
+ // Keep the notice; the next outbox change retries.
+ }
+ }
+ void check()
+ const unsubscribe = subscribeOutbox(() => void check())
+ return () => {
+ active = false
+ unsubscribe()
+ }
+ }, [pendingBatch])
 
  const selectedHotel = hotels.find(hotel => entityId(hotel) === selectedHotelId)
  const hotelCode = selectedHotel?.hotel_code?.trim().toUpperCase() || ''
@@ -340,6 +401,16 @@ export default function LinenTagGenerator() {
  {generatedTags.map(tag => <TagCard key={tag.linen_id} tag={tag} options={printOptions} />)}
  </div>
  </div>
+ ) : pendingBatch ? (
+ <Card className="border border-[var(--border)] shadow-sm">
+ <CardContent className="p-6 text-center">
+ <Printer size={40} className="mx-auto mb-3 text-[var(--text-muted)] opacity-30" />
+ <p className="text-sm text-[var(--text-muted)]">
+ {pendingBatch.quantity} tag{pendingBatch.quantity === 1 ? '' : 's'} saved on this device, waiting for the server.
+ They appear here automatically once synced.
+ </p>
+ </CardContent>
+ </Card>
  ) : (
  <Card className="border border-[var(--border)] shadow-sm">
  <CardContent className="p-12 text-center">
