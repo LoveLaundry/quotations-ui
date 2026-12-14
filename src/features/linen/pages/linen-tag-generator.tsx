@@ -113,39 +113,19 @@ function TagCard({ tag, options }: { tag: TagItem; options: TagPrintOptions }) {
   const showBarcode = r.middle === 'barcode' || (r.middle === 'qr' && r.showBarcode)
 
   if (r.template === 'love') {
-    const qr = r.middle === 'qr'
-    const barcode = r.middle === 'barcode' || (qr && r.showBarcode)
     return (
       <div className="bg-white" style={style}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1mm', height: '100%' }}>
-          {r.ornaments && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2mm' }}>
-              <div style={{ width: '9mm', height: '9mm', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg viewBox="0 0 40 24" width="9mm" height="9mm" aria-hidden="true" style={{ width: '9mm', height: '9mm' }}>
-                  <path d="M20 11 C 13 13, 8 8, 10 2" fill="none" stroke="#000000" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
-                  <ellipse cx="11.6" cy="5.2" rx="2.4" ry="1.15" fill="#000000" transform="rotate(-38 11.6 5.2)" />
-                </svg>
-              </div>
-              <div style={{ width: '7mm', height: '7mm', border: '1.5px solid #000', borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg viewBox="0 0 24 20" width="4.2mm" height="4.2mm" aria-hidden="true" style={{ width: '4.2mm', height: '4.2mm' }}>
-                  <path d="M12 18 C 7.5 13, 4 9.5, 4 6 C 4 3.2, 6.4 1.6, 9 1.6 C 10.5 1.6, 11.8 2.3, 12 3.5 C 12.2 2.3, 13.5 1.6, 15 1.6 C 17.6 1.6, 20 3.2, 20 6 C 20 9.5, 16.5 13, 12 18 Z" fill="#FF0000" />
-                  <path d="M12 16.4 C 8.4 14, 5.6 10.6, 6.6 7 C 7.6 3.6, 12.4 3.6, 13.4 7 C 14.4 10.6, 11.6 14, 12 16.4 Z" fill="none" stroke="#FF0000" strokeWidth={0.9} />
-                  <text x="12" y="9.8" textAnchor="middle" dominantBaseline="central" fontFamily="'Courier New', monospace" fontWeight={700} fontSize={6} fill="#FFFFFF">L</text>
-                </svg>
-              </div>
-              <div style={{ width: '9mm', height: '9mm', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg viewBox="0 0 40 24" width="9mm" height="9mm" aria-hidden="true" style={{ width: '9mm', height: '9mm' }}>
-                  <path d="M20 11 C 27 13, 32 8, 30 2" fill="none" stroke="#000000" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
-                  <ellipse cx="18.4" cy="5.2" rx="2.4" ry="1.15" fill="#000000" transform="rotate(38 18.4 5.2)" />
-                </svg>
-              </div>
-            </div>
-          )}
-          {qr && <QRCodeSVG value={linenTrackUrl(tag.linen_id)} size={r.qrSize} level="H" includeMargin />}
-          {barcode && <TagBarcode value={tag.linen_id} height={r.middle === 'barcode' ? r.qrSize : 22} />}
-          {r.showId && <p style={{ fontFamily: "'Courier New', monospace", fontWeight: 700, fontSize: '8px', letterSpacing: '1px', textTransform: 'uppercase' }}>{tag.linen_id}</p>}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2mm' }}>
+          <img src="/icon.png" alt="" style={{ height: '8mm', width: 'auto', display: 'block' }} />
+          <span style={{ fontFamily: "'Pacifico', 'Brush Script MT', 'Segoe Script', cursive", fontSize: '13px', lineHeight: 1, color: '#000' }}>LoveLaundry</span>
+        </div>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.2mm', textAlign: 'center' }}>
+          {r.middle === 'qr'
+            ? <QRCodeSVG value={linenTrackUrl(tag.linen_id)} size={r.qrSize} level="H" includeMargin />
+            : <TagBarcode value={tag.linen_id} height={r.qrSize} />}
+          {r.showId && <p style={{ margin: 0, fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 800, fontSize: '9.5px', letterSpacing: '0.4px', textTransform: 'uppercase', color: '#000' }}>{tag.linen_id}</p>}
           {r.showHotelName && tag.client_name && (
-            <p style={{ fontSize: '7px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', textAlign: 'center', fontFamily: 'Georgia, "Times New Roman", serif' }}>{tag.client_name}</p>
+            <p style={{ margin: 0, fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 700, fontSize: '8px', letterSpacing: '0.6px', textTransform: 'uppercase', color: '#000' }}>{tag.client_name}</p>
           )}
         </div>
       </div>
@@ -226,7 +206,6 @@ export default function LinenTagGenerator() {
  qrSvg: qrSvgString(linenTrackUrl(tag.linen_id), resolved.qrSize),
  barcodeSvg: barcodeSvgString(tag.linen_id, 30),
  hotel_name: tag.client_name,
- logoText: (tag.client_name.trim().charAt(0) || 'L').toUpperCase(),
  }))
  const html = buildTagPrintHtml(
  printable,

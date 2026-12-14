@@ -19,6 +19,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QRCodeSVG } from 'qrcode.react'
 import JsBarcode from 'jsbarcode'
+import brandScriptFont from '../../../assets/fonts/Pacifico/Pacifico-Regular.ttf'
 
 export interface PrintableTag {
   linen_id: string
@@ -28,8 +29,21 @@ export interface PrintableTag {
   barcodeSvg: string
   /** Hotel / owner name printed under the UID. */
   hotel_name?: string
-  /** Initial shown inside the circular logo; hotels can supply their own mark. */
-  logoText?: string
+}
+
+/** Resolve a bundled asset to an absolute URL the print window can load. */
+function absoluteAssetUrl(path: string): string {
+  if (typeof window === 'undefined') return path
+  try {
+    return new URL(path, window.location.href).href
+  } catch {
+    return path
+  }
+}
+
+/** The Love Laundry mark served from public/icon.png. */
+export function loveLogoUrl(): string {
+  return absoluteAssetUrl('/icon.png')
 }
 
 export type TagPrintTemplate = 'classic' | 'love'
@@ -74,8 +88,6 @@ export interface TagPrintOptions {
   border?: string
   /** Corner radius of the outer border in mm (rounded label corners). */
   borderRadiusMm?: number
-  /** Show the symmetric floral/swirl ornaments flanking the circular logo. */
-  ornaments?: boolean
 }
 
 export interface ResolvedTagPrintOptions extends Required<TagPrintOptions> {
@@ -95,7 +107,7 @@ interface TagDimensionDefaults {
   borderRadiusMm: number
 }
 
-const LOVE_TAG_DEFAULTS: TagDimensionDefaults & { template: TagPrintTemplate; ornaments: boolean } = {
+const LOVE_TAG_DEFAULTS: TagDimensionDefaults & { template: TagPrintTemplate } = {
   template: 'love',
   tagWidthMm: 45,
   tagHeightMm: 70,
@@ -104,12 +116,11 @@ const LOVE_TAG_DEFAULTS: TagDimensionDefaults & { template: TagPrintTemplate; or
   tagMarginBottomMm: 3,
   attachGapMm: 1,
   qrSize: 60,
-  border: '2px solid #000000',
-  borderRadiusMm: 2,
-  ornaments: true,
+  border: '1pt solid #FF0000',
+  borderRadiusMm: 3,
 }
 
-const CLASSIC_TAG_DEFAULTS: TagDimensionDefaults & { template: TagPrintTemplate; ornaments: boolean } = {
+const CLASSIC_TAG_DEFAULTS: TagDimensionDefaults & { template: TagPrintTemplate } = {
   template: 'classic',
   tagWidthMm: 63,
   tagHeightMm: 33,
@@ -120,7 +131,6 @@ const CLASSIC_TAG_DEFAULTS: TagDimensionDefaults & { template: TagPrintTemplate;
   qrSize: 50,
   border: '2px solid #000000',
   borderRadiusMm: 0,
-  ornaments: false,
 }
 
 function resolveTagDimensions(
@@ -147,7 +157,6 @@ export function resolveTagPrintOptions(options: TagPrintOptions = {}): ResolvedT
   return {
     template,
     ...dimensions,
-    ornaments: options.ornaments ?? (template === 'love'),
     printedDate: options.printedDate ?? '',
     title: options.title ?? 'Love Laundry — Linen Tags',
     middle: options.middle ?? 'qr',
@@ -179,26 +188,6 @@ export function barcodeSvgString(value: string, height = 30): string {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   JsBarcode(svg, value, { format: 'CODE128', width: 1.5, height, displayValue: false, margin: 0 })
   return svg.outerHTML
-}
-
-/** Symmetrical black floral scrollwork flourish on one side of the circular
- *  logo. The ornament begins near the logo and extends outward horizontally with
- *  a curved scroll and leaf-like tip. */
-function ornamentSvg(side: 'left' | 'right'): string {
-  const left = `<path d="M20 11 C 13 13, 8 8, 10 2" fill="none" stroke="#000000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="11.6" cy="5.2" rx="2.4" ry="1.15" fill="#000000" transform="rotate(-38 11.6 5.2)"/>`
-  const right = `<path d="M20 11 C 27 13, 32 8, 30 2" fill="none" stroke="#000000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="18.4" cy="5.2" rx="2.4" ry="1.15" fill="#000000" transform="rotate(38 18.4 5.2)"/>`
-  const inner = side === 'left' ? left : right
-  return `<svg class="tag-ornament-svg" viewBox="0 0 40 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`
-}
-
-/** Red heart emblem with white "L" and red surround flourish — the Love Laundry
- *  logo inside the thin black circular outline. */
-function heartSvg(): string {
-  return `<svg class="tag-heart" viewBox="0 0 24 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M12 18 C 7.5 13, 4 9.5, 4 6 C 4 3.2, 6.4 1.6, 9 1.6 C 10.5 1.6, 11.8 2.3, 12 3.5 C 12.2 2.3, 13.5 1.6, 15 1.6 C 17.6 1.6, 20 3.2, 20 6 C 20 9.5, 16.5 13, 12 18 Z" fill="#FF0000"/>
-  <path d="M12 16.4 C 8.4 14, 5.6 10.6, 6.6 7 C 7.6 3.6, 12.4 3.6, 13.4 7 C 14.4 10.6, 11.6 14, 12 16.4 Z" fill="none" stroke="#FF0000" stroke-width="0.9"/>
-  <text x="12" y="9.8" text-anchor="middle" dominant-baseline="central" font-family="Courier New, monospace" font-weight="bold" font-size="6" fill="#FFFFFF">L</text>
-</svg>`
 }
 
 /**
@@ -250,18 +239,19 @@ function tagCardHtml(tag: PrintableTag, resolved: ResolvedTagPrintOptions): stri
     : ''
 
   if (resolved.template === 'love') {
-    const qr = resolved.middle === 'qr'
-    const barcode = resolved.middle === 'barcode' || (qr && resolved.showBarcode)
-    const ornaments = resolved.ornaments
-      ? `<div class="tag-logo-row"><div class="tag-ornament">${ornamentSvg('left')}</div><div class="tag-logo">${heartSvg()}</div><div class="tag-ornament">${ornamentSvg('right')}</div></div>`
-      : `<div class="tag-logo-row"><div class="tag-logo">${heartSvg()}</div></div>`
-    const loveMiddle = [qr ? `<div class="tag-qr">${tag.qrSvg}</div>` : '', barcode ? `<div class="tag-barcode">${tag.barcodeSvg}</div>` : '']
-      .filter(Boolean)
-      .join('\n  ')
+    // The identification label: logo + script brand on top, the QR (or an
+    // explicitly requested CODE128) in the middle, UID and hotel name below.
+    // The barcode is never added next to the QR here.
+    const loveMiddle = resolved.middle === 'qr'
+      ? `<div class="tag-qr">${tag.qrSvg}</div>`
+      : `<div class="tag-barcode">${tag.barcodeSvg}</div>`
     return `
   <div class="tag-card" data-template="love">
+  <div class="tag-head">
+  <img class="tag-logo" src="${loveLogoUrl()}" alt="">
+  <span class="tag-brand-script">LoveLaundry</span>
+  </div>
   <div class="tag-inner">
-  ${ornaments}
   ${loveMiddle}
   ${idLine}
   ${hotelLine}
@@ -284,19 +274,39 @@ function buildTagPrintStyle(resolved: ResolvedTagPrintOptions): string {
   const barcodeHeight = resolved.middle === 'barcode' ? `${resolved.qrSize}px` : '22px'
 
   const loveOverrides = `
-  .tag-card[data-template="love"] { display: flex; flex-direction: column; align-items: center; }
-  .tag-card[data-template="love"] .tag-inner { display: flex; flex-direction: column; align-items: center; gap: 1mm; }
-  .tag-card[data-template="love"] .tag-logo-row { display: flex; align-items: center; justify-content: center; gap: 2mm; }
-  .tag-card[data-template="love"] .tag-ornament { width: 9mm; height: 9mm; }
-  .tag-card[data-template="love"] .tag-ornament svg { width: 100%; height: 100%; }
-  .tag-card[data-template="love"] .tag-logo { width: 7mm; height: 7mm; border: 1.5px solid #000; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .tag-card[data-template="love"] .tag-heart { width: 4.2mm; height: 4.2mm; display: block; }
+  @font-face {
+  font-family: 'Pacifico';
+  src: url('${absoluteAssetUrl(brandScriptFont)}') format('truetype');
+  font-display: block;
+  }
+  .tag-card[data-template="love"] {
+  display: flex; flex-direction: column; align-items: stretch;
+  padding-top: ${resolved.tagPaddingMm}mm;
+  }
+  .tag-card[data-template="love"] .tag-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 2mm;
+  }
+  .tag-card[data-template="love"] .tag-logo { display: block; height: 8mm; width: auto; }
+  .tag-card[data-template="love"] .tag-brand-script {
+  font-family: 'Pacifico', 'Brush Script MT', 'Segoe Script', cursive;
+  font-size: 13px; line-height: 1; color: #000000; white-space: nowrap;
+  }
+  .tag-card[data-template="love"] .tag-inner {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1.2mm; text-align: center; min-height: 0;
+  }
   .tag-card[data-template="love"] .tag-qr { line-height: 0; }
   .tag-card[data-template="love"] .tag-qr svg { display: block; width: ${resolved.qrSize}px; height: ${resolved.qrSize}px; }
-  .tag-card[data-template="love"] .tag-barcode { width: 70%; line-height: 0; }
+  .tag-card[data-template="love"] .tag-barcode { width: 80%; line-height: 0; }
   .tag-card[data-template="love"] .tag-barcode svg { width: 100%; height: 22px; }
-  .tag-card[data-template="love"] .tag-id { margin-top: 0.5mm; font-size: 8px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; font-family: 'Courier New', monospace; }
-  .tag-card[data-template="love"] .tag-hotel { margin-top: 0.5mm; font-size: 7px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; text-align: center; font-family: Georgia, 'Times New Roman', serif; }
+  .tag-card[data-template="love"] .tag-id {
+  font-family: Arial, Helvetica, sans-serif; font-weight: 800;
+  font-size: 9.5px; letter-spacing: 0.4px; text-transform: uppercase; color: #000000;
+  }
+  .tag-card[data-template="love"] .tag-hotel {
+  font-family: Arial, Helvetica, sans-serif; font-weight: 700;
+  font-size: 8px; letter-spacing: 0.6px; text-transform: uppercase; color: #000000;
+  }
   `
 
   return ` @page { size: ${resolved.pageSize}; margin: ${resolved.marginMm}mm; }
@@ -361,13 +371,14 @@ if (llPrinted) return;
 llPrinted = true;
 var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
 var imagesReady = Array.prototype.map.call(document.images, function(img) {
+  // A missing logo must not block the batch: print without it.
   if (img.complete) {
-    if (img.naturalWidth === 0) return Promise.reject(new Error('Image failed to load'));
+    if (img.naturalWidth === 0) return Promise.resolve();
     return typeof img.decode === 'function' ? img.decode() : Promise.resolve();
   }
-  return new Promise(function(resolve, reject) {
+  return new Promise(function(resolve) {
     img.addEventListener('load', function() { resolve(img); }, { once: true });
-    img.addEventListener('error', reject, { once: true });
+    img.addEventListener('error', function() { resolve(); }, { once: true });
   }).then(function(loadedImg) {
     return typeof loadedImg.decode === 'function' ? loadedImg.decode() : undefined;
   });

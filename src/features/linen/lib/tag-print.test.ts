@@ -22,7 +22,6 @@ describe('batch tag printing', () => {
  expect(positions).toEqual([...positions].sort((a, b) => a - b))
  for (const id of ids) {
  expect(html).toContain(`data-qr="${id}"`)
- expect(html).toContain(`data-barcode="${id}"`)
  }
  expect(html).toContain('3 tags')
  })
@@ -93,18 +92,21 @@ describe('batch tag printing', () => {
  expect(html).not.toContain('class="tag-hotel"')
  })
 
-  it('reproduces the reference identification label: logo, ornaments, QR, CODE128, UID and org name', () => {
+  it('reproduces the reference identification label: logo + script brand, QR, UID and hotel name', () => {
     const html = buildTagPrintHtml([tag('LL-PBL565')], 'Printed 05 Dec 2026', 'LOVE RESORT — Linen Tags')
     expect(html).toContain('data-template="love"')
-    expect(html).toContain('class="tag-logo-row"')
-    expect(html).toContain('class="tag-ornament"')
-    expect(html).toContain('class="tag-logo"')
+    expect(html).toContain('class="tag-head"')
+    expect(html).toContain('class="tag-logo" src=')
+    expect(html).toContain('/icon.png')
+    expect(html).toContain('class="tag-brand-script">LoveLaundry<')
     expect(html).toContain('class="tag-qr"')
-    expect(html).toContain('class="tag-barcode"')
     expect(html).toContain('class="tag-id"')
     expect(html).toContain('class="tag-hotel"')
-    expect(html).toContain('border-radius: 2mm;')
+    // The reference carries no barcode beside the QR and no ornaments.
+    expect(html).not.toContain('class="tag-barcode"')
+    expect(html).not.toContain('tag-ornament')
     expect(html).toContain('text-transform: uppercase')
+    expect(html).toContain("font-family: 'Pacifico'")
   })
 
   it('defaults the branded label to the vertical reference proportions', () => {
@@ -118,18 +120,10 @@ describe('batch tag printing', () => {
     expect(html).not.toContain('<div class="tag-qr">')
   })
 
-  it('can disable the decorative ornaments without breaking the label', () => {
-    const html = buildTagPrintHtml([tag('LL-PBL565')], 'today', 'Love Laundry — Linen Tags', { template: 'love', ornaments: false })
-    expect(html).not.toContain('class="tag-ornament"')
-    expect(html).toContain('data-template="love"')
-  })
-
-  it('renders the red heart emblem with white L and red flourish in the circular logo', () => {
-    const html = buildTagPrintHtml([tag('LL-PBL565')], 'today', 'LOVE RESORT — Linen Tags')
-    expect(html).toContain('class="tag-logo"')
-    expect(html).toContain('class="tag-heart"')
-    expect(html).toContain('#FF0000')
-    expect(html).toContain('>L</text>')
+  it('defaults the branded label to the red rounded reference border', () => {
+    const html = buildTagPrintHtml([tag('LL-PBL565')], 'today')
+    expect(html).toContain('border: 1pt solid #FF0000;')
+    expect(html).toContain('border-radius: 3mm;')
   })
 
   it('generates a high error correction QR code with quiet zone for the linen identification value', () => {

@@ -66,7 +66,7 @@ export function TagPrintDialog({
               </div>
               <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
                 {options.template === 'love'
-                  ? 'Branded sheet — circular logo + ornaments top, QR/barcode middle, UID + organisation name bottom.'
+                  ? 'Branded label — red rounded border, heart mark + script brand, large QR, UID and hotel name.'
                   : 'Plain black-sheet tag layout.'}
               </p>
             </div>
@@ -124,12 +124,8 @@ export function TagPrintDialog({
               UID (string + number id)
             </label>
             <label className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
-              <input type="checkbox" checked={options.showBarcode ?? true} onChange={e => onOptionsChange({ ...options, showBarcode: e.target.checked })} className="accent-[var(--brand)] h-10 w-10" disabled={options.middle !== 'qr'} />
+              <input type="checkbox" checked={options.showBarcode ?? true} onChange={e => onOptionsChange({ ...options, showBarcode: e.target.checked })} className="accent-[var(--brand)] h-10 w-10" disabled={options.middle !== 'qr' || options.template === 'love'} />
               Print barcode
-            </label>
-            <label className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
-              <input type="checkbox" checked={options.ornaments ?? true} onChange={e => setPrintOption('ornaments', e.target.checked)} className="accent-[var(--brand)] h-10 w-10" disabled={options.template !== 'love'} />
-              Decorative ornaments
             </label>
           </div>
         </DialogBody>

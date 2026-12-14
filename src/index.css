@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* Script face used by the branded linen label (matches the printed tag). */
+@font-face {
+  font-family: 'Pacifico';
+  src: url('./assets/fonts/Pacifico/Pacifico-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    LOVE LAUNDRY — DESIGN SYSTEM
    ───────────────────────────────────────────────────────────────────────────

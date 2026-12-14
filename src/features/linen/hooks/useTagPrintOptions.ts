@@ -6,9 +6,9 @@ import { resolveTagPrintOptions, type TagPrintOptions } from '../lib/tag-print'
  * (Tag Generator + Inventory bulk print). One source of truth so a batch
  * printed from the inventory keeps the operator's chosen template/dimension.
  *
- * Defaults reproduce the production reference label: vertical rounded sheet,
- * circular logo + floral ornaments top, QR middle, CODE128 bottom, UID + org
- * name, Love Laundry branded template.
+ * Defaults reproduce the reference identification label: white rounded card
+ * with a thin red border, the heart mark and script brand on top, a large QR,
+ * then the UID and the hotel name.
  */
 export const DEFAULT_TAG_PRINT_OPTIONS: TagPrintOptions = {
   template: 'love',
@@ -25,9 +25,8 @@ export const DEFAULT_TAG_PRINT_OPTIONS: TagPrintOptions = {
   showId: true,
   pageSize: 'A4',
   marginMm: 8,
-  border: '2px solid #000000',
-  borderRadiusMm: 2,
-  ornaments: true,
+  border: '1pt solid #FF0000',
+  borderRadiusMm: 3,
 }
 
 export function useTagPrintOptions() {
