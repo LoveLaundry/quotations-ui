@@ -52,7 +52,10 @@ export default function LinenInventory() {
  condition: condition || undefined,
  skip: page * perPage,
  limit: perPage,
- })
+ // The inventory is the record of what exists on the server. A persisted
+ // cache may predate a batch generated in another tab or before a reload,
+ // so always revalidate when the page opens.
+ }, { refetchOnMount: 'always' })
 
  const totalPages = data ? Math.ceil(data.total / perPage) : 0
  const hasFilters = Boolean(debouncedSearch || category || status || condition)

@@ -22,10 +22,14 @@ export const linenKeys = {
  missing: () => [...linenKeys.all, 'missing'] as const,
 }
 
-export function useLinens(params: LinenListParams = {}) {
+export function useLinens(
+ params: LinenListParams = {},
+ options: { refetchOnMount?: boolean | 'always' } = {},
+) {
  return useQuery({
  queryKey: linenKeys.list(params),
  queryFn: () => linenService.listLinens(params),
+ ...options,
  })
 }
 
