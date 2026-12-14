@@ -17,7 +17,7 @@ describe('batch tag printing', () => {
 
  expect(html.match(/class="tag-card"/g)).toHaveLength(ids.length)
  // Each ID appears once in its card's text (plus inside the fake SVGs).
- const positions = ids.map(id => html.indexOf(`class="tag-id">${id}<`))
+ const positions = ids.map(id => html.indexOf(`>${id}</text>`))
  expect(positions.every(position => position >= 0)).toBe(true)
  expect(positions).toEqual([...positions].sort((a, b) => a - b))
  for (const id of ids) {
@@ -63,8 +63,8 @@ describe('batch tag printing', () => {
  it('prints the hotel name under the UID by default', () => {
  const html = buildTagPrintHtml([tag('BSG-A0001XL')], 'today')
  expect(html).toContain('class="tag-hotel"')
- expect(html).toContain('The Pearl Hotel')
- expect(html).toContain('class="tag-id">BSG-A0001XL</div>')
+ expect(html).toContain('THE PEARL HOTEL')
+ expect(html).toContain('>BSG-A0001XL</text>')
  })
 
  it('honours a changed printing template, dimension, QR size and page size', () => {
@@ -79,9 +79,8 @@ describe('batch tag printing', () => {
  expect(html).toContain('margin: 0 2mm 3mm 0;')
  expect(html).toContain('padding: 3mm 3mm 5mm;')
  expect(html).toContain('border: 2px solid #111111;')
- expect(html).toContain('width: 80px; height: 80px;')
- expect(html).toContain('<div class="tag-barcode">')
- expect(html).not.toContain('<div class="tag-qr">')
+ expect(html).toContain('data-barcode="BSG-A0001XL"')
+ expect(html).not.toContain('data-qr="BSG-A0001XL"')
  expect(html).toContain('data-template="love"')
  expect(html).toContain('.tag-card[data-template="love"]')
  })
@@ -92,38 +91,41 @@ describe('batch tag printing', () => {
  expect(html).not.toContain('class="tag-hotel"')
  })
 
-  it('reproduces the reference identification label: logo + script brand, QR, UID and hotel name', () => {
+  it('recreates the reference label on its 600 x 900 canvas', () => {
     const html = buildTagPrintHtml([tag('LL-PBL565')], 'Printed 05 Dec 2026', 'LOVE RESORT — Linen Tags')
     expect(html).toContain('data-template="love"')
-    expect(html).toContain('class="tag-head"')
-    expect(html).toContain('class="tag-logo" src=')
+    expect(html).toContain('viewBox="0 0 600 900"')
+    // Outer border: 45,60 510x797, red, 3px, rounded.
+    expect(html).toContain('<rect x="45" y="60" width="510" height="797" rx="9" ry="9" fill="none" stroke="#ED1C24" stroke-width="3"/>')
+    // Header: the real heart mark and the script brand.
+    expect(html).toContain('<image href=')
     expect(html).toContain('/icon.png')
-    expect(html).toContain('class="tag-brand-script">LoveLaundry<')
-    expect(html).toContain('class="tag-qr"')
+    expect(html).toContain('class="tag-brand-script"')
+    // QR centred in its box, genuine vector code.
+    expect(html).toContain('x="81" y="228" width="441" height="441"')
     expect(html).toContain('class="tag-id"')
     expect(html).toContain('class="tag-hotel"')
-    // The reference carries no barcode beside the QR and no ornaments.
-    expect(html).not.toContain('class="tag-barcode"')
+    expect(html).toContain('LOVE RESORT')
+    // No barcode beside the QR and no ornaments.
     expect(html).not.toContain('tag-ornament')
-    expect(html).toContain('text-transform: uppercase')
     expect(html).toContain("font-family: 'Pacifico'")
   })
 
-  it('defaults the branded label to the vertical reference proportions', () => {
+  it('defaults the branded label to the 2:3 portrait proportions', () => {
     const html = buildTagPrintHtml([tag('LL-PBL565')], 'today')
-    expect(html).toContain('width: 45mm; height: 70mm;')
+    expect(html).toContain('width: 25.4mm; height: 38.1mm;')
   })
 
   it('can switch the branded label to the bare CODE128 medium', () => {
     const html = buildTagPrintHtml([tag('LL-PBL565')], 'today', 'LOVE RESORT — Linen Tags', { template: 'love', middle: 'barcode' })
-    expect(html).toContain('<div class="tag-barcode">')
-    expect(html).not.toContain('<div class="tag-qr">')
+    expect(html).toContain('data-barcode="LL-PBL565"')
+    expect(html).not.toContain('data-qr="LL-PBL565"')
   })
 
-  it('defaults the branded label to the red rounded reference border', () => {
+  it('draws the red rounded border of the reference inside the label', () => {
     const html = buildTagPrintHtml([tag('LL-PBL565')], 'today')
-    expect(html).toContain('border: 1pt solid #FF0000;')
-    expect(html).toContain('border-radius: 3mm;')
+    expect(html).toContain('stroke="#ED1C24"')
+    expect(html).toContain('rx="9"')
   })
 
   it('generates a high error correction QR code with quiet zone for the linen identification value', () => {

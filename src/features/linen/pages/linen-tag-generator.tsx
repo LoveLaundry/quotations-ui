@@ -8,6 +8,7 @@ import { useTagPrintOptions } from '../hooks/useTagPrintOptions'
 import { checkLetters } from '../lib/linen-code'
 import {
  buildTagPrintHtml,
+ loveLabelSvg,
  openTagPrintWindow,
  qrSvgString,
  barcodeSvgString,
@@ -113,22 +114,24 @@ function TagCard({ tag, options }: { tag: TagItem; options: TagPrintOptions }) {
   const showBarcode = r.middle === 'barcode' || (r.middle === 'qr' && r.showBarcode)
 
   if (r.template === 'love') {
+    // Same vector label as the printed sheet, so what is previewed is exactly
+    // what comes out of the printer.
+    const codeSvg = r.middle === 'qr'
+      ? qrSvgString(linenTrackUrl(tag.linen_id), 200)
+      : barcodeSvgString(tag.linen_id, 40)
     return (
-      <div className="bg-white" style={style}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2mm' }}>
-          <img src="/icon.png" alt="" style={{ height: '8mm', width: 'auto', display: 'block' }} />
-          <span style={{ fontFamily: "'Pacifico', 'Brush Script MT', 'Segoe Script', cursive", fontSize: '13px', lineHeight: 1, color: '#000' }}>LoveLaundry</span>
-        </div>
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.2mm', textAlign: 'center' }}>
-          {r.middle === 'qr'
-            ? <QRCodeSVG value={linenTrackUrl(tag.linen_id)} size={r.qrSize} level="H" includeMargin />
-            : <TagBarcode value={tag.linen_id} height={r.qrSize} />}
-          {r.showId && <p style={{ margin: 0, fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 800, fontSize: '9.5px', letterSpacing: '0.4px', textTransform: 'uppercase', color: '#000' }}>{tag.linen_id}</p>}
-          {r.showHotelName && tag.client_name && (
-            <p style={{ margin: 0, fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 700, fontSize: '8px', letterSpacing: '0.6px', textTransform: 'uppercase', color: '#000' }}>{tag.client_name}</p>
-          )}
-        </div>
-      </div>
+      <div
+        style={{ ...style, border: 'none', padding: 0 }}
+        dangerouslySetInnerHTML={{
+          __html: loveLabelSvg({
+            linenId: tag.linen_id,
+            hotelName: tag.client_name,
+            codeSvg,
+            showId: r.showId,
+            showHotelName: r.showHotelName,
+          }),
+        }}
+      />
     )
   }
 

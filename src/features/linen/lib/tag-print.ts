@@ -109,15 +109,17 @@ interface TagDimensionDefaults {
 
 const LOVE_TAG_DEFAULTS: TagDimensionDefaults & { template: TagPrintTemplate } = {
   template: 'love',
-  tagWidthMm: 45,
-  tagHeightMm: 70,
-  tagPaddingMm: 3,
+  // 1 x 1.5 in at 600 DPI (600 x 900 px design canvas), 2:3 portrait.
+  tagWidthMm: 25.4,
+  tagHeightMm: 38.1,
+  tagPaddingMm: 0,
   tagMarginRightMm: 2,
   tagMarginBottomMm: 3,
-  attachGapMm: 1,
+  attachGapMm: 0,
   qrSize: 60,
-  border: '1pt solid #FF0000',
-  borderRadiusMm: 3,
+  // The label draws its own red rounded border inside the vector canvas.
+  border: 'none',
+  borderRadiusMm: 0,
 }
 
 const CLASSIC_TAG_DEFAULTS: TagDimensionDefaults & { template: TagPrintTemplate } = {
@@ -183,6 +185,70 @@ export function qrSvgString(value: string, size = 60, level: 'L' | 'M' | 'Q' | '
   return renderToStaticMarkup(createElement(QRCodeSVG, { value, size, level, includeMargin: true }))
 }
 
+/** Nest an SVG document inside another SVG at an exact position.
+ *
+ *  The inner viewBox is preserved, so the code keeps its quiet zone and stays
+ *  a genuine vector QR (crisp modules at any print size). */
+function placeSvg(inner: string, x: number, y: number, width: number, height: number): string {
+  // A nested <svg> keeps its own viewBox and attributes (data-* hooks,
+  // shape-rendering); only the placement and size are replaced.
+  return inner.replace(/^<svg([^>]*)>/, (_match, attrs: string) => {
+    const cleaned = attrs
+      .replace(/\s(?:x|y|width|height)="[^"]*"/g, '')
+      .replace(/\spreserveAspectRatio="[^"]*"/g, '')
+    return `<svg${cleaned} x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet">`
+  })
+}
+
+export interface LoveLabelContent {
+  linenId: string
+  hotelName?: string
+  /** SVG markup for the identifier medium (QR code, or a CODE128 barcode). */
+  codeSvg: string
+  showId?: boolean
+  showHotelName?: boolean
+}
+
+/**
+ * The Love Laundry identification label on its 600 x 900 design canvas
+ * (2:3 portrait, 1 x 1.5 in at 600 DPI). Every element sits at the reference
+ * coordinates; the whole label is vector so it prints at any size.
+ *
+ *   45,60   510 x 797 red rounded border (#ED1C24, 3 px, r 9)
+ *   96,91   heart mark (aspect preserved in the 163 x 107 box)
+ *   299,126 script brand name
+ *   80,228  443 x 441 QR code (square, centred)
+ *   89,718  identification code, bold uppercase
+ *   179,789 hotel name, bold uppercase, smaller
+ */
+export function loveLabelSvg(content: LoveLabelContent): string {
+  const { linenId, hotelName, codeSvg } = content
+  const showId = content.showId ?? true
+  const showHotelName = content.showHotelName ?? true
+
+  // Square QR centred in the reference box (443 x 441).
+  const qrSize = 441
+  const qrX = 80 + (443 - qrSize) / 2
+  const qrY = 228
+
+  const idLine = showId
+    ? `<text class="tag-id" x="300" y="736" text-anchor="middle" dominant-baseline="central" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="32" fill="#000000">${escapeHtml(linenId)}</text>`
+    : ''
+  const hotelLine = showHotelName && hotelName
+    ? `<text class="tag-hotel" x="300" y="803" text-anchor="middle" dominant-baseline="central" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="24" fill="#000000">${escapeHtml(hotelName.toUpperCase())}</text>`
+    : ''
+
+  return `<svg class="tag-label-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Linen label ${escapeHtml(linenId)}">
+  <rect x="0" y="0" width="600" height="900" fill="#FFFFFF"/>
+  <rect x="45" y="60" width="510" height="797" rx="9" ry="9" fill="none" stroke="#ED1C24" stroke-width="3"/>
+  <image href="${loveLogoUrl()}" x="96" y="91" width="163" height="107" preserveAspectRatio="xMinYMid meet"/>
+  <text class="tag-brand-script" x="299" y="153" dominant-baseline="central" font-family="'Pacifico', 'Brush Script MT', 'Segoe Script', cursive" font-size="38" fill="#000000">LoveLaundry</text>
+  ${placeSvg(codeSvg, qrX, qrY, qrSize, qrSize)}
+  ${idLine}
+  ${hotelLine}
+  </svg>`
+}
+
 /** Render a CODE128 barcode to a static SVG string (browser only input element). */
 export function barcodeSvgString(value: string, height = 30): string {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -239,23 +305,18 @@ function tagCardHtml(tag: PrintableTag, resolved: ResolvedTagPrintOptions): stri
     : ''
 
   if (resolved.template === 'love') {
-    // The identification label: logo + script brand on top, the QR (or an
-    // explicitly requested CODE128) in the middle, UID and hotel name below.
-    // The barcode is never added next to the QR here.
-    const loveMiddle = resolved.middle === 'qr'
-      ? `<div class="tag-qr">${tag.qrSvg}</div>`
-      : `<div class="tag-barcode">${tag.barcodeSvg}</div>`
+    // Exact vector recreation of the reference label; the middle medium is
+    // the QR by default and a CODE128 only when the operator explicitly
+    // picks it (never both).
     return `
   <div class="tag-card" data-template="love">
-  <div class="tag-head">
-  <img class="tag-logo" src="${loveLogoUrl()}" alt="">
-  <span class="tag-brand-script">LoveLaundry</span>
-  </div>
-  <div class="tag-inner">
-  ${loveMiddle}
-  ${idLine}
-  ${hotelLine}
-  </div>
+  ${loveLabelSvg({
+    linenId: tag.linen_id,
+    hotelName: tag.hotel_name,
+    codeSvg: resolved.middle === 'qr' ? tag.qrSvg : tag.barcodeSvg,
+    showId: resolved.showId,
+    showHotelName: resolved.showHotelName,
+  })}
   </div>`
   }
 
@@ -279,34 +340,10 @@ function buildTagPrintStyle(resolved: ResolvedTagPrintOptions): string {
   src: url('${absoluteAssetUrl(brandScriptFont)}') format('truetype');
   font-display: block;
   }
-  .tag-card[data-template="love"] {
-  display: flex; flex-direction: column; align-items: stretch;
-  padding-top: ${resolved.tagPaddingMm}mm;
-  }
-  .tag-card[data-template="love"] .tag-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 2mm;
-  }
-  .tag-card[data-template="love"] .tag-logo { display: block; height: 8mm; width: auto; }
-  .tag-card[data-template="love"] .tag-brand-script {
-  font-family: 'Pacifico', 'Brush Script MT', 'Segoe Script', cursive;
-  font-size: 13px; line-height: 1; color: #000000; white-space: nowrap;
-  }
-  .tag-card[data-template="love"] .tag-inner {
-  flex: 1; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 1.2mm; text-align: center; min-height: 0;
-  }
-  .tag-card[data-template="love"] .tag-qr { line-height: 0; }
-  .tag-card[data-template="love"] .tag-qr svg { display: block; width: ${resolved.qrSize}px; height: ${resolved.qrSize}px; }
-  .tag-card[data-template="love"] .tag-barcode { width: 80%; line-height: 0; }
-  .tag-card[data-template="love"] .tag-barcode svg { width: 100%; height: 22px; }
-  .tag-card[data-template="love"] .tag-id {
-  font-family: Arial, Helvetica, sans-serif; font-weight: 800;
-  font-size: 9.5px; letter-spacing: 0.4px; text-transform: uppercase; color: #000000;
-  }
-  .tag-card[data-template="love"] .tag-hotel {
-  font-family: Arial, Helvetica, sans-serif; font-weight: 700;
-  font-size: 8px; letter-spacing: 0.6px; text-transform: uppercase; color: #000000;
-  }
+  /* The label is one vector canvas: it draws its own border, so the card
+     only supplies the physical size. */
+  .tag-card[data-template="love"] { padding: 0; border: none; border-radius: 0; }
+  .tag-card[data-template="love"] .tag-label-svg { display: block; width: 100%; height: 100%; }
   `
 
   return ` @page { size: ${resolved.pageSize}; margin: ${resolved.marginMm}mm; }
