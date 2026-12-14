@@ -164,7 +164,7 @@ export default function LinenTagGenerator() {
  const { options: printOptions, setOptions: setPrintOptions, resolved: resolvedPrintOptions } = useTagPrintOptions()
 
  const handleGenerate = () => {
- if (!itemType || !selectedHotel || !hotelCode || quantity <= 0) return
+ if (!itemType || !selectedHotel || !hotelCode || hotelCodeError || quantity <= 0) return
  generateMutation.mutate(
  {
  category,
@@ -232,6 +232,13 @@ export default function LinenTagGenerator() {
 
  const selectedHotel = hotels.find(hotel => entityId(hotel) === selectedHotelId)
  const hotelCode = selectedHotel?.hotel_code?.trim().toUpperCase() || ''
+ // The tag prefix is item letters + hotel code (1-5) + series + sequence +
+ // checksum, so a missing or longer code can never be printed.
+ const hotelCodeError = selectedHotel && !/^[A-Z0-9]{1,5}$/.test(hotelCode)
+ ? hotelCode
+ ? `This hotel's code "${hotelCode}" is too long for a tag. Set a 1-5 character code in the hotel registry.`
+ : 'This hotel has no code yet. Set a 1-5 character code in the hotel registry before generating tags.'
+ : ''
 
  return (
  <div className="space-y-5">
@@ -277,6 +284,9 @@ export default function LinenTagGenerator() {
  {hotelsError ? (
  <p className="mt-1 text-[11px] text-[var(--danger)]" role="alert">{hotelsError}</p>
  ) : null}
+ {hotelCodeError ? (
+ <p className="mt-1 text-[11px] text-[var(--danger)]" role="alert">{hotelCodeError}</p>
+ ) : null}
  <p className="mt-1 text-[11px] text-[var(--text-muted)]">
  Hotel code is read from the selected hotels list record. Tags will look like <span className="font-mono font-semibold">{previewTag(category, hotelCode, startNumber)}</span>.
  </p>
@@ -310,7 +320,7 @@ export default function LinenTagGenerator() {
  <input value={department} onChange={e => setDepartment(e.target.value)} placeholder="e.g. Housekeeping"
  className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--danger)]/20 focus:border-[var(--danger)] transition-colors" />
  </div>
- <Button onClick={handleGenerate} disabled={!itemType || !hotelCode || quantity <= 0 || generateMutation.isPending} className="w-full">
+ <Button onClick={handleGenerate} disabled={!itemType || !hotelCode || Boolean(hotelCodeError) || quantity <= 0 || generateMutation.isPending} className="w-full">
  <Plus size={16} className="mr-2" />
  {generateMutation.isPending ? 'Generating...' : `Generate ${quantity} Tags`}
  </Button>
