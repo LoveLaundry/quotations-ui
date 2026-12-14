@@ -61,7 +61,10 @@ export interface RegistryListParams {
 }
 
 export interface RegistryPayload {
+ /** Entity id (hotel_id / shop_id). Immutable after creation. */
  code: string
+ /** Display/tag code (hotel_code / shop_code); defaults to the id on create. */
+ entity_code?: string
  name: string
  associated_laundry_id: string
  code_field?: string
@@ -93,9 +96,11 @@ export function entityService(kind: EntityKind) {
 
  const toWire = (payload: RegistryPayload) => {
  const codeField = payload.code_field ?? entityCodeField(kind)
+ // A hotel's code is its own short tag prefix, never its (longer) id.
+ const codeValue = (payload.entity_code ?? '').trim() || (kind === 'hotels' ? '' : payload.code.trim())
  return {
  [kind === 'hotels' ? 'hotel_id' : 'shop_id']: payload.code.trim(),
- [codeField]: payload.code.trim(),
+ ...(codeValue ? { [codeField]: codeValue } : {}),
  name: payload.name.trim(),
  associated_laundry_id: payload.associated_laundry_id,
  ...(payload.location ? { location: payload.location.trim() } : {}),
@@ -133,9 +138,13 @@ export function entityService(kind: EntityKind) {
 
  update: (id: string, payload: Partial<RegistryPayload>) => {
  // The update model deliberately does not accept the immutable id or the
- // owning laundry, so only send fields actually present in the form.
+ // owning laundry, so only send fields actually present in the form. The
+ // entity id is never sent back as the code: it would overwrite the stored
+ // hotel_code/shop_code on every unrelated edit.
  const body: Record<string, string> = {}
- if (payload.code) body[entityCodeField(kind)] = payload.code.trim()
+ if (payload.entity_code !== undefined && payload.entity_code.trim()) {
+ body[entityCodeField(kind)] = payload.entity_code.trim()
+ }
  if (payload.name) body.name = payload.name.trim()
  if (payload.location !== undefined) body.location = payload.location ?? ''
  if (payload.address !== undefined) body.address = payload.address ?? ''

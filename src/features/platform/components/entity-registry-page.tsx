@@ -44,6 +44,7 @@ const TONE: Record<string, 'success' | 'warning' | 'neutral'> = {
 
 const blankForm: RegistryPayload = {
  code: '',
+ entity_code: '',
  name: '',
  associated_laundry_id: '',
  location: '',
@@ -122,6 +123,13 @@ export default function EntityRegistryPage({ kind }: { kind: EntityKind }) {
  enabled: Boolean(membersFor),
  })
 
+ // Linen tags embed the hotel code, so it must stay within the printed
+ // format (1-5 letters or digits).
+ const codeError =
+ kind === 'hotels' && (form.entity_code ?? '').trim() && !/^[A-Za-z0-9]{1,5}$/.test((form.entity_code ?? '').trim())
+ ? 'Use 1-5 letters or digits.'
+ : ''
+
  const saveMutation = useMutation({
  mutationFn: async () => {
  if (editing) return svc.update(entityId(editing), form)
@@ -190,6 +198,7 @@ export default function EntityRegistryPage({ kind }: { kind: EntityKind }) {
  setEditing(row)
  setForm({
  code: row.hotel_id ?? row.shop_id ?? '',
+ entity_code: row.hotel_code ?? row.shop_code ?? '',
  name: row.name ?? '',
  associated_laundry_id: row.associated_laundry_id ?? '',
  location: row.location ?? '',
@@ -437,6 +446,24 @@ export default function EntityRegistryPage({ kind }: { kind: EntityKind }) {
  disabled={Boolean(editing)}
  />
  </Field>
+ <Field
+ id="entity-code-value"
+ label={`${singular} code`}
+ hint={
+ kind === 'hotels'
+ ? '1-5 letters or digits. Linen tags print this code, so it is required to generate tags.'
+ : 'Short code shown next to the name.'
+ }
+ error={codeError}
+ >
+ <Input
+ id="entity-code-value"
+ value={form.entity_code ?? ''}
+ onChange={(e) => setForm({ ...form, entity_code: e.target.value.toUpperCase() })}
+ placeholder={kind === 'hotels' ? 'GS' : 'SG'}
+ maxLength={kind === 'hotels' ? 5 : 16}
+ />
+ </Field>
  <Field id="entity-name" label="Display name" required>
  <Input id="entity-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Name" />
  </Field>
@@ -475,7 +502,7 @@ export default function EntityRegistryPage({ kind }: { kind: EntityKind }) {
  <Button variant="secondary" onClick={() => setShowForm(false)} disabled={saveMutation.isPending}>Cancel</Button>
  <Button
  variant="primary"
- disabled={saveMutation.isPending || !form.code.trim() || !form.name.trim() || !form.associated_laundry_id}
+ disabled={saveMutation.isPending || Boolean(codeError) || !form.code.trim() || !form.name.trim() || !form.associated_laundry_id}
  onClick={() => saveMutation.mutate()}
  >
  {saveMutation.isPending ? 'Saving…' : editing ? 'Save changes' : `Create ${singular.toLowerCase()}`}
