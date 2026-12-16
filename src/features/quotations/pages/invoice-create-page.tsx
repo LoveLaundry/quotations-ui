@@ -5,6 +5,7 @@ import { Printer, Calendar, FileText, CheckSquare, Square, Save } from 'lucide-r
 import { useReactToPrint } from 'react-to-print'
 import { toast } from 'sonner'
 import { useBills } from '../hooks/useBills'
+import { billService } from '../services/bill.service'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Badge } from '../../../components/ui/badge'
@@ -151,8 +152,12 @@ export default function InvoiceCreatePage() {
  () => [{ id: 'manager', label: 'Laundry manager signature', value: managerSignature }],
  [managerSignature],
  )
- const saveInvoice = (signature = managerSignature) => {
-  if (chosen.length === 0) return
+ /**
+  * Save the invoice locally (for instant reprint) and in bill-service (so the
+  * hotel portal can tag its bills as invoiced). Values are passed explicitly
+  * because state setters have not committed yet when printing starts.
+  */
+ const persistInvoice = (opts: { signature: string; prefix: boolean; details?: InvoiceBankDetails }) => {
   saveConsolidatedInvoice(recordFromBills({
    id: invoiceIdentity.id,
    createdAt: invoiceIdentity.createdAt,
@@ -161,13 +166,34 @@ export default function InvoiceCreatePage() {
    invoiceNo,
    bills: chosen,
    clientAddress,
-   managerSignature: signature,
-   includePrefix,
+   managerSignature: opts.signature,
+   includePrefix: opts.prefix,
    includePaymentDetails,
-   bankDetails: includePaymentDetails ? bankDetails : undefined,
+   bankDetails: includePaymentDetails ? opts.details : undefined,
   }))
   setSavedAt(new Date().toISOString())
-  toast.success(`Invoice ${invoiceNo} saved with ${chosen.length} bill${chosen.length === 1 ? '' : 's'}.`)
+  return billService
+   .createInvoice({
+    invoice_no: invoiceNo,
+    bill_ids: chosen.map((bill) => bill.id),
+    date_from: dateFrom || undefined,
+    date_to: dateTo || undefined,
+    notes: `Consolidated invoice ${invoiceNo}`,
+   })
+   .then((server) => {
+    toast.success(`Invoice ${server.invoice_no} saved.`)
+    return server
+   })
+   .catch((cause: unknown) => {
+    toast.warning(
+     `Saved in this browser, but the server did not store it: ${cause instanceof Error ? cause.message : 'unknown error'}`,
+    )
+    return null
+   })
+ }
+ const saveInvoice = () => {
+  if (chosen.length === 0) return
+  void persistInvoice({ signature: managerSignature, prefix: includePrefix, details: bankDetails })
  }
  const confirmPrint = (signatures: Record<string, string>) => {
   const details: InvoiceBankDetails = {
@@ -190,20 +216,7 @@ export default function InvoiceCreatePage() {
   void choosePrefix().then((choice: boolean | null) => {
    if (choice === null) return
    setIncludePrefix(choice)
-   saveConsolidatedInvoice(recordFromBills({
-    id: invoiceIdentity.id,
-    createdAt: invoiceIdentity.createdAt,
-    dateFrom,
-    dateTo,
-    invoiceNo,
-    bills: chosen,
-    clientAddress,
-    managerSignature: signatures.manager,
-    includePrefix: choice,
-    includePaymentDetails,
-    bankDetails: includePaymentDetails ? details : undefined,
-   }))
-   setSavedAt(new Date().toISOString())
+   void persistInvoice({ signature: signatures.manager, prefix: choice, details })
    window.setTimeout(() => handlePrint(), 180)
   })
  }

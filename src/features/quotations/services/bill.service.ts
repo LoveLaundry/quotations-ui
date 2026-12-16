@@ -15,6 +15,42 @@ export function isQueuedBillResponse(response: Bill | QueuedOfflineResponse): re
  return 'queued' in response && response.queued === true
 }
 
+export interface ServerInvoice {
+ id: string
+ invoice_no: string
+ client_name: string
+ hotel_id?: string | null
+ bill_ids: string[]
+ bill_count: number
+ total_amount: number
+ total_paid: number
+ total_outstanding: number
+ status: string
+ date_from?: string | null
+ date_to?: string | null
+ notes?: string | null
+ created_at: string
+ updated_at: string
+}
+
+export interface InvoiceCreatePayload {
+ invoice_no?: string
+ bill_ids: string[]
+ date_from?: string
+ date_to?: string
+ notes?: string
+}
+
+/**
+ * Persist a consolidated invoice in bill-service so every portal (including
+ * the hotel's) can see it and tag the included bills as invoiced. Re-posting
+ * the same invoice number returns the existing record instead of duplicating.
+ */
+async function createInvoice(payload: InvoiceCreatePayload): Promise<ServerInvoice> {
+ const response = await billsApi.post<ServerInvoice>('/invoices', payload)
+ return response.data
+}
+
 async function getBills(params: BillListParams = {}): Promise<BillListResponse> {
  const response = await billsApi.get<BillListResponse>('/bills', { params })
  return response.data
@@ -44,4 +80,4 @@ async function editBill(id: string, payload: Partial<BillPayload>): Promise<Bill
  return response.data
 }
 
-export const billService = { createBill, getBills, getBill, getUnbilledGatePasses, deleteBill, editBill }
+export const billService = { createBill, getBills, getBill, getUnbilledGatePasses, deleteBill, editBill, createInvoice }
