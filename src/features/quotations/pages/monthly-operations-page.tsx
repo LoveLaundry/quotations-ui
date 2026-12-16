@@ -356,16 +356,27 @@ function DayDialog({ params, day, dayState, rows, onClose }: DayDialogProps) {
 
  const setQty = (key: string, raw: string) => {
  const n = Number(raw)
- setQuantities((prev) => ({ ...prev, [key]: Number.isFinite(n) ? n : 0 }))
+ setQuantities((prev) => ({ ...prev, [key]: Number.isFinite(n) ? Math.max(0, n) : 0 }))
  }
 
  const setPieceQty = (key: string, raw: string) => {
  const n = raw === '' ? 0 : Number(raw)
- if (!Number.isInteger(n)) {
+ if (!Number.isInteger(n) || n < 0) {
  toast.error('Curtain piece count must be a whole number')
  return
  }
  setPieceQuantities((prev) => ({ ...prev, [key]: n }))
+ }
+
+ /** Fast entry: Enter walks down the quantity inputs of the table. */
+ const focusNextQty = (event: React.KeyboardEvent<HTMLInputElement>) => {
+ if (event.key !== 'Enter') return
+ event.preventDefault()
+ const inputs = Array.from(
+ event.currentTarget.closest('table')?.querySelectorAll<HTMLInputElement>('input.monthly-qty-input') ?? [],
+ )
+ const index = inputs.indexOf(event.currentTarget)
+ inputs[index + 1]?.focus()
  }
 
  const payload = () => {
@@ -659,9 +670,9 @@ function DayDialog({ params, day, dayState, rows, onClose }: DayDialogProps) {
  </div>
  )}
 
- <div className="overflow-x-auto rounded border border-[var(--border)]">
+ <div className="max-h-[46vh] overflow-auto rounded border border-[var(--border)]">
  <table className="w-full min-w-[640px] border-collapse">
- <thead>
+ <thead className="sticky top-0 z-10">
  <tr className="bg-[var(--surface-2)]">
  <th className="border-b border-[var(--border)] px-3 py-1.5 text-left text-[11px] font-semibold uppercase text-[var(--text-tertiary)]">Item</th>
  <th className="w-24 border-b border-[var(--border)] px-2 py-1.5 text-right text-[11px] font-semibold uppercase text-[var(--text-tertiary)]">Price (LKR / unit)</th>
@@ -673,8 +684,9 @@ function DayDialog({ params, day, dayState, rows, onClose }: DayDialogProps) {
  <tbody>
  {visibleRows.map((row) => {
  const key = monthlyItemKey(row.item_name, row.specification)
+ const entered = (Number(quantities[key]) || 0) > 0 || (Number(pieceQuantities[key]) || 0) > 0
  return (
- <tr key={key}>
+ <tr key={key} className={entered ? 'bg-[color-mix(in_srgb,var(--brand)_6%,var(--surface))]' : undefined}>
  <td className="border-b border-[var(--border)] px-3 py-1 text-[13px] text-[var(--text-primary)]">
  {row.item_name}
  {row.specification && <span className="text-[var(--text-faint)]"> · {row.specification}</span>}
@@ -691,7 +703,8 @@ function DayDialog({ params, day, dayState, rows, onClose }: DayDialogProps) {
  value={quantities[key] || ''}
  placeholder="0"
  onChange={(e) => setQty(key, e.target.value)}
- className="h-8 w-20 bg-transparent text-center text-[13px] tabular-nums outline-none focus:bg-[var(--brand-soft)] disabled:text-[var(--text-faint)]"
+ onKeyDown={focusNextQty}
+ className="monthly-qty-input h-8 w-20 bg-transparent text-center text-[13px] tabular-nums outline-none focus:bg-[var(--brand-soft)] disabled:text-[var(--text-faint)]"
  />
  </td>
  <td className="border-b border-[var(--border)] p-0 text-center">
@@ -704,7 +717,8 @@ function DayDialog({ params, day, dayState, rows, onClose }: DayDialogProps) {
  value={pieceQuantities[key] || ''}
  placeholder="0"
  onChange={(e) => setPieceQty(key, e.target.value)}
- className="h-8 w-20 bg-transparent text-center text-[13px] tabular-nums outline-none focus:bg-[var(--brand-soft)] disabled:text-[var(--text-faint)]"
+ onKeyDown={focusNextQty}
+ className="monthly-qty-input h-8 w-20 bg-transparent text-center text-[13px] tabular-nums outline-none focus:bg-[var(--brand-soft)] disabled:text-[var(--text-faint)]"
  aria-label={`${row.item_name} pieces`}
  />
  ) : (
@@ -731,6 +745,13 @@ function DayDialog({ params, day, dayState, rows, onClose }: DayDialogProps) {
  </tbody>
  </table>
  </div>
+
+ <p className="text-[11.5px] tabular-nums text-[var(--text-faint)]" aria-live="polite">
+ {enteredRowsCount} of {rows.length} items entered ·{" "}
+ {formatQuantity(daySummary.totalQty)} pcs · {formatQuantity(daySummary.curtainKg)} kg ·{" "}
+ {formatQuantity(totalPieces)} curtain pcs
+ {daySummary.pricedQty > 0 ? ` · ${formatMoney(daySummary.quotedValue)} estimated` : ''}
+ </p>
 
  {!isConfirmed && (
  <>
