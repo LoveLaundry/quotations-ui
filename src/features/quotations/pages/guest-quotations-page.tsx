@@ -26,7 +26,23 @@ const formatDate = (dateString: string) => formatCalendarDate(dateString)
 
 const lkr = (n: number) => `LKR ${n.toLocaleString('en-LK', { maximumFractionDigits: 2 })}`
 
-const total = (items: any[]) => items.reduce((sum, i) => sum + (i.unit_price || 0), 0)
+/** The guest endpoint may return a bare list or a wrapper; never map a non-array. */
+const asList = (value: unknown): any[] => {
+  if (Array.isArray(value)) return value
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    for (const key of ['items', 'quotations', 'results']) {
+      if (Array.isArray(record[key])) return record[key] as any[]
+    }
+  }
+  return []
+}
+
+const lineItemsOf = (quotation: Quotation | null | undefined): any[] =>
+  asList((quotation as { line_items?: unknown } | null | undefined)?.line_items)
+
+const total = (items: unknown) =>
+  asList(items).reduce((sum, item) => sum + (Number(item?.unit_price) || 0), 0)
 
 /**
  * GuestQuotationsPage — the public, unauthenticated price list.
@@ -52,7 +68,7 @@ export default function GuestQuotationsPage() {
  setLoading(true)
  const response = await api.get('/quotations/guest/shop')
  if (!cancelled) {
- setQuotations(response.data ?? [])
+ setQuotations(asList(response.data) as Quotation[])
  setError(null)
  }
  } catch {
@@ -172,10 +188,10 @@ export default function GuestQuotationsPage() {
  {q.created_at ? formatDate(q.created_at) : '—'}
  </td>
  <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-[var(--text-tertiary)]">
- {q.line_items?.length ?? 0}
+ {lineItemsOf(q).length}
  </td>
  <td className="px-4 py-3 text-right text-[13px] font-semibold tabular-nums text-[var(--text-primary)] whitespace-nowrap">
- {lkr(total(q.line_items ?? []))}
+ {lkr(total(lineItemsOf(q)))}
  </td>
  <td className="px-4 py-3 text-right">
  <Button
@@ -222,10 +238,10 @@ export default function GuestQuotationsPage() {
  </span>
  <span className="shrink-0 text-right">
  <span className="block text-[11px] text-[var(--text-faint)]">
- {q.line_items?.length ?? 0} items
+ {lineItemsOf(q).length} items
  </span>
  <span className="mt-0.5 block text-[13px] font-semibold tabular-nums text-[var(--text-primary)]">
- {lkr(total(q.line_items ?? []))}
+ {lkr(total(lineItemsOf(q)))}
  </span>
  </span>
  </div>
@@ -275,7 +291,7 @@ export default function GuestQuotationsPage() {
  </tr>
  </thead>
  <tbody className="divide-y divide-[var(--border)]">
- {(selected?.line_items ?? []).map((item: any, i: number) => (
+ {lineItemsOf(selected).map((item: any, i: number) => (
  <tr key={i}>
  <td className="py-2.5 pr-3 align-top">
  <p className="text-[13px] font-medium text-[var(--text-primary)]">
@@ -304,7 +320,7 @@ export default function GuestQuotationsPage() {
  Estimated total
  </th>
  <td className="pt-2.5 text-right text-[15px] font-semibold tabular-nums whitespace-nowrap text-[var(--text-primary)]">
- {lkr(total(selected?.line_items ?? []))}
+ {lkr(total(lineItemsOf(selected)))}
  </td>
  </tr>
  </tfoot>
