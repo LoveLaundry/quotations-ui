@@ -371,8 +371,15 @@ export default function BillsListPage() {
  {
  key: 'invoice',
  header: 'Invoice',
- render: (bill) =>
- bill.invoice_no ? (
+ render: (bill) => {
+ if (!bill.invoice_no) {
+ return <span className="text-[12px] text-[var(--text-faint)]">Not invoiced</span>
+ }
+ const state = (bill.invoice_payment_status ?? 'ISSUED').toUpperCase()
+ const tone =
+ state === 'PAID' ? 'success' : state === 'PARTIALLY_PAID' ? 'warning' : 'neutral'
+ return (
+ <span className="inline-flex flex-wrap items-center gap-1.5">
  <Link
  to={`/invoices?q=${encodeURIComponent(bill.invoice_no)}`}
  className="text-[12px] font-medium text-[var(--danger-deep)] hover:underline"
@@ -380,9 +387,12 @@ export default function BillsListPage() {
  >
  {bill.invoice_no}
  </Link>
- ) : (
- <span className="text-[12px] text-[var(--text-faint)]">Not invoiced</span>
- ),
+ <Badge tone={tone} dot>
+ {state === 'PAID' ? 'paid' : state === 'PARTIALLY_PAID' ? 'part paid' : 'issued'}
+ </Badge>
+ </span>
+ )
+ },
  },
  {
  key: 'date',

@@ -47,6 +47,7 @@ export interface Bill {
   /** Set once the bill is grouped into an invoice. */
   invoice_id?: string | null
   invoice_no?: string | null
+  invoice_payment_status?: string | null
   invoiced_at?: string | null
 }
 
