@@ -46,7 +46,7 @@ import {
 } from '../../../components/ui'
 import { cn } from '../../../lib/utils'
 import { formatISODate, getDateParts } from '../../../lib/time'
-import { lookupQuotationPrice, quotationPriceIndex } from '../../../lib/monthly-pricing'
+import { priceRowsFromQuotation } from '../../../lib/monthly-pricing'
 import { PrintTarget } from '../../../components/ui/print-target'
 import { usePrintPrefixChoice } from '../../../lib/use-print-prefix-choice'
 import {
@@ -1159,25 +1159,16 @@ export default function MonthlyOperationsPage() {
  () => hotelQuotations.find((q) => String(q.id) === quotationId),
  [hotelQuotations, quotationId],
  )
- const clientPrices = useMemo(
- () => quotationPriceIndex(selectedQuotation?.line_items ?? []),
- [selectedQuotation],
- )
  // Fill any row the server could not price from the quotation this browser
  // already holds. Values are estimates either way; this keeps the grid honest
  // when the server's quotation lookup misses (spelling, tenancy, decrypt).
  const data = useMemo<MonthlyMatrixResponse | undefined>(() => {
  if (!matrixResponse) return undefined
- if (clientPrices.size === 0) return matrixResponse
  return {
  ...matrixResponse,
- rows: matrixResponse.rows.map((row) => {
- if (row.has_price) return row
- const price = lookupQuotationPrice(clientPrices, row.item_name, row.specification)
- return price ? { ...row, unit_price: price, has_price: true } : row
- }),
+ rows: priceRowsFromQuotation(matrixResponse.rows, selectedQuotation?.line_items ?? []),
  }
- }, [matrixResponse, clientPrices])
+ }, [matrixResponse, selectedQuotation])
  const analysis = useMemo(
  () => data ? analyzeMonthlyMatrix(data) : null,
  [data],
@@ -1433,7 +1424,11 @@ export default function MonthlyOperationsPage() {
  </Field>
  <Field
  label="Quotation"
- hint="Prices the rows and travels onto every record this month creates."
+ hint={
+ selectedQuotation
+ ? `${selectedQuotation.line_items.filter((li) => Number(li.unit_price) > 0 || (li.specifications ?? []).some((s) => Number(s.unit_price) > 0)).length} of ${selectedQuotation.line_items.length} quotation items carry a price.`
+ : 'Prices the rows and travels onto every record this month creates.'
+ }
  className="lg:col-span-2"
  >
  <Select value={quotationId} onChange={(e) => { quotationTouched.current = true; setQuotationId(e.target.value) }}>

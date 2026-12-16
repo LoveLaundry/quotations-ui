@@ -1,4 +1,5 @@
 import type { QuotationLineItem } from '../types/quotation'
+import type { MonthlyItemRow } from '../types/monthly'
 
 /**
  * Client-side quotation pricing for the monthly grid.
@@ -42,7 +43,8 @@ export function quotationPriceIndex(lineItems: QuotationLineItem[]): QuotationPr
   return index
 }
 
-/** Exact name + specification first, then the item's base price. */
+/** Exact name + specification first, then the item's base price, then its
+ * only variant price when the quotation has exactly one. */
 export function lookupQuotationPrice(
   index: QuotationPriceIndex,
   name: string,
@@ -50,5 +52,33 @@ export function lookupQuotationPrice(
 ): number | undefined {
   const exact = index.get(lookupKey(name, spec))
   if (exact !== undefined) return exact
-  return index.get(lookupKey(name, ''))
+  const base = index.get(lookupKey(name, ''))
+  if (base !== undefined) return base
+
+  const prefix = `${normalize(name)}||`
+  let only: number | undefined
+  let matches = 0
+  for (const [key, price] of index) {
+    if (!key.startsWith(prefix)) continue
+    matches += 1
+    only = price
+  }
+  return matches === 1 ? only : undefined
+}
+
+/**
+ * Fill matrix rows the server left unpriced from the quotation this browser
+ * already holds. Rows that already carry a price are untouched.
+ */
+export function priceRowsFromQuotation<T extends Pick<MonthlyItemRow, 'item_name' | 'specification' | 'has_price' | 'unit_price'>>(
+  rows: T[],
+  lineItems: QuotationLineItem[],
+): T[] {
+  const index = quotationPriceIndex(lineItems)
+  if (index.size === 0) return rows
+  return rows.map((row) => {
+    if (row.has_price) return row
+    const price = lookupQuotationPrice(index, row.item_name, row.specification)
+    return price ? { ...row, unit_price: price, has_price: true } : row
+  })
 }
