@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
  ArrowUpRight, Building2 as Buildings, Users, Hotel, Store, ShieldCheck,
- Route as RouteIcon, CircleCheck, CircleAlert, Sparkles, Network,
+ Route as RouteIcon, CircleCheck, CircleAlert, Sparkles, Network, FileText,
 } from 'lucide-react'
 import { PageHeader } from '../../../components/ui/page-header'
 import { StatCard } from '../../../components/ui/stat-card'
@@ -22,6 +22,7 @@ interface QuickLink {
 
 const LINKS: QuickLink[] = [
  { to: '/platform/hierarchy', label: 'Connections', description: 'Live hierarchy of laundries, hotels, users, shops and contract links.', icon: Network, tone: 'accent' },
+ { to: '/platform/hierarchy?view=quotations', label: 'Quotation operations', description: 'Every contract with its hotel connection, price list and operational records.', icon: FileText, tone: 'brand' },
  { to: '/platform/admin-console', label: 'Admin Console', description: 'Databases, connections, live audit, MFA, and platform inspection.', icon: ShieldCheck, tone: 'accent' },
  { to: '/laundries', label: 'Laundries', description: 'Tenant businesses, status and membership.', icon: Buildings, tone: 'brand' },
  { to: '/users', label: 'Users', description: 'Platform identities and role assignments.', icon: Users, tone: 'info' },

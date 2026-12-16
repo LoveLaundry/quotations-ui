@@ -40,7 +40,10 @@ export default function PlatformHierarchyPage() {
  const { enterSupport } = useAuth()
 
  const [search, setSearch] = useState('')
- const [viewMode, setViewMode] = useState<ViewMode>('tree')
+ const [viewMode, setViewMode] = useState<ViewMode>(() => {
+ const requested = searchParams.get('view')
+ return requested === 'quotations' || requested === 'cluster' || requested === 'tree' ? requested : 'tree'
+ })
  const [filterType, setFilterType] = useState<FilterType>('all')
  const [selectedLaundryFilter, setSelectedLaundryFilter] = useState<string>('all')
 
