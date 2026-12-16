@@ -66,8 +66,16 @@ export interface InvoicePaymentPayload {
 }
 
 /** Pay an invoice; bill-service pays its bills and re-derives the invoice. */
-async function payInvoice(id: string, payload: InvoicePaymentPayload): Promise<ServerInvoice> {
- const response = await billsApi.post<ServerInvoice>(`/invoices/${id}/payments`, payload)
+async function payInvoice(
+ id: string,
+ payload: InvoicePaymentPayload,
+ idempotencyKey?: string,
+): Promise<ServerInvoice> {
+ const response = await billsApi.post<ServerInvoice>(
+  `/invoices/${id}/payments`,
+  payload,
+  idempotencyKey ? { headers: { 'X-Idempotency-Key': idempotencyKey } } : undefined,
+ )
  return response.data
 }
 

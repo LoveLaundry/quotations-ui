@@ -61,6 +61,9 @@ export default function InvoiceDetailPage() {
   const [payReference, setPayReference] = useState('')
   const [paying, setPaying] = useState(false)
   const [payError, setPayError] = useState<string | null>(null)
+  // Stable for one payment attempt: a retry after a timeout replays instead
+  // of paying twice.
+  const paymentKeyRef = useRef<string | null>(null)
   const printRef = useRef<HTMLDivElement>(null)
 
   const toggleBill = (billId: string) =>
@@ -161,13 +164,22 @@ export default function InvoiceDetailPage() {
     }
     setPaying(true)
     setPayError(null)
+    paymentKeyRef.current ??=
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `pay-${Date.now()}-${Math.random().toString(36).slice(2)}`
     try {
-      const updated = await billService.payInvoice(record.serverId, {
-        amount: value,
-        payment_method: payMethod,
-        payment_date: new Date(`${payDate}T12:00:00`).toISOString(),
-        reference: payReference.trim() || undefined,
-      })
+      const updated = await billService.payInvoice(
+        record.serverId,
+        {
+          amount: value,
+          payment_method: payMethod,
+          payment_date: new Date(`${payDate}T12:00:00`).toISOString(),
+          reference: payReference.trim() || undefined,
+        },
+        paymentKeyRef.current,
+      )
+      paymentKeyRef.current = null
       setServerInvoice(updated)
       const next: ConsolidatedInvoiceRecord = {
         ...record,
