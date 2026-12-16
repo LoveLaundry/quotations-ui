@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FileText, Plus, Search, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { Badge } from '../../../components/ui/badge'
 import { PageHeader } from '../../../components/ui/page-header'
 import { Button } from '../../../components/ui/button'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
@@ -15,7 +17,15 @@ import {
 } from '../../../lib/consolidated-invoices'
 import { billService } from '../services/bill.service'
 
-const money = (n: number) => `LKR ${n.toFixed(2)}`
+const moneyFormat = new Intl.NumberFormat('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const money = (n: number) => `LKR ${moneyFormat.format(n)}`
+
+const PAY_TONE: Record<string, 'neutral' | 'warning' | 'success' | 'danger'> = {
+ ISSUED: 'neutral',
+ PARTIALLY_PAID: 'warning',
+ PAID: 'success',
+ CANCELLED: 'danger',
+}
 
 function totalsOf(bills: ConsolidatedInvoiceRecord['bills']) {
   const totalBilled = bills.reduce((s, b) => s + (b.grand_total ?? b.total_amount ?? 0), 0)
@@ -77,7 +87,17 @@ export default function InvoicesListPage() {
 
   const confirmDelete = () => {
     if (!deleting) return
-    softDeleteConsolidatedInvoice(deleting.id)
+    const record = deleting
+    softDeleteConsolidatedInvoice(record.id)
+    // A local delete must release the server invoice too, otherwise its bills
+    // stay marked as invoiced forever.
+    if (record.serverId) {
+      void billService.cancelInvoice(record.serverId).catch((cause: unknown) => {
+        toast.warning(
+          `Deleted here, but the server invoice could not be cancelled: ${cause instanceof Error ? cause.message : 'unknown error'}`,
+        )
+      })
+    }
     setRecords(listConsolidatedInvoices())
     setDeleting(null)
   }
@@ -92,13 +112,20 @@ export default function InvoicesListPage() {
     )
   }, [records, query])
 
-  const totalInvoiced = records.reduce((s, r) => s + (r.totalBilled ?? r.totalOutstanding), 0)
+  const totals = records.reduce(
+    (acc, record) => ({
+      billed: acc.billed + (record.totalBilled ?? 0),
+      paid: acc.paid + (record.totalPaid ?? 0),
+      outstanding: acc.outstanding + (record.totalOutstanding ?? 0),
+    }),
+    { billed: 0, paid: 0, outstanding: 0 },
+  )
 
   return (
     <div className="space-y-5 pb-10">
       <PageHeader
         title="Invoices"
-        subtitle={`Consolidated invoices created in this browser · ${records.length} record${records.length === 1 ? '' : 's'}`}
+        subtitle={`Consolidated invoices · ${records.length} record${records.length === 1 ? '' : 's'}`}
         breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Invoices' }]}
         actions={
           <Link to="/invoices/new">
@@ -110,17 +137,18 @@ export default function InvoicesListPage() {
       />
 
       {records.length > 0 && (
-        <div className="flex flex-wrap gap-3">
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-faint)]">Invoices created</p>
-            <p className="mt-0.5 text-[20px] font-bold text-[var(--text-primary)]">{records.length}</p>
-          </div>
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-faint)]">Total invoiced</p>
-            <p className="mt-0.5 text-[20px] font-bold text-[var(--danger-deep)]">
-              {money(totalInvoiced)}
-            </p>
-          </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            ['Invoices', String(records.length), 'var(--text-primary)'],
+            ['Total invoiced', money(totals.billed), 'var(--text-primary)'],
+            ['Paid', money(totals.paid), 'var(--success-text)'],
+            ['Outstanding', money(totals.outstanding), 'var(--danger-deep)'],
+          ].map(([label, value, color]) => (
+            <div key={label} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-faint)]">{label}</p>
+              <p className="mt-0.5 truncate text-[20px] font-bold tabular-nums" style={{ color }}>{value}</p>
+            </div>
+          ))}
         </div>
       )}
 
@@ -152,7 +180,7 @@ export default function InvoicesListPage() {
       ) : (
         <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-[13px]">
+            <table className="w-full min-w-[880px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-[var(--border)] bg-[var(--surface-2)] text-[11px] uppercase tracking-wide text-[var(--text-faint)]">
                   <th className="px-4 py-3 font-semibold">Invoice</th>
@@ -161,6 +189,7 @@ export default function InvoicesListPage() {
                   <th className="px-4 py-3 font-semibold">Customers</th>
                   <th className="px-4 py-3 text-right font-semibold">Bills</th>
                   <th className="px-4 py-3 text-right font-semibold">Outstanding</th>
+                  <th className="px-4 py-3 font-semibold">Payment</th>
                   <th className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
@@ -173,6 +202,15 @@ export default function InvoicesListPage() {
                     <td className="max-w-[220px] truncate px-4 py-3 text-[var(--text-secondary)]" title={customersOf(record)}>{customersOf(record)}</td>
                     <td className="px-4 py-3 text-right text-[var(--text-secondary)]">{record.bills.length}</td>
                     <td className="px-4 py-3 text-right font-bold text-[var(--danger-deep)]">{money(record.totalOutstanding)}</td>
+                    <td className="px-4 py-3">
+                      {record.serverId ? (
+                        <Badge tone={PAY_TONE[(record.paymentStatus ?? 'ISSUED').toUpperCase()] ?? 'neutral'} dot>
+                          {(record.paymentStatus ?? 'ISSUED').replaceAll('_', ' ').toLowerCase()}
+                        </Badge>
+                      ) : (
+                        <Badge tone="warning" dot>Local only</Badge>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Link

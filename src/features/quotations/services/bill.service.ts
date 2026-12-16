@@ -71,6 +71,12 @@ async function payInvoice(id: string, payload: InvoicePaymentPayload): Promise<S
  return response.data
 }
 
+/** Cancel a server invoice so its bills can be invoiced again. */
+async function cancelInvoice(id: string): Promise<ServerInvoice> {
+ const response = await billsApi.post<ServerInvoice>(`/invoices/${id}/cancel`)
+ return response.data
+}
+
 export function isQueuedInvoiceResponse(
  response: ServerInvoice | QueuedOfflineResponse,
 ): response is QueuedOfflineResponse {
@@ -106,4 +112,4 @@ async function editBill(id: string, payload: Partial<BillPayload>): Promise<Bill
  return response.data
 }
 
-export const billService = { createBill, getBills, getBill, getUnbilledGatePasses, deleteBill, editBill, createInvoice, getInvoice, payInvoice }
+export const billService = { createBill, getBills, getBill, getUnbilledGatePasses, deleteBill, editBill, createInvoice, getInvoice, payInvoice, cancelInvoice }
