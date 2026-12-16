@@ -83,6 +83,8 @@ export interface BillListParams {
   date_to?: string
   gate_pass_date_from?: string
   gate_pass_date_to?: string
+  /** true = only bills grouped into an invoice, false = only un-invoiced. */
+  invoiced?: boolean
   skip?: number
   limit?: number
 }

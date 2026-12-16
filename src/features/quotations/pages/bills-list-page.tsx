@@ -44,6 +44,7 @@ export default function BillsListPage() {
 
  const [searchInput, setSearchInput] = useState('')
  const [search, setSearch] = useState('')
+ const [invoiceFilter, setInvoiceFilter] = useState<'all' | 'invoiced' | 'uninvoiced'>('all')
  const [dateFrom, setDateFrom] = useState('')
  const [dateTo, setDateTo] = useState('')
 
@@ -540,6 +541,31 @@ export default function BillsListPage() {
  </Button>
  )}
  </div>
+ </div>
+
+ <div className="flex flex-wrap items-center gap-1.5">
+ <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-faint)]">Invoice</span>
+ {(
+ [
+ ['all', 'All'],
+ ['invoiced', 'Invoiced'],
+ ['uninvoiced', 'Not invoiced'],
+ ] as const
+ ).map(([value, label]) => (
+ <button
+ key={value}
+ type="button"
+ aria-pressed={invoiceFilter === value}
+ onClick={() => setInvoiceFilter(value)}
+ className={`rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors ${
+ invoiceFilter === value
+ ? 'bg-[var(--brand)] text-white shadow-xs'
+ : 'bg-[var(--surface-2)] text-[var(--text-muted)] hover:bg-[var(--surface-3)] hover:text-[var(--text-primary)]'
+ }`}
+ >
+ {label}
+ </button>
+ ))}
  </div>
 
  {isLoading ? (
