@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { FileText, Plus, Search, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '../../../components/ui/badge'
@@ -57,7 +57,8 @@ async function refreshRecord(record: ConsolidatedInvoiceRecord): Promise<Consoli
 
 export default function InvoicesListPage() {
   const [records, setRecords] = useState<ConsolidatedInvoiceRecord[]>(() => listConsolidatedInvoices())
-  const [query, setQuery] = useState('')
+  const [searchParams] = useSearchParams()
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   const [deleting, setDeleting] = useState<ConsolidatedInvoiceRecord | null>(null)
 
   useEffect(() => {

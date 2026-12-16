@@ -44,6 +44,10 @@ export interface Bill {
   created_at: string
   updated_at?: string
   verification?: Verification
+  /** Set once the bill is grouped into an invoice. */
+  invoice_id?: string | null
+  invoice_no?: string | null
+  invoiced_at?: string | null
 }
 
 export interface BillPayload {

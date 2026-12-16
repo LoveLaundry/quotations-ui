@@ -368,6 +368,22 @@ export default function BillsListPage() {
  },
  { key: 'status', header: 'Status', render: (bill) => <BillStatusBadge status={bill.payment_status} /> },
  {
+ key: 'invoice',
+ header: 'Invoice',
+ render: (bill) =>
+ bill.invoice_no ? (
+ <Link
+ to={`/invoices?q=${encodeURIComponent(bill.invoice_no)}`}
+ className="text-[12px] font-medium text-[var(--danger-deep)] hover:underline"
+ title={`Open invoice ${bill.invoice_no}`}
+ >
+ {bill.invoice_no}
+ </Link>
+ ) : (
+ <span className="text-[12px] text-[var(--text-faint)]">Not invoiced</span>
+ ),
+ },
+ {
  key: 'date',
  header: 'Date',
  render: (bill) => <span className="text-[var(--text-secondary)]">{formatDate(bill.created_at)}</span>,
