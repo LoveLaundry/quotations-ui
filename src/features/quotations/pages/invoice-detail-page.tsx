@@ -21,7 +21,7 @@ import {
   softDeleteConsolidatedInvoice,
   type ConsolidatedInvoiceRecord,
 } from '../../../lib/consolidated-invoices'
-import { billService, type ServerInvoice } from '../services/bill.service'
+import { billService, type ServerInvoice, type ServerInvoicePayment } from '../services/bill.service'
 import { billKeys } from '../hooks/useBills'
 
 const moneyFormat = new Intl.NumberFormat('en-LK', {
@@ -61,6 +61,7 @@ export default function InvoiceDetailPage() {
   const [payReference, setPayReference] = useState('')
   const [paying, setPaying] = useState(false)
   const [payError, setPayError] = useState<string | null>(null)
+  const [payments, setPayments] = useState<ServerInvoicePayment[]>([])
   // Stable for one payment attempt: a retry after a timeout replays instead
   // of paying twice.
   const paymentKeyRef = useRef<string | null>(null)
@@ -107,6 +108,14 @@ export default function InvoiceDetailPage() {
       })
       .catch((cause: unknown) => {
         if (!cancelled) setPayError(describeApiError(cause))
+      })
+    void billService
+      .getInvoicePayments(serverId)
+      .then((items) => {
+        if (!cancelled) setPayments(items)
+      })
+      .catch(() => {
+        if (!cancelled) setPayments([])
       })
     return () => {
       cancelled = true
@@ -191,6 +200,7 @@ export default function InvoiceDetailPage() {
       setRecord(next)
       setPayAmount('')
       setPayReference('')
+      void billService.getInvoicePayments(record.serverId).then(setPayments).catch(() => undefined)
       toast.success(`Payment recorded · invoice is now ${updated.payment_status.replaceAll('_', ' ').toLowerCase()}`)
     } catch (cause) {
       setPayError(describeApiError(cause))
@@ -374,6 +384,28 @@ export default function InvoiceDetailPage() {
                 Outstanding {money(outstanding)}
               </span>
             </div>
+
+            {payments.length > 0 ? (
+              <div className="border-t border-[var(--border)] pt-2">
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">Receipts</p>
+                <ul className="space-y-1">
+                  {payments.map((payment) => (
+                    <li
+                      key={payment.id}
+                      className="flex items-center justify-between gap-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 text-[12px]"
+                    >
+                      <span className="min-w-0 truncate text-[var(--text-secondary)]">
+                        {formatDate(payment.payment_date)}
+                        {payment.payment_method ? ` · ${payment.payment_method}` : ''}
+                        {payment.reference ? ` · ${payment.reference}` : ''}
+                        {payment.reversed_at ? ' · reversed' : ''}
+                      </span>
+                      <strong className="shrink-0 tabular-nums text-[var(--text-primary)]">{money(payment.amount)}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         )}
         {payError ? (

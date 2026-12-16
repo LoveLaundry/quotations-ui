@@ -57,6 +57,17 @@ async function getInvoice(id: string): Promise<ServerInvoice> {
  return response.data
 }
 
+export interface ServerInvoicePayment {
+ id: string
+ bill_id?: string
+ amount: number
+ payment_date: string
+ payment_method?: string | null
+ reference?: string | null
+ status?: string | null
+ reversed_at?: string | null
+}
+
 export interface InvoicePaymentPayload {
  amount: number
  payment_method: string
@@ -77,6 +88,12 @@ async function payInvoice(
   idempotencyKey ? { headers: { 'X-Idempotency-Key': idempotencyKey } } : undefined,
  )
  return response.data
+}
+
+/** Receipts recorded against the bills of one invoice. */
+async function getInvoicePayments(id: string): Promise<ServerInvoicePayment[]> {
+ const response = await billsApi.get<{ items: ServerInvoicePayment[] }>(`/invoices/${id}/payments`)
+ return response.data.items ?? []
 }
 
 /** Cancel a server invoice so its bills can be invoiced again. */
@@ -120,4 +137,4 @@ async function editBill(id: string, payload: Partial<BillPayload>): Promise<Bill
  return response.data
 }
 
-export const billService = { createBill, getBills, getBill, getUnbilledGatePasses, deleteBill, editBill, createInvoice, getInvoice, payInvoice, cancelInvoice }
+export const billService = { createBill, getBills, getBill, getUnbilledGatePasses, deleteBill, editBill, createInvoice, getInvoice, payInvoice, cancelInvoice, getInvoicePayments }
