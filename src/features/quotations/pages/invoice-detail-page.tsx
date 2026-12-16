@@ -14,6 +14,7 @@ import { PrintTarget } from '../../../components/ui/print-target'
 import { ConsolidatedInvoiceTemplate } from '../components/consolidated-invoice-template'
 import { formatDate } from '../../../lib/utils'
 import { describeApiError } from '../../../lib/api-error'
+import { isInvoiceOverdue } from '../../../lib/invoice-due'
 import {
   customersOf,
   getConsolidatedInvoice,
@@ -323,9 +324,17 @@ export default function InvoiceDetailPage() {
               Paying this invoice pays its bills; paying a bill updates this invoice.
             </p>
           </div>
-          <Badge tone={PAY_TONE[paymentStatus] ?? 'neutral'} dot>
-            {paymentStatus.replaceAll('_', ' ').toLowerCase()}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone={PAY_TONE[paymentStatus] ?? 'neutral'} dot>
+              {paymentStatus.replaceAll('_', ' ').toLowerCase()}
+            </Badge>
+            {isInvoiceOverdue({
+              createdAt: serverInvoice?.created_at ?? record?.createdAt ?? '',
+              paymentStatus,
+            }) ? (
+              <Badge tone="danger" dot>Overdue</Badge>
+            ) : null}
+          </div>
         </div>
 
         {!record.serverId ? (

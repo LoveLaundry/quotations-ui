@@ -16,6 +16,7 @@ import {
   type ConsolidatedInvoiceRecord,
 } from '../../../lib/consolidated-invoices'
 import { billService } from '../services/bill.service'
+import { isInvoiceOverdue } from '../../../lib/invoice-due'
 
 const moneyFormat = new Intl.NumberFormat('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const money = (n: number) => `LKR ${moneyFormat.format(n)}`
@@ -204,13 +205,18 @@ export default function InvoicesListPage() {
                     <td className="px-4 py-3 text-right text-[var(--text-secondary)]">{record.bills.length}</td>
                     <td className="px-4 py-3 text-right font-bold text-[var(--danger-deep)]">{money(record.totalOutstanding)}</td>
                     <td className="px-4 py-3">
-                      {record.serverId ? (
-                        <Badge tone={PAY_TONE[(record.paymentStatus ?? 'ISSUED').toUpperCase()] ?? 'neutral'} dot>
-                          {(record.paymentStatus ?? 'ISSUED').replaceAll('_', ' ').toLowerCase()}
-                        </Badge>
-                      ) : (
-                        <Badge tone="warning" dot>Local only</Badge>
-                      )}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {record.serverId ? (
+                          <Badge tone={PAY_TONE[(record.paymentStatus ?? 'ISSUED').toUpperCase()] ?? 'neutral'} dot>
+                            {(record.paymentStatus ?? 'ISSUED').replaceAll('_', ' ').toLowerCase()}
+                          </Badge>
+                        ) : (
+                          <Badge tone="warning" dot>Local only</Badge>
+                        )}
+                        {isInvoiceOverdue({ createdAt: record.createdAt, paymentStatus: record.paymentStatus }) ? (
+                          <Badge tone="danger" dot>Overdue</Badge>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
