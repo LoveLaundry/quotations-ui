@@ -1278,6 +1278,7 @@ export default function MonthlyOperationsPage() {
  quotation_id: quotationIdForPass,
  quotation_title: quotation?.quotation_title || `Monthly receiving · ${monthLabel}`,
  client_name: hotel,
+ hotel_id: hotelId ?? undefined,
  gate_pass_id: gatePass.id,
  items: [],
  notes: `Monthly receiving invoice · ${monthLabel}`,
