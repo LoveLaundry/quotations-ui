@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Printer, Calendar, FileText, CheckSquare, Square, Save, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react'
+import { Printer, Calendar, FileText, CheckSquare, Square, Save, CheckCircle2, AlertTriangle, RefreshCw, Search } from 'lucide-react'
 import { useReactToPrint } from 'react-to-print'
 import { toast } from 'sonner'
 import { useBills } from '../hooks/useBills'
@@ -90,6 +90,8 @@ export default function InvoiceCreatePage() {
  [],
  )
  const [savedAt, setSavedAt] = useState<string | null>(null)
+ const [billQuery, setBillQuery] = useState('')
+ const [visibleBills, setVisibleBills] = useState(60)
  const [localSaved, setLocalSaved] = useState<boolean | null>(null)
  const lastRecordRef = useRef<ConsolidatedInvoiceRecord | null>(null)
  const [serverState, setServerState] = useState<{
@@ -134,10 +136,35 @@ export default function InvoiceCreatePage() {
  })
  const totalOutstanding = chosen.reduce((s, b) => s + (b.outstanding_amount ?? (b.grand_total ?? b.total_amount) ?? 0), 0)
 
- const allSelected = unpaid.length > 0 && chosen.length === unpaid.length
+ // A hotel can have years of unpaid bills: filter before rendering, and only
+ // mount a window of cards instead of a thousand of them.
+ const matchingBills = useMemo(() => {
+  const query = billQuery.trim().toLowerCase()
+  if (!query) return unpaid
+  return unpaid.filter((bill) =>
+   [
+    bill.id,
+    bill.client_name,
+    bill.manual_bill_number,
+    bill.payment_status,
+    String(bill.grand_total ?? bill.total_amount ?? ''),
+    bill.created_at,
+   ]
+    .filter(Boolean)
+    .some((value) => String(value).toLowerCase().includes(query)),
+  )
+ }, [unpaid, billQuery])
+ const shownBills = matchingBills.slice(0, visibleBills)
+
+ const allSelected = matchingBills.length > 0 && matchingBills.every((bill) => selected.has(bill.id))
 
  const toggleAll = () => {
- setSelected(allSelected ? new Set() : new Set(unpaid.map(b => b.id)))
+ setSelected((previous) => {
+  const next = new Set(previous)
+  if (allSelected) matchingBills.forEach((bill) => next.delete(bill.id))
+  else matchingBills.forEach((bill) => next.add(bill.id))
+  return next
+ })
  }
  const toggleOne = (id: string) => {
  setSelected(prev => {
@@ -399,9 +426,10 @@ export default function InvoiceCreatePage() {
  />
  ) : (
  <div className="space-y-2">
- <div className="flex items-center justify-between px-1">
+ <div className="flex flex-wrap items-center justify-between gap-2 px-1">
  <p className="text-[13px] font-medium" style={{ color: 'var(--text-secondary)' }}>
  {unpaid.length} unpaid bill{unpaid.length === 1 ? '' : 's'} in range
+ {matchingBills.length !== unpaid.length ? ` · ${matchingBills.length} matching` : ''}
  </p>
  <p className="text-[13px]" style={{ color: 'var(--text-faint)' }}>
  <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{chosen.length}</span> selected · Outstanding{' '}
@@ -409,8 +437,23 @@ export default function InvoiceCreatePage() {
  </p>
  </div>
 
+ <label className="relative block">
+ <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-faint)]" />
+ <input
+ type="search"
+ value={billQuery}
+ onChange={(event) => {
+ setBillQuery(event.target.value)
+ setVisibleBills(60)
+ }}
+ placeholder="Filter bills by number, customer, status or amount…"
+ aria-label="Filter unpaid bills"
+ className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--danger)] focus:ring-2 focus:ring-[var(--danger)]/10"
+ />
+ </label>
+
  <div className="grid gap-3 sm:grid-cols-2">
- {unpaid.map(bill => {
+ {shownBills.map(bill => {
  const checked = selected.has(bill.id)
  const outstanding = bill.outstanding_amount ?? (bill.grand_total ?? bill.total_amount) ?? 0
  return (
@@ -448,6 +491,13 @@ export default function InvoiceCreatePage() {
  )
  })}
  </div>
+ {matchingBills.length > shownBills.length ? (
+ <div className="flex justify-center pt-1">
+ <Button variant="secondary" onClick={() => setVisibleBills((count) => count + 60)}>
+ Show {Math.min(60, matchingBills.length - shownBills.length)} more bills
+ </Button>
+ </div>
+ ) : null}
  </div>
  )}
  </div>
