@@ -16,6 +16,7 @@ import {
   saveConsolidatedInvoice,
   softDeleteConsolidatedInvoice,
   type ConsolidatedInvoiceRecord,
+  type InvoiceDisplayRecord,
 } from '../../../lib/consolidated-invoices'
 import { billService, type ServerInvoice } from '../services/bill.service'
 import type { Bill } from '../../../types/bill'
@@ -132,7 +133,7 @@ export default function InvoicesListPage() {
   }
 
   /** Open a local record directly, or pull a server invoice into this browser. */
-  const openRecord = async (record: DisplayRecord) => {
+  const openRecord = async (record: InvoiceDisplayRecord) => {
     if (!record.remoteOnly) {
       navigate(`/invoices/${record.id}`)
       return
