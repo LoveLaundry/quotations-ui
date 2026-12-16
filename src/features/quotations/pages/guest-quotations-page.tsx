@@ -9,6 +9,7 @@ import api from '../../../api/api'
 import type { Quotation } from '../../../types/quotation'
 import { formatCalendarDate } from '../../../lib/time'
 import { Logo } from '../../../components/brand/logo'
+import { COMPANY } from '../../../config/company'
 import { Button } from '../../../components/ui/button'
 import { Badge, type BadgeTone } from '../../../components/ui/badge'
 import { EmptyState } from '../../../components/ui/empty-state'
@@ -332,7 +333,12 @@ export default function GuestQuotationsPage() {
  <Phone size={13} aria-hidden className="mt-px shrink-0" />
  <span>
  To confirm a booking, call{' '}
- <span className="font-medium text-[var(--text-tertiary)]">+94 XX XXX XXXX</span>.
+ <a
+ href={`tel:${COMPANY.phone.primary.replace(/\s/g, '')}`}
+ className="font-medium text-[var(--text-tertiary)] hover:underline"
+ >
+ {COMPANY.phone.primary}
+ </a>.
  </span>
  </p>
  <Button variant="secondary" size="sm" onClick={() => setSelected(null)}>
