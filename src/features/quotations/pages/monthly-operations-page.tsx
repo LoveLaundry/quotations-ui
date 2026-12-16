@@ -46,6 +46,7 @@ import {
 } from '../../../components/ui'
 import { cn } from '../../../lib/utils'
 import { formatISODate, getDateParts } from '../../../lib/time'
+import { lookupQuotationPrice, quotationPriceIndex } from '../../../lib/monthly-pricing'
 import { PrintTarget } from '../../../components/ui/print-target'
 import { usePrintPrefixChoice } from '../../../lib/use-print-prefix-choice'
 import {
@@ -1091,7 +1092,7 @@ function Matrix({
 export default function MonthlyOperationsPage() {
  const navigate = useNavigate()
  const queryClient = useQueryClient()
- const { hotel } = useHotelScope()
+ const { hotel, hotelId } = useHotelScope()
  const [kind, setKind] = useState<MonthlyKind>('receiving')
  const [year, setYear] = useState(MONTH_YEAR.year)
  const [month, setMonth] = useState(MONTH_YEAR.month)
@@ -1118,7 +1119,7 @@ export default function MonthlyOperationsPage() {
  quotationTouched.current = false
  }, [kind, hotel, year, month])
 
- const { data, isLoading, isFetching, isError, error, refetch } = useMonthlyMatrix(params)
+ const { data: matrixResponse, isLoading, isFetching, isError, error, refetch } = useMonthlyMatrix(params)
  const { data: quotations = [] } = useQuotations()
  const {
  data: unbilledGatePasses = [],
@@ -1126,10 +1127,6 @@ export default function MonthlyOperationsPage() {
  isError: unbilledError,
  error: unbilledErrorDetails,
  } = useUnbilledGatePasses(hotel ?? undefined, Boolean(hotel))
- const analysis = useMemo(
- () => data ? analyzeMonthlyMatrix(data) : null,
- [data],
- )
  const printReport = useReactToPrint({
  contentRef: reportRef,
  documentTitle: `Monthly-Operations-${hotel ?? 'Hotel'}-${year}-${String(month).padStart(2, '0')}`,
@@ -1148,8 +1145,42 @@ export default function MonthlyOperationsPage() {
  }
 
  const hotelQuotations = useMemo(
- () => quotations.filter((q) => hotel && q.client_name === hotel),
- [quotations, hotel],
+ () => quotations.filter((q) => {
+ const sameRegistry =
+ Boolean(hotelId) && Boolean(q.hotel_id) && String(q.hotel_id) === String(hotelId)
+ const sameName =
+ Boolean(hotel) && (q.client_name ?? '').trim().toLowerCase() === (hotel ?? '').trim().toLowerCase()
+ return sameRegistry || sameName
+ }),
+ [quotations, hotel, hotelId],
+ )
+
+ const selectedQuotation = useMemo(
+ () => hotelQuotations.find((q) => String(q.id) === quotationId),
+ [hotelQuotations, quotationId],
+ )
+ const clientPrices = useMemo(
+ () => quotationPriceIndex(selectedQuotation?.line_items ?? []),
+ [selectedQuotation],
+ )
+ // Fill any row the server could not price from the quotation this browser
+ // already holds. Values are estimates either way; this keeps the grid honest
+ // when the server's quotation lookup misses (spelling, tenancy, decrypt).
+ const data = useMemo<MonthlyMatrixResponse | undefined>(() => {
+ if (!matrixResponse) return undefined
+ if (clientPrices.size === 0) return matrixResponse
+ return {
+ ...matrixResponse,
+ rows: matrixResponse.rows.map((row) => {
+ if (row.has_price) return row
+ const price = lookupQuotationPrice(clientPrices, row.item_name, row.specification)
+ return price ? { ...row, unit_price: price, has_price: true } : row
+ }),
+ }
+ }, [matrixResponse, clientPrices])
+ const analysis = useMemo(
+ () => data ? analyzeMonthlyMatrix(data) : null,
+ [data],
  )
 
  // Keep the selection valid and default to a real contract so the grid is
