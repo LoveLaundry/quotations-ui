@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ArrowRight, CalendarDays, ClipboardList, Info, PackageOpen, Printer, Receipt, RefreshCw, Search } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useReactToPrint } from 'react-to-print'
-import { useHotelScope } from '../../../context/HotelContext'
+import { useHotel, useHotelScope } from '../../../context/HotelContext'
 import {
  useActivateDelivery,
  useActivateGatePass,
@@ -1093,6 +1093,14 @@ export default function MonthlyOperationsPage() {
  const navigate = useNavigate()
  const queryClient = useQueryClient()
  const { hotel, hotelId } = useHotelScope()
+ const [searchParams] = useSearchParams()
+ const { setSelectedHotel } = useHotel()
+
+ // Deep link from the platform Quotations tab: scope the workspace to a hotel.
+ useEffect(() => {
+ const requested = searchParams.get('hotel')
+ if (requested) setSelectedHotel(requested)
+ }, [searchParams, setSelectedHotel])
  const [kind, setKind] = useState<MonthlyKind>('receiving')
  const [year, setYear] = useState(MONTH_YEAR.year)
  const [month, setMonth] = useState(MONTH_YEAR.month)

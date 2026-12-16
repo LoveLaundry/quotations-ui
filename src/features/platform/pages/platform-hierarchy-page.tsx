@@ -22,6 +22,7 @@ import { quotationService } from '../../quotations/services/quotation.service'
 import { useAuth } from '../../../context/AuthContext'
 import type { Quotation } from '../../../types/quotation'
 import HierarchyTree, { type HierarchyInspectPayload } from '../components/hierarchy-tree'
+import { QuotationOperationsTab } from '../components/quotation-operations-tab'
 import {
  CATEGORY_ORDER,
  ROOT_NODE_KEY,
@@ -29,7 +30,7 @@ import {
  laundryNodeKey,
 } from '../lib/platform-tree'
 
-type ViewMode = 'tree' | 'cluster' | 'matrix'
+type ViewMode = 'tree' | 'cluster' | 'quotations'
 type FilterType = 'all' | 'laundries' | 'hotels' | 'shops' | 'users' | 'quotations' | 'unlinked'
 
 export default function PlatformHierarchyPage() {
@@ -551,6 +552,18 @@ export default function PlatformHierarchyPage() {
  >
  <LayoutGrid size={13} /> Clusters
  </button>
+ <button
+ type="button"
+ onClick={() => setViewMode('quotations')}
+ title="Quotation contracts and their connections"
+ className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition-all ${
+ viewMode === 'quotations'
+ ? 'bg-[var(--surface-1)] text-[var(--text-primary)] shadow-xs'
+ : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+ }`}
+ >
+ <FileText size={13} /> Quotations
+ </button>
  </div>
  </div>
  </div>
@@ -568,6 +581,16 @@ export default function PlatformHierarchyPage() {
  </p>
  </div>
  </div>
+ ) : viewMode === 'quotations' ? (
+ <QuotationOperationsTab
+ hierarchy={hierarchy}
+ search={search}
+ onOpenQuotation={(id) => navigate(`/quotations/${id}`)}
+ onLinkQuotation={(quotationId, hotelId, laundryId) => openLinkDialog(quotationId, hotelId, laundryId)}
+ onUnlinkQuotation={(quotationId, laundryId) =>
+ linkMutation.mutate({ quotationId, hotelId: null, laundryId })
+ }
+ />
  ) : !filteredData?.laundries.length ? (
  <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-1)] p-12 text-center">
  <ShieldCheck size={36} className="mx-auto text-[var(--text-muted)] opacity-60" />
