@@ -46,9 +46,15 @@ export interface InvoiceCreatePayload {
  * the hotel's) can see it and tag the included bills as invoiced. Re-posting
  * the same invoice number returns the existing record instead of duplicating.
  */
-async function createInvoice(payload: InvoiceCreatePayload): Promise<ServerInvoice> {
- const response = await billsApi.post<ServerInvoice>('/invoices', payload)
+async function createInvoice(payload: InvoiceCreatePayload): Promise<ServerInvoice | QueuedOfflineResponse> {
+ const response = await billsApi.post<ServerInvoice | QueuedOfflineResponse>('/invoices', payload)
  return response.data
+}
+
+export function isQueuedInvoiceResponse(
+ response: ServerInvoice | QueuedOfflineResponse,
+): response is QueuedOfflineResponse {
+ return 'queued' in response && response.queued === true
 }
 
 async function getBills(params: BillListParams = {}): Promise<BillListResponse> {

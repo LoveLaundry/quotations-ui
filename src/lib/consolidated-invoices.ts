@@ -61,13 +61,15 @@ function readAll(): ConsolidatedInvoiceRecord[] {
   }
 }
 
-function writeAll(records: ConsolidatedInvoiceRecord[]): void {
+function writeAll(records: ConsolidatedInvoiceRecord[]): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records))
     window.dispatchEvent(new Event('lovelaundry:consolidated-invoices'))
+    return true
   } catch {
     // Browser storage can be unavailable (private mode / quota). Printing must
-    // still work when the record cannot be kept.
+    // still work when the record cannot be kept, so callers get a boolean.
+    return false
   }
 }
 
@@ -85,10 +87,10 @@ export function getConsolidatedInvoice(id: string): ConsolidatedInvoiceRecord | 
   return readAll().find(r => r.id === id && !r.deletedAt)
 }
 
-export function saveConsolidatedInvoice(record: ConsolidatedInvoiceRecord): void {
+export function saveConsolidatedInvoice(record: ConsolidatedInvoiceRecord): boolean {
   const existing = readAll().filter(r => r.id !== record.id)
   existing.push(record)
-  writeAll(existing)
+  return writeAll(existing)
 }
 
 export function softDeleteConsolidatedInvoice(id: string): ConsolidatedInvoiceRecord | undefined {

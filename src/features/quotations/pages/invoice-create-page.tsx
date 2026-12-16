@@ -1,11 +1,11 @@
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Printer, Calendar, FileText, CheckSquare, Square, Save } from 'lucide-react'
+import { Printer, Calendar, FileText, CheckSquare, Square, Save, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react'
 import { useReactToPrint } from 'react-to-print'
 import { toast } from 'sonner'
 import { useBills } from '../hooks/useBills'
-import { billService } from '../services/bill.service'
+import { billService, isQueuedInvoiceResponse } from '../services/bill.service'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Badge } from '../../../components/ui/badge'
@@ -39,6 +39,16 @@ interface CustomerAddressEntry {
 
 function defaultThisMonthRange() {
  return { from: startOfMonthISO(), to: todayISO() }
+}
+
+/** Prefer the server's detail string over axios's generic message. */
+function describeError(cause: unknown): string {
+ const err = cause as { response?: { data?: { detail?: unknown }; status?: number }; message?: string }
+ const detail = err?.response?.data?.detail
+ if (typeof detail === 'string' && detail.trim()) return detail
+ if (detail && typeof detail === 'object') return JSON.stringify(detail)
+ if (err?.response?.status) return `Request failed with status ${err.response.status}`
+ return err?.message || 'Unknown error'
 }
 
 function isUnpaid(b: Bill): boolean {
@@ -89,6 +99,11 @@ export default function InvoiceCreatePage() {
  [],
  )
  const [savedAt, setSavedAt] = useState<string | null>(null)
+ const [localSaved, setLocalSaved] = useState<boolean | null>(null)
+ const [serverState, setServerState] = useState<{
+  status: 'idle' | 'saving' | 'queued' | 'saved' | 'error'
+  message?: string
+ }>({ status: 'idle' })
 
  // Default all unpaid bills as selected whenever the list changes
  useEffect(() => {
@@ -157,8 +172,35 @@ export default function InvoiceCreatePage() {
   * hotel portal can tag its bills as invoiced). Values are passed explicitly
   * because state setters have not committed yet when printing starts.
   */
+ const syncInvoiceToServer = () => {
+  setServerState({ status: 'saving' })
+  return billService
+   .createInvoice({
+    invoice_no: invoiceNo,
+    bill_ids: chosen.map((bill) => bill.id),
+    date_from: dateFrom || undefined,
+    date_to: dateTo || undefined,
+    notes: `Consolidated invoice ${invoiceNo}`,
+   })
+   .then((server) => {
+    if (isQueuedInvoiceResponse(server)) {
+     setServerState({ status: 'queued', message: 'queued until the connection returns' })
+     toast.info('Invoice queued for sync - it will reach the server when the connection returns.')
+     return server
+    }
+    setServerState({ status: 'saved' })
+    toast.success(`Invoice ${server.invoice_no} saved.`)
+    return server
+   })
+   .catch((cause: unknown) => {
+    const message = describeError(cause)
+    setServerState({ status: 'error', message })
+    toast.warning(`Could not save the invoice on the server: ${message}`)
+    return null
+   })
+ }
  const persistInvoice = (opts: { signature: string; prefix: boolean; details?: InvoiceBankDetails }) => {
-  saveConsolidatedInvoice(recordFromBills({
+  const kept = saveConsolidatedInvoice(recordFromBills({
    id: invoiceIdentity.id,
    createdAt: invoiceIdentity.createdAt,
    dateFrom,
@@ -171,25 +213,9 @@ export default function InvoiceCreatePage() {
    includePaymentDetails,
    bankDetails: includePaymentDetails ? opts.details : undefined,
   }))
+  setLocalSaved(kept)
   setSavedAt(new Date().toISOString())
-  return billService
-   .createInvoice({
-    invoice_no: invoiceNo,
-    bill_ids: chosen.map((bill) => bill.id),
-    date_from: dateFrom || undefined,
-    date_to: dateTo || undefined,
-    notes: `Consolidated invoice ${invoiceNo}`,
-   })
-   .then((server) => {
-    toast.success(`Invoice ${server.invoice_no} saved.`)
-    return server
-   })
-   .catch((cause: unknown) => {
-    toast.warning(
-     `Saved in this browser, but the server did not store it: ${cause instanceof Error ? cause.message : 'unknown error'}`,
-    )
-    return null
-   })
+  return syncInvoiceToServer()
  }
  const saveInvoice = () => {
   if (chosen.length === 0) return
@@ -256,6 +282,47 @@ export default function InvoiceCreatePage() {
  }
  />
  </div>
+
+ {savedAt ? (
+ <div
+ className={`print:hidden flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-[12px] ${
+ serverState.status === 'error' || serverState.status === 'queued'
+ ? 'border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--warning-text)]'
+ : 'border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--success-text)]'
+ }`}
+ role="status"
+ >
+ {serverState.status === 'error' || serverState.status === 'queued' ? (
+ <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+ ) : serverState.status === 'saved' ? (
+ <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
+ ) : (
+ <RefreshCw className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
+ )}
+ <span className="min-w-0">
+ <strong>Invoice {invoiceNo}</strong>{' '}
+ {localSaved === false ? 'could not be kept in this browser (storage unavailable)' : 'saved in this browser'}
+ {serverState.status === 'saving'
+ ? ' · syncing to the server…'
+ : serverState.status === 'saved'
+ ? ' · saved on the server'
+ : serverState.status === 'queued'
+ ? ` · ${serverState.message}`
+ : serverState.status === 'error'
+ ? ` · server sync failed: ${serverState.message}`
+ : ''}
+ </span>
+ {serverState.status === 'error' ? (
+ <button
+ type="button"
+ className="ml-auto inline-flex items-center gap-1 rounded border border-current px-2 py-0.5 font-semibold"
+ onClick={() => void syncInvoiceToServer()}
+ >
+ <RefreshCw className="h-3 w-3" aria-hidden /> Retry sync
+ </button>
+ ) : null}
+ </div>
+ ) : null}
 
  {isClientAddressError && (
  <div className="print:hidden">
