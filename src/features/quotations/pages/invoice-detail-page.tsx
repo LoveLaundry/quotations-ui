@@ -3,13 +3,17 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronRight, FileText, Printer, Trash2 } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
 import { useReactToPrint } from 'react-to-print'
+import { toast } from 'sonner'
 import { PageHeader } from '../../../components/ui/page-header'
+import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
+import { Input } from '../../../components/ui/input'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { PrintTarget } from '../../../components/ui/print-target'
 import { ConsolidatedInvoiceTemplate } from '../components/consolidated-invoice-template'
 import { formatDate } from '../../../lib/utils'
+import { describeApiError } from '../../../lib/api-error'
 import {
   customersOf,
   getConsolidatedInvoice,
@@ -17,7 +21,7 @@ import {
   softDeleteConsolidatedInvoice,
   type ConsolidatedInvoiceRecord,
 } from '../../../lib/consolidated-invoices'
-import { billService } from '../services/bill.service'
+import { billService, type ServerInvoice } from '../services/bill.service'
 import { billKeys } from '../hooks/useBills'
 
 const moneyFormat = new Intl.NumberFormat('en-LK', {
@@ -26,6 +30,13 @@ const moneyFormat = new Intl.NumberFormat('en-LK', {
 })
 const money = (n: number) => `LKR ${moneyFormat.format(n)}`
 const quantityFormat = new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2 })
+
+const PAY_TONE: Record<string, 'neutral' | 'warning' | 'success' | 'danger'> = {
+  ISSUED: 'neutral',
+  PARTIALLY_PAID: 'warning',
+  PAID: 'success',
+  CANCELLED: 'danger',
+}
 
 function totalsOf(bills: ConsolidatedInvoiceRecord['bills']) {
   const totalBilled = bills.reduce((s, b) => s + (b.grand_total ?? b.total_amount ?? 0), 0)
@@ -43,6 +54,13 @@ export default function InvoiceDetailPage() {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [includePaymentDetails, setIncludePaymentDetails] = useState<boolean>(() => getConsolidatedInvoice(id)?.includePaymentDetails !== false)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const [serverInvoice, setServerInvoice] = useState<ServerInvoice | null>(null)
+  const [payAmount, setPayAmount] = useState('')
+  const [payMethod, setPayMethod] = useState('CASH')
+  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [payReference, setPayReference] = useState('')
+  const [paying, setPaying] = useState(false)
+  const [payError, setPayError] = useState<string | null>(null)
   const printRef = useRef<HTMLDivElement>(null)
 
   const toggleBill = (billId: string) =>
@@ -69,6 +87,28 @@ export default function InvoiceDetailPage() {
       window.removeEventListener('lovelaundry:consolidated-invoices', refresh)
     }
   }, [id])
+
+  // The server invoice is the money source of truth; the local record is the
+  // printable snapshot. Load it when this invoice has already been synced.
+  useEffect(() => {
+    const serverId = record?.serverId
+    if (!serverId) {
+      setServerInvoice(null)
+      return
+    }
+    let cancelled = false
+    billService
+      .getInvoice(serverId)
+      .then((invoice) => {
+        if (!cancelled) setServerInvoice(invoice)
+      })
+      .catch((cause: unknown) => {
+        if (!cancelled) setPayError(describeApiError(cause))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [record?.serverId])
 
   // Pull fresh bill data so approved adjustments / payments are reflected.
   const freshBills = useQueries({
@@ -108,6 +148,77 @@ export default function InvoiceDetailPage() {
     setRecord(next)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, freshKey])
+
+  const outstanding = serverInvoice?.total_outstanding ?? record?.totalOutstanding ?? 0
+  const paymentStatus = serverInvoice?.payment_status ?? record?.paymentStatus ?? 'ISSUED'
+  const canPay = Boolean(record?.serverId) && outstanding > 0.005 && !paying
+
+  async function submitPayment(value: number) {
+    if (!record?.serverId || paying) return
+    if (!(value > 0)) {
+      setPayError('Enter an amount greater than zero.')
+      return
+    }
+    setPaying(true)
+    setPayError(null)
+    try {
+      const updated = await billService.payInvoice(record.serverId, {
+        amount: value,
+        payment_method: payMethod,
+        payment_date: new Date(`${payDate}T12:00:00`).toISOString(),
+        reference: payReference.trim() || undefined,
+      })
+      setServerInvoice(updated)
+      const next: ConsolidatedInvoiceRecord = {
+        ...record,
+        totalPaid: updated.total_paid,
+        totalOutstanding: updated.total_outstanding,
+        paymentStatus: updated.payment_status,
+      }
+      saveConsolidatedInvoice(next)
+      setRecord(next)
+      setPayAmount('')
+      setPayReference('')
+      toast.success(`Payment recorded · invoice is now ${updated.payment_status.replaceAll('_', ' ').toLowerCase()}`)
+    } catch (cause) {
+      setPayError(describeApiError(cause))
+    } finally {
+      setPaying(false)
+    }
+  }
+
+  async function syncInvoice() {
+    if (!record) return
+    setPaying(true)
+    setPayError(null)
+    try {
+      const server = await billService.createInvoice({
+        invoice_no: record.invoiceNo,
+        bill_ids: record.bills.map((bill) => bill.id),
+        date_from: record.dateFrom,
+        date_to: record.dateTo,
+      })
+      if ('queued' in server) {
+        toast.info('Invoice queued for sync.')
+        return
+      }
+      const next: ConsolidatedInvoiceRecord = {
+        ...record,
+        serverId: server.id,
+        paymentStatus: server.payment_status,
+        totalPaid: server.total_paid,
+        totalOutstanding: server.total_outstanding,
+      }
+      saveConsolidatedInvoice(next)
+      setRecord(next)
+      setServerInvoice(server)
+      toast.success('Invoice saved to the server.')
+    } catch (cause) {
+      setPayError(describeApiError(cause))
+    } finally {
+      setPaying(false)
+    }
+  }
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
@@ -180,6 +291,82 @@ export default function InvoiceDetailPage() {
             <p className="mt-0.5 truncate text-[15px] font-bold text-[var(--text-primary)]">{value}</p>
           </div>
         ))}
+      </div>
+
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
+          <div>
+            <p className="text-[13px] font-semibold text-[var(--text-primary)]">Payments</p>
+            <p className="text-[11.5px] text-[var(--text-muted)]">
+              Paying this invoice pays its bills; paying a bill updates this invoice.
+            </p>
+          </div>
+          <Badge tone={PAY_TONE[paymentStatus] ?? 'neutral'} dot>
+            {paymentStatus.replaceAll('_', ' ').toLowerCase()}
+          </Badge>
+        </div>
+
+        {!record.serverId ? (
+          <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <p className="min-w-0 flex-1 text-[12px] text-[var(--text-secondary)]">
+              This invoice is only stored in this browser. Save it to the server before recording payments.
+            </p>
+            <Button variant="secondary" disabled={paying} onClick={() => void syncInvoice()}>
+              Save to server
+            </Button>
+          </div>
+        ) : (
+          <div className="grid gap-3 px-4 py-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--text-secondary)]">
+                Amount (LKR)
+                <Input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={payAmount}
+                  placeholder={outstanding.toFixed(2)}
+                  onChange={(event) => setPayAmount(event.target.value)}
+                  className="h-9 w-32"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--text-secondary)]">
+                Method
+                <select
+                  value={payMethod}
+                  onChange={(event) => setPayMethod(event.target.value)}
+                  className="h-9 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-[13px] text-[var(--text-primary)]"
+                >
+                  {['CASH', 'BANK_TRANSFER', 'CARD', 'CHEQUE'].map((method) => (
+                    <option key={method} value={method}>{method.replaceAll('_', ' ')}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--text-secondary)]">
+                Date
+                <Input type="date" value={payDate} onChange={(event) => setPayDate(event.target.value)} className="h-9 w-36" />
+              </label>
+              <label className="flex min-w-[140px] flex-1 flex-col gap-1 text-[11px] font-medium text-[var(--text-secondary)]">
+                Reference
+                <Input value={payReference} onChange={(event) => setPayReference(event.target.value)} placeholder="Slip / receipt no." className="h-9" />
+              </label>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" disabled={!canPay} onClick={() => void submitPayment(Number(payAmount))}>
+                Record payment
+              </Button>
+              <Button disabled={!canPay} onClick={() => void submitPayment(outstanding)}>
+                Mark fully paid ({money(outstanding)})
+              </Button>
+              <span className="text-[11.5px] text-[var(--text-faint)]">
+                Outstanding {money(outstanding)}
+              </span>
+            </div>
+          </div>
+        )}
+        {payError ? (
+          <p className="px-4 pb-3 text-[12px] text-[var(--danger-text)]" role="alert">{payError}</p>
+        ) : null}
       </div>
 
       <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] print:hidden">

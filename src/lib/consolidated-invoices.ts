@@ -17,6 +17,10 @@ export interface ConsolidatedInvoiceRecord {
   id: string
   invoiceNo: string
   createdAt: string
+  /** bill-service invoice id once the record has been stored on the server. */
+  serverId?: string
+  /** Last known server payment state (ISSUED, PARTIALLY_PAID, PAID). */
+  paymentStatus?: string
   /** Set when the invoice is soft-deleted; the record is kept for audit. */
   deletedAt?: string
   dateFrom: string

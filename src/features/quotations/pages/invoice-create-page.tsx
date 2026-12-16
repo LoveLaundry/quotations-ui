@@ -6,6 +6,7 @@ import { useReactToPrint } from 'react-to-print'
 import { toast } from 'sonner'
 import { useBills } from '../hooks/useBills'
 import { billService, isQueuedInvoiceResponse } from '../services/bill.service'
+import { describeApiError } from '../../../lib/api-error'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Badge } from '../../../components/ui/badge'
@@ -17,7 +18,7 @@ import { Skeleton } from '../../../components/ui/skeleton'
 import { PageHeader } from '../../../components/ui/page-header'
 import { Notice } from '../../../components/ui/notice'
 import { formatDate } from '../../../lib/utils'
-import { listAllConsolidatedInvoices, recordFromBills, saveConsolidatedInvoice } from '../../../lib/consolidated-invoices'
+import { listAllConsolidatedInvoices, recordFromBills, saveConsolidatedInvoice, type ConsolidatedInvoiceRecord } from '../../../lib/consolidated-invoices'
 import { ConsolidatedInvoiceTemplate } from '../components/consolidated-invoice-template'
 import type { Bill } from '../../../types/bill'
 import { startOfMonthISO, todayISO } from '../../../lib/time'
@@ -39,16 +40,6 @@ interface CustomerAddressEntry {
 
 function defaultThisMonthRange() {
  return { from: startOfMonthISO(), to: todayISO() }
-}
-
-/** Prefer the server's detail string over axios's generic message. */
-function describeError(cause: unknown): string {
- const err = cause as { response?: { data?: { detail?: unknown }; status?: number }; message?: string }
- const detail = err?.response?.data?.detail
- if (typeof detail === 'string' && detail.trim()) return detail
- if (detail && typeof detail === 'object') return JSON.stringify(detail)
- if (err?.response?.status) return `Request failed with status ${err.response.status}`
- return err?.message || 'Unknown error'
 }
 
 function isUnpaid(b: Bill): boolean {
@@ -100,6 +91,7 @@ export default function InvoiceCreatePage() {
  )
  const [savedAt, setSavedAt] = useState<string | null>(null)
  const [localSaved, setLocalSaved] = useState<boolean | null>(null)
+ const lastRecordRef = useRef<ConsolidatedInvoiceRecord | null>(null)
  const [serverState, setServerState] = useState<{
   status: 'idle' | 'saving' | 'queued' | 'saved' | 'error'
   message?: string
@@ -189,18 +181,27 @@ export default function InvoiceCreatePage() {
      return server
     }
     setServerState({ status: 'saved' })
+    // Keep the server id with the local record so the detail page can
+    // record payments against this exact invoice.
+    if (lastRecordRef.current) {
+     saveConsolidatedInvoice({
+      ...lastRecordRef.current,
+      serverId: server.id,
+      paymentStatus: server.payment_status,
+     })
+    }
     toast.success(`Invoice ${server.invoice_no} saved.`)
     return server
    })
    .catch((cause: unknown) => {
-    const message = describeError(cause)
+    const message = describeApiError(cause)
     setServerState({ status: 'error', message })
     toast.warning(`Could not save the invoice on the server: ${message}`)
     return null
    })
  }
  const persistInvoice = (opts: { signature: string; prefix: boolean; details?: InvoiceBankDetails }) => {
-  const kept = saveConsolidatedInvoice(recordFromBills({
+  const record = recordFromBills({
    id: invoiceIdentity.id,
    createdAt: invoiceIdentity.createdAt,
    dateFrom,
@@ -212,7 +213,9 @@ export default function InvoiceCreatePage() {
    includePrefix: opts.prefix,
    includePaymentDetails,
    bankDetails: includePaymentDetails ? opts.details : undefined,
-  }))
+  })
+  lastRecordRef.current = record
+  const kept = saveConsolidatedInvoice(record)
   setLocalSaved(kept)
   setSavedAt(new Date().toISOString())
   return syncInvoiceToServer()

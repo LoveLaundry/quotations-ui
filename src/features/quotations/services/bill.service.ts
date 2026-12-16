@@ -26,6 +26,7 @@ export interface ServerInvoice {
  total_paid: number
  total_outstanding: number
  status: string
+ payment_status: string
  date_from?: string | null
  date_to?: string | null
  notes?: string | null
@@ -48,6 +49,25 @@ export interface InvoiceCreatePayload {
  */
 async function createInvoice(payload: InvoiceCreatePayload): Promise<ServerInvoice | QueuedOfflineResponse> {
  const response = await billsApi.post<ServerInvoice | QueuedOfflineResponse>('/invoices', payload)
+ return response.data
+}
+
+async function getInvoice(id: string): Promise<ServerInvoice> {
+ const response = await billsApi.get<ServerInvoice>(`/invoices/${id}`)
+ return response.data
+}
+
+export interface InvoicePaymentPayload {
+ amount: number
+ payment_method: string
+ payment_date: string
+ reference?: string
+ notes?: string
+}
+
+/** Pay an invoice; bill-service pays its bills and re-derives the invoice. */
+async function payInvoice(id: string, payload: InvoicePaymentPayload): Promise<ServerInvoice> {
+ const response = await billsApi.post<ServerInvoice>(`/invoices/${id}/payments`, payload)
  return response.data
 }
 
@@ -86,4 +106,4 @@ async function editBill(id: string, payload: Partial<BillPayload>): Promise<Bill
  return response.data
 }
 
-export const billService = { createBill, getBills, getBill, getUnbilledGatePasses, deleteBill, editBill, createInvoice }
+export const billService = { createBill, getBills, getBill, getUnbilledGatePasses, deleteBill, editBill, createInvoice, getInvoice, payInvoice }
