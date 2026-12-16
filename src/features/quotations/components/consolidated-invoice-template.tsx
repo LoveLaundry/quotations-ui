@@ -118,10 +118,59 @@ function quantityFor(bill: Bill, column: InvoiceColumn): number {
  .reduce((sum, item) => sum + (column.measure === 'pieces' ? item.piece_count ?? 0 : item.quantity), 0)
 }
 
+interface ItemPriceRow {
+ key: string
+ name: string
+ unit: 'kg' | 'pcs'
+ quantity: number
+ pieces: number
+ value: number
+ prices: number[]
+}
+
+/** One row per item across every bill, carrying its price(s) and value. */
+function buildItemPriceRows(bills: Bill[]): ItemPriceRow[] {
+ const map = new Map<string, ItemPriceRow>()
+ for (const bill of bills) {
+ for (const item of bill.items) {
+ const unit = itemUnit(item)
+ const key = `${item.item_name}::${unit}`
+ const entry = map.get(key) ?? {
+ key,
+ name: item.item_name,
+ unit,
+ quantity: 0,
+ pieces: 0,
+ value: 0,
+ prices: [],
+ }
+ entry.quantity += item.quantity
+ entry.pieces += item.piece_count ?? 0
+ entry.value += item.line_total ?? item.quantity * item.unit_price
+ if (item.unit_price > 0) entry.prices.push(item.unit_price)
+ map.set(key, entry)
+ }
+ }
+ return [...map.values()].sort((a, b) => b.value - a.value || a.name.localeCompare(b.name))
+}
+
+/** A single rate when every line agrees, otherwise the observed range. */
+function priceLabel(prices: number[]): string {
+ const unique = [...new Set(prices)].sort((a, b) => a - b)
+ if (unique.length === 0) return '—'
+ if (unique.length === 1) return unique[0].toFixed(2)
+ return `${unique[0].toFixed(2)} – ${unique[unique.length - 1].toFixed(2)}`
+}
+
+const quantityFormat = new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2 })
+const amountFormat = new Intl.NumberFormat('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
 export const ConsolidatedInvoiceTemplate = React.forwardRef<HTMLDivElement, ConsolidatedInvoiceTemplateProps>(
  ({ bills, dateFrom, dateTo, invoiceNo, clientAddress, managerSignature, includePrefix = true, includePaymentDetails = true, bankDetails, generatedAt }, ref) => {
  const invoiceBills = bills.filter((bill) => bill.payment_status !== 'CANCELLED')
  const itemColumns = buildItemColumns(invoiceBills)
+ const itemPriceRows = buildItemPriceRows(invoiceBills)
+ const itemSubtotal = itemPriceRows.reduce((sum, row) => sum + row.value, 0)
  const clientNames = [...new Set(invoiceBills.map((bill) => bill.client_name))]
  const clientName = clientNames.length > 1 ? 'Multiple clients' : clientNames[0] ?? '—'
  const totalAmount = invoiceBills.reduce((sum, bill) => sum + (bill.grand_total ?? bill.total_amount), 0)
@@ -215,6 +264,50 @@ export const ConsolidatedInvoiceTemplate = React.forwardRef<HTMLDivElement, Cons
  </tr>
  </tfoot>
  </table>
+
+ {itemPriceRows.length > 0 && (
+ <>
+ <h2 style={{ margin: '16px 0 6px', textAlign: 'center', fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' }}>
+ Item price breakdown
+ </h2>
+ <table className="inv-table">
+ <thead>
+ <tr>
+ <th>Item</th>
+ <th>Unit</th>
+ <th>Total quantity</th>
+ <th>Unit price (LKR)</th>
+ <th>Amount (LKR)</th>
+ </tr>
+ </thead>
+ <tbody>
+ {itemPriceRows.map((row) => (
+ <tr key={row.key}>
+ <td className="item-name">{row.name}</td>
+ <td>{row.unit}</td>
+ <td className="num">
+ {quantityFormat.format(row.quantity)}
+ {row.unit === 'kg' && row.pieces > 0 ? ` / ${quantityFormat.format(row.pieces)} pcs` : ''}
+ </td>
+ <td className="num">{priceLabel(row.prices)}</td>
+ <td className="num">{amountFormat.format(row.value)}</td>
+ </tr>
+ ))}
+ </tbody>
+ <tfoot>
+ <tr>
+ <td className="item-name" colSpan={4}>ITEM SUBTOTAL</td>
+ <td className="num">{amountFormat.format(itemSubtotal)}</td>
+ </tr>
+ </tfoot>
+ </table>
+ {Math.abs(itemSubtotal - totalAmount) > 0.05 && (
+ <p style={{ margin: '4px 0 0', fontSize: 8, fontStyle: 'italic' }}>
+ Item subtotal excludes invoice-level discounts, transport, taxes and additional charges.
+ </p>
+ )}
+ </>
+ )}
 
  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
  <div className="inv-box" style={{ minWidth: 240, fontSize: 11, lineHeight: 1.9 }}>

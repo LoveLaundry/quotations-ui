@@ -3,6 +3,7 @@ import {
   getConsolidatedInvoice,
   listAllConsolidatedInvoices,
   listConsolidatedInvoices,
+  recordFromBills,
   restoreConsolidatedInvoice,
   saveConsolidatedInvoice,
   softDeleteConsolidatedInvoice,
@@ -90,5 +91,24 @@ describe('consolidated invoice soft deletion', () => {
     expect(restored?.deletedAt).toBeUndefined()
     expect(getConsolidatedInvoice('deleted')?.id).toBe('deleted')
     expect(listConsolidatedInvoices().map((record) => record.id)).toEqual(['deleted'])
+  })
+
+  it('reuses the invoice identity when the same generated invoice is saved twice', () => {
+    const base = {
+      dateFrom: '2026-01-01',
+      dateTo: '2026-01-31',
+      invoiceNo: 'INV-1',
+      id: 'inv_fixed',
+      createdAt: '2026-01-05T00:00:00.000Z',
+    }
+    saveConsolidatedInvoice(recordFromBills({ ...base, bills: [bill('a')] }))
+    saveConsolidatedInvoice(recordFromBills({ ...base, bills: [bill('a'), bill('b')] }))
+
+    const all = listAllConsolidatedInvoices()
+    expect(all).toHaveLength(1)
+    expect(all[0].id).toBe('inv_fixed')
+    expect(all[0].createdAt).toBe('2026-01-05T00:00:00.000Z')
+    expect(all[0].bills).toHaveLength(2)
+    expect(all[0].totalBilled).toBe(20)
   })
 })

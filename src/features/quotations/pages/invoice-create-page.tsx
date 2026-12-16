@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Printer, Calendar, FileText, CheckSquare, Square } from 'lucide-react'
+import { Printer, Calendar, FileText, CheckSquare, Square, Save } from 'lucide-react'
 import { useReactToPrint } from 'react-to-print'
 import { toast } from 'sonner'
 import { useBills } from '../hooks/useBills'
@@ -81,6 +81,13 @@ export default function InvoiceCreatePage() {
  const [savedCount] = useState(() => listAllConsolidatedInvoices().length)
  const nowStr = todayISO().replace(/-/g, '')
  const invoiceNo = `INV-${nowStr}-${String(savedCount + 1).padStart(4, '0')}`
+ // One identity per generated invoice: saving and then printing must update the
+ // same record, not create a second one with a new id.
+ const invoiceIdentity = useMemo(
+ () => ({ id: `inv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`, createdAt: new Date().toISOString() }),
+ [],
+ )
+ const [savedAt, setSavedAt] = useState<string | null>(null)
 
  // Default all unpaid bills as selected whenever the list changes
  useEffect(() => {
@@ -144,6 +151,24 @@ export default function InvoiceCreatePage() {
  () => [{ id: 'manager', label: 'Laundry manager signature', value: managerSignature }],
  [managerSignature],
  )
+ const saveInvoice = (signature = managerSignature) => {
+  if (chosen.length === 0) return
+  saveConsolidatedInvoice(recordFromBills({
+   id: invoiceIdentity.id,
+   createdAt: invoiceIdentity.createdAt,
+   dateFrom,
+   dateTo,
+   invoiceNo,
+   bills: chosen,
+   clientAddress,
+   managerSignature: signature,
+   includePrefix,
+   includePaymentDetails,
+   bankDetails: includePaymentDetails ? bankDetails : undefined,
+  }))
+  setSavedAt(new Date().toISOString())
+  toast.success(`Invoice ${invoiceNo} saved with ${chosen.length} bill${chosen.length === 1 ? '' : 's'}.`)
+ }
  const confirmPrint = (signatures: Record<string, string>) => {
   const details: InvoiceBankDetails = {
    bankName: pendingBankDetails.bankName.trim(),
@@ -166,6 +191,8 @@ export default function InvoiceCreatePage() {
    if (choice === null) return
    setIncludePrefix(choice)
    saveConsolidatedInvoice(recordFromBills({
+    id: invoiceIdentity.id,
+    createdAt: invoiceIdentity.createdAt,
     dateFrom,
     dateTo,
     invoiceNo,
@@ -176,6 +203,7 @@ export default function InvoiceCreatePage() {
     includePaymentDetails,
     bankDetails: includePaymentDetails ? details : undefined,
    }))
+   setSavedAt(new Date().toISOString())
    window.setTimeout(() => handlePrint(), 180)
   })
  }
@@ -192,16 +220,26 @@ export default function InvoiceCreatePage() {
  { label: 'New Consolidated Invoice' },
  ]}
  actions={
+ <div className="flex shrink-0 items-center gap-2">
+ <Button
+ variant="secondary"
+ onClick={() => saveInvoice()}
+ disabled={chosen.length === 0}
+ title={chosen.length === 0 ? 'Select at least one bill first' : 'Save this invoice without printing'}
+ >
+ <Save className="h-4 w-4 mr-2" /> {savedAt ? 'Saved' : 'Save Invoice'}
+ </Button>
  <Button
  onClick={() => {
  setPendingBankDetails(bankDetails)
  setPrintDialogOpen(true)
  }}
  disabled={chosen.length === 0 || isClientAddressLoading}
- className="shrink-0"
+ title={chosen.length === 0 ? 'Select at least one bill first' : 'Prepare and print the invoice'}
  >
  <Printer className="h-4 w-4 mr-2" /> Print Invoice
  </Button>
+ </div>
  }
  />
  </div>

@@ -980,6 +980,9 @@ function Matrix({
  {[row.specification, row.category].filter(Boolean).join(' · ')}
  </span>
  )}
+ <span className={cn('block text-[10.5px] tabular-nums', row.has_price ? 'text-[var(--text-faint)]' : 'text-[var(--warning-text)]')}>
+ {row.has_price ? `${formatAmount(row.unit_price)} / ${row.unit}` : 'No price'}
+ </span>
  </td>
  {Array.from({ length: data.month_length }, (_, i) => i + 1).map((d) => {
  const qty = data.cells[key]?.[String(d)] ?? 0
@@ -1093,6 +1096,7 @@ export default function MonthlyOperationsPage() {
  const [year, setYear] = useState(MONTH_YEAR.year)
  const [month, setMonth] = useState(MONTH_YEAR.month)
  const [quotationId, setQuotationId] = useState('')
+ const quotationTouched = useRef(false)
  const [openDay, setOpenDay] = useState<number | null>(null)
  const [invoiceDialogOpen, setInvoiceDialogOpen] = useState(false)
  const [invoiceCreating, setInvoiceCreating] = useState(false)
@@ -1111,6 +1115,7 @@ export default function MonthlyOperationsPage() {
  useEffect(() => {
  setInvoiceDays([])
  setInvoiceDialogOpen(false)
+ quotationTouched.current = false
  }, [kind, hotel, year, month])
 
  const { data, isLoading, isFetching, isError, error, refetch } = useMonthlyMatrix(params)
@@ -1147,11 +1152,22 @@ export default function MonthlyOperationsPage() {
  [quotations, hotel],
  )
 
- // Changing hotel or month must not leave a quotation from the old pair
- // selected — the server would price the new rows from the wrong contract.
+ // Keep the selection valid and default to a real contract so the grid is
+ // priced out of the box. Once the operator picks a quotation (including
+ // "No quotation") their choice wins until the hotel changes.
  useEffect(() => {
- setQuotationId((current) => (current && hotelQuotations.some((q) => String(q.id) === current) ? current : ''))
- }, [hotelQuotations])
+ setQuotationId((current) => {
+ const valid = hotelQuotations.some((q) => String(q.id) === current)
+ if (quotationTouched.current) return valid ? current : ''
+ const stored = data?.quotation_id ? String(data.quotation_id) : ''
+ if (stored && hotelQuotations.some((q) => String(q.id) === stored)) return stored
+ const preferred =
+ hotelQuotations.find((q) => (q.status ?? '').toUpperCase() === 'ACTIVE') ?? hotelQuotations[0]
+ return preferred ? String(preferred.id) : ''
+ })
+ }, [hotelQuotations, data?.quotation_id])
+
+ const unpricedRows = useMemo(() => data?.rows.filter((row) => !row.has_price) ?? [], [data])
 
  const openDayState = openDay === null ? undefined : data?.days.find((d) => d.day === openDay)
  const draftDays = data?.days.filter((d) => d.status === 'DRAFT').length ?? 0
@@ -1389,7 +1405,7 @@ export default function MonthlyOperationsPage() {
  hint="Prices the rows and travels onto every record this month creates."
  className="lg:col-span-2"
  >
- <Select value={quotationId} onChange={(e) => setQuotationId(e.target.value)}>
+ <Select value={quotationId} onChange={(e) => { quotationTouched.current = true; setQuotationId(e.target.value) }}>
  <option value="">No quotation — show items from history</option>
  {hotelQuotations.map((q) => (
  <option key={String(q.id)} value={String(q.id)}>
@@ -1408,6 +1424,22 @@ export default function MonthlyOperationsPage() {
  <Link to="/quotations/new" className="inline-flex items-center gap-0.5 text-[var(--brand-text)] hover:underline">
  Create one <ArrowRight className="size-3" />
  </Link>
+ </span>
+ </Notice>
+ )}
+ {data && hotelQuotations.length > 0 && data.rows.length > 0 && unpricedRows.length > 0 && (
+ <Notice tone="warning" title={`${unpricedRows.length} item${unpricedRows.length === 1 ? '' : 's'} without a price`}>
+ <span className="flex flex-wrap items-center gap-x-1">
+ {unpricedRows.slice(0, 3).map((row) => row.item_name).join(', ')}
+ {unpricedRows.length > 3 ? ` +${unpricedRows.length - 3} more` : ''}
+ won&apos;t count toward values or invoices.
+ {quotationId ? (
+ <Link to={`/quotations/${quotationId}/edit`} className="inline-flex items-center gap-0.5 text-[var(--brand-text)] hover:underline">
+ Add prices in the quotation <ArrowRight className="size-3" />
+ </Link>
+ ) : (
+ <span>Select a quotation above to price them.</span>
+ )}
  </span>
  </Notice>
  )}
@@ -1653,7 +1685,12 @@ export default function MonthlyOperationsPage() {
  <span className="text-[13px] font-medium text-[var(--text-primary)]">Day {day.day}</span>
  <span className="truncate text-[12px] text-[var(--text-faint)]">{day.date || `${year}-${String(month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`}</span>
  </span>
+ <span className="flex items-center gap-2">
+ {analysis && (analysis.dayValues[day.day] ?? 0) > 0 ? (
+ <span className="text-[11.5px] tabular-nums text-[var(--text-tertiary)]">{formatMoney(analysis.dayValues[day.day] ?? 0)}</span>
+ ) : null}
  <Badge tone="neutral">{unbilledByDay.get(day.day) ?? 0} unbilled</Badge>
+ </span>
  </label>
  ))
  )}

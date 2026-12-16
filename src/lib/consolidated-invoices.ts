@@ -125,6 +125,9 @@ export function recordFromBills(input: {
   dateTo: string
   bills: ConsolidatedInvoiceBill[]
   invoiceNo: string
+  /** Reuse the id when the same on-screen invoice is saved and then printed. */
+  id?: string
+  createdAt?: string
   clientAddress?: string
   managerSignature?: string
   includePrefix?: boolean
@@ -137,9 +140,9 @@ export function recordFromBills(input: {
     (s, b) => s + (b.outstanding_amount ?? (b.grand_total ?? b.total_amount) ?? 0), 0,
   )
   return {
-    id: `inv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+    id: input.id ?? `inv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
     invoiceNo: input.invoiceNo,
-    createdAt: new Date().toISOString(),
+    createdAt: input.createdAt ?? new Date().toISOString(),
     dateFrom: input.dateFrom,
     dateTo: input.dateTo,
     bills: input.bills,

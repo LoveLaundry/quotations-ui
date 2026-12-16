@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { FileText, Printer, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, FileText, Printer, Trash2 } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
 import { useReactToPrint } from 'react-to-print'
 import { PageHeader } from '../../../components/ui/page-header'
@@ -20,7 +20,12 @@ import {
 import { billService } from '../services/bill.service'
 import { billKeys } from '../hooks/useBills'
 
-const money = (n: number) => `LKR ${n.toFixed(2)}`
+const moneyFormat = new Intl.NumberFormat('en-LK', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+const money = (n: number) => `LKR ${moneyFormat.format(n)}`
+const quantityFormat = new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2 })
 
 function totalsOf(bills: ConsolidatedInvoiceRecord['bills']) {
   const totalBilled = bills.reduce((s, b) => s + (b.grand_total ?? b.total_amount ?? 0), 0)
@@ -37,7 +42,16 @@ export default function InvoiceDetailPage() {
   const [record, setRecord] = useState<ConsolidatedInvoiceRecord | undefined>(() => getConsolidatedInvoice(id))
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [includePaymentDetails, setIncludePaymentDetails] = useState<boolean>(() => getConsolidatedInvoice(id)?.includePaymentDetails !== false)
+  const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const printRef = useRef<HTMLDivElement>(null)
+
+  const toggleBill = (billId: string) =>
+    setExpanded((current) => {
+      const next = new Set(current)
+      if (next.has(billId)) next.delete(billId)
+      else next.add(billId)
+      return next
+    })
 
   // Refresh when local storage changes (other tabs / saves) or id changes.
   useEffect(() => {
@@ -154,10 +168,11 @@ export default function InvoiceDetailPage() {
         />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3 print:hidden">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 print:hidden">
         {[
           ['Bills included', String(record.bills.length)],
           ['Customers', customersOf(record)],
+          ['Total billed', money(record.totalBilled)],
           ['Total outstanding', money(record.totalOutstanding)],
         ].map(([label, value]) => (
           <div key={label} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
@@ -169,9 +184,12 @@ export default function InvoiceDetailPage() {
 
       <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] print:hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-[13px]">
+          <table className="w-full min-w-[680px] text-left text-[13px]">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--surface-2)] text-[11px] uppercase tracking-wide text-[var(--text-faint)]">
+                <th className="w-9 px-2 py-3">
+                  <span className="sr-only">Show items</span>
+                </th>
                 <th className="px-4 py-3 font-semibold">Bill</th>
                 <th className="px-4 py-3 font-semibold">Customer</th>
                 <th className="px-4 py-3 font-semibold">Date</th>
@@ -181,18 +199,70 @@ export default function InvoiceDetailPage() {
               </tr>
             </thead>
             <tbody>
-              {record.bills.map((bill) => (
-                <tr key={bill.id} className="border-b border-[var(--border)] last:border-0">
-                  <td className="px-4 py-3 font-medium text-[var(--text-primary)]">{bill.id.slice(0, 10).toUpperCase()}</td>
-                  <td className="px-4 py-3 text-[var(--text-secondary)]">{bill.client_name}</td>
-                  <td className="px-4 py-3 text-[var(--text-secondary)]">{formatDate(bill.created_at)}</td>
-                  <td className="px-4 py-3 text-right text-[var(--text-secondary)]">{money(bill.grand_total ?? bill.total_amount)}</td>
-                  <td className="px-4 py-3 text-right text-[var(--text-secondary)]">{money(bill.paid_amount ?? 0)}</td>
-                  <td className="px-4 py-3 text-right font-bold text-[var(--danger-deep)]">
-                    {money(bill.outstanding_amount ?? (bill.grand_total ?? bill.total_amount ?? 0))}
-                  </td>
-                </tr>
-              ))}
+              {record.bills.map((bill) => {
+                const isOpen = expanded.has(bill.id)
+                return (
+                  <Fragment key={bill.id}>
+                    <tr className="border-b border-[var(--border)] last:border-0">
+                      <td className="px-2 py-3">
+                        <button
+                          type="button"
+                          onClick={() => toggleBill(bill.id)}
+                          aria-expanded={isOpen}
+                          aria-label={`${isOpen ? 'Hide' : 'Show'} items for bill ${bill.id.slice(0, 10).toUpperCase()}`}
+                          className="grid h-7 w-7 place-items-center rounded text-[var(--text-faint)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                        >
+                          {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                        </button>
+                      </td>
+                      <td className="px-4 py-3 font-medium text-[var(--text-primary)]">
+                        {bill.id.slice(0, 10).toUpperCase()}
+                        <span className="ml-2 text-[11px] font-normal text-[var(--text-faint)]">{bill.items.length} item{bill.items.length === 1 ? '' : 's'}</span>
+                      </td>
+                      <td className="px-4 py-3 text-[var(--text-secondary)]">{bill.client_name}</td>
+                      <td className="px-4 py-3 text-[var(--text-secondary)]">{formatDate(bill.created_at)}</td>
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)]">{money(bill.grand_total ?? bill.total_amount)}</td>
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)]">{money(bill.paid_amount ?? 0)}</td>
+                      <td className="px-4 py-3 text-right font-bold text-[var(--danger-deep)]">
+                        {money(bill.outstanding_amount ?? (bill.grand_total ?? bill.total_amount ?? 0))}
+                      </td>
+                    </tr>
+                    {isOpen ? (
+                      <tr className="border-b border-[var(--border)] bg-[var(--surface-2)]">
+                        <td colSpan={7} className="px-4 py-3">
+                          {bill.items.length === 0 ? (
+                            <p className="text-[12px] text-[var(--text-tertiary)]">No line items were recorded on this bill.</p>
+                          ) : (
+                            <table className="w-full text-[12px]">
+                              <thead>
+                                <tr className="text-[10.5px] uppercase tracking-wide text-[var(--text-faint)]">
+                                  <th className="py-1 text-left font-semibold">Item</th>
+                                  <th className="py-1 text-right font-semibold">Qty</th>
+                                  <th className="py-1 text-right font-semibold">Unit price</th>
+                                  <th className="py-1 text-right font-semibold">Line total</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {bill.items.map((item, index) => (
+                                  <tr key={`${item.item_name}-${index}`} className="border-t border-[var(--border)]">
+                                    <td className="py-1.5 text-[var(--text-primary)]">
+                                      {item.item_name}
+                                      {item.piece_count ? <span className="text-[var(--text-faint)]"> · {quantityFormat.format(item.piece_count)} pcs</span> : null}
+                                    </td>
+                                    <td className="py-1.5 text-right tabular-nums text-[var(--text-secondary)]">{quantityFormat.format(item.quantity)}</td>
+                                    <td className="py-1.5 text-right tabular-nums text-[var(--text-secondary)]">{money(item.unit_price)}</td>
+                                    <td className="py-1.5 text-right font-semibold tabular-nums text-[var(--text-primary)]">{money(item.line_total)}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          )}
+                        </td>
+                      </tr>
+                    ) : null}
+                  </Fragment>
+                )
+              })}
             </tbody>
           </table>
         </div>
