@@ -579,3 +579,16 @@
     text-underline-offset: 0.2em;
   }
 }
+
+/* Below the two-column breakpoint the story stacked above the form and
+   pushed the sign-in card off a phone screen entirely. The form already
+   carries the brand and heading; keep the marketing story for wide screens. */
+@media (max-width: 900px) {
+  .login-story {
+    display: none;
+  }
+
+  .login-main {
+    padding-block: clamp(1rem, 4vh, 2rem);
+  }
+}
