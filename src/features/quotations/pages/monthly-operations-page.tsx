@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowRight, CalendarDays, ClipboardList, Info, PackageOpen, Printer, Receipt, RefreshCw, Search } from 'lucide-react'
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Info, PackageOpen, Printer, Receipt, RefreshCw, Search } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useReactToPrint } from 'react-to-print'
 import { useHotel, useHotelScope } from '../../../context/HotelContext'
@@ -925,8 +925,12 @@ function Matrix({
  onToggleInvoiceDay: (day: number) => void
 }) {
  const dayByNumber = useMemo(() => new Map(data.days.map((d) => [d.day, d])), [data.days])
+ const today = new Date()
+ const isToday = (day: number) =>
+ data.year === today.getFullYear() && data.month === today.getMonth() + 1 && day === today.getDate()
 
  return (
+ <div>
  <div className="overflow-x-auto">
  <table className="w-full border-collapse">
  <thead>
@@ -953,14 +957,21 @@ function Matrix({
  className="flex w-full flex-col items-center gap-0.5 hover:text-[var(--brand-text)]"
  title={`Open day ${d}`}
  >
- <span>{d}</span>
+ <span
+ className={cn(
+ 'inline-grid h-5 min-w-5 place-items-center rounded-full px-0.5',
+ isToday(d) && 'bg-[var(--brand)] font-bold text-white',
+ )}
+ >
+ {d}
+ </span>
  </button>
  </div>
  </th>
  )
  })}
  <th className={cn(DAY_HEAD, 'min-w-16 bg-[var(--surface-2)]')}>Qty total</th>
- <th className={cn(DAY_HEAD, 'min-w-32 bg-[var(--surface-2)]')}>Value total</th>
+ <th className={cn(DAY_HEAD, 'matrix-value-col min-w-32 bg-[var(--surface-2)]')}>Value total</th>
  </tr>
  </thead>
  <tbody>
@@ -1009,7 +1020,7 @@ function Matrix({
  ].filter(Boolean).join(' · ')
  : analysis.itemQuantities[key] ? formatQuantity(analysis.itemQuantities[key]) : ''}
  </td>
- <td className={cn(CELL_BASE, 'min-w-32 whitespace-nowrap bg-[var(--surface-2)] px-2 text-right font-semibold')}>
+ <td className={cn(CELL_BASE, 'matrix-value-col min-w-32 whitespace-nowrap bg-[var(--surface-2)] px-2 text-right font-semibold')}>
  {row.has_price && (analysis.itemQuantities[key] || itemCurtainKg)
  ? formatMoney(analysis.itemValues[key] ?? 0)
  : '—'}
@@ -1032,7 +1043,7 @@ function Matrix({
  )
  })}
  <td className={cn(CELL_BASE, 'bg-[var(--surface-3)] font-bold')}>{formatQuantity(analysis.totalQty)}</td>
- <td className={cn(CELL_BASE, 'min-w-32 whitespace-nowrap bg-[var(--surface-3)] px-2 text-right font-bold')}>
+ <td className={cn(CELL_BASE, 'matrix-value-col min-w-32 whitespace-nowrap bg-[var(--surface-3)] px-2 text-right font-bold')}>
  {analysis.pricedQty > 0 ? formatMoney(analysis.quotedValue) : '—'}
  </td>
  </tr>
@@ -1053,7 +1064,7 @@ function Matrix({
  <td className={cn(CELL_BASE, 'bg-[var(--surface-3)] font-bold')}>
  {formatQuantity(analysis.curtainKg)} kg · {formatQuantity(Object.values(analysis.itemCurtainPieces).reduce((sum, count) => sum + count, 0))} pc
  </td>
- <td className={cn(CELL_BASE, 'bg-[var(--surface-3)]')} />
+ <td className={cn(CELL_BASE, 'matrix-value-col bg-[var(--surface-3)]')} />
  </tr>
  <tr>
  <td className="sticky left-0 z-10 border-t border-r border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-[12px] font-semibold uppercase text-[var(--text-tertiary)]">
@@ -1074,13 +1085,31 @@ function Matrix({
  </td>
  )
  })}
- <td className={cn(CELL_BASE, 'bg-[var(--surface-3)]')} />
- <td className={cn(CELL_BASE, 'min-w-32 whitespace-nowrap bg-[var(--surface-3)] px-2 text-right font-bold')}>
+ <td className={cn(CELL_BASE, 'matrix-value-col bg-[var(--surface-3)]')} />
+ <td className={cn(CELL_BASE, 'matrix-value-col min-w-32 whitespace-nowrap bg-[var(--surface-3)] px-2 text-right font-bold')}>
  {analysis.pricedQty > 0 ? formatMoney(analysis.quotedValue) : '—'}
  </td>
  </tr>
  </tfoot>
  </table>
+ </div>
+ <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border)] px-3 py-2 text-[11px] text-[var(--text-faint)]">
+ <span className="font-semibold uppercase tracking-wide">Day status</span>
+ {[
+ ['EMPTY', 'Not started'],
+ ['DRAFT', 'Draft'],
+ ['CONFIRMED', 'Confirmed'],
+ ['CANCELLED', 'Cancelled'],
+ ].map(([status, label]) => (
+ <span key={status} className="inline-flex items-center gap-1.5">
+ <span className={cn('inline-block h-3 w-3 rounded-sm border border-[var(--border)]', DAY_TONE[status]?.head)} aria-hidden="true" />
+ {label}
+ </span>
+ ))}
+ <span className="ml-auto inline-flex items-center gap-1.5">
+ <span className="inline-block h-3 w-3 rounded-full bg-[var(--brand)]" aria-hidden="true" /> Today
+ </span>
+ </div>
  </div>
  )
 }
@@ -1247,6 +1276,12 @@ export default function MonthlyOperationsPage() {
 
  const toggleInvoiceDay = (day: number) => {
  setInvoiceDays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]))
+ }
+
+ const shiftMonth = (delta: number) => {
+ const target = new Date(year, month - 1 + delta, 1)
+ setYear(target.getFullYear())
+ setMonth(target.getMonth() + 1)
  }
 
  const openInvoicePage = (billIds: string[], receivingDates: Array<string | null | undefined> = []) => {
@@ -1422,11 +1457,21 @@ export default function MonthlyOperationsPage() {
  <Card className="p-4">
  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
  <Field label="Month">
+ <div className="flex items-center gap-1">
+ <Button variant="ghost" size="xs" aria-label="Previous month" onClick={() => shiftMonth(-1)}>
+ <ChevronLeft />
+ </Button>
+ <div className="min-w-0 flex-1">
  <Select value={month} onChange={(e) => setMonth(parseInt(e.target.value, 10))}>
  {MONTH_NAMES.map((name, i) => (
  <option key={name} value={i + 1}>{name}</option>
  ))}
  </Select>
+ </div>
+ <Button variant="ghost" size="xs" aria-label="Next month" onClick={() => shiftMonth(1)}>
+ <ChevronRight />
+ </Button>
+ </div>
  </Field>
  <Field label="Year">
  <Input type="number" value={year} onChange={(e) => setYear(parseInt(e.target.value, 10) || MONTH_YEAR.year)} />

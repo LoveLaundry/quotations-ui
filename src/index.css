@@ -3952,3 +3952,16 @@ body,
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
+
+/* Monthly matrix: keep the value column in view while the 31 day columns scroll. */
+.matrix-value-col {
+  position: sticky;
+  right: 0;
+  z-index: 6;
+  border-left: 1px solid var(--border);
+  box-shadow: -10px 0 16px -16px rgb(0 0 0 / 45%);
+}
+
+thead .matrix-value-col {
+  z-index: 12;
+}
