@@ -43,6 +43,73 @@ export interface ConsolidatedInvoiceRecord {
   }
 }
 
+/** A server invoice, shaped for display (bill-service returns more fields). */
+export interface ServerInvoiceSummary {
+  id: string
+  invoice_no: string
+  client_name?: string
+  bill_ids: string[]
+  total_amount: number
+  total_paid: number
+  total_outstanding: number
+  payment_status?: string
+  status?: string
+  date_from?: string | null
+  date_to?: string | null
+  created_at: string
+}
+
+/** A local record, or a server invoice this browser has not materialised. */
+export interface InvoiceDisplayRecord extends ConsolidatedInvoiceRecord {
+  remoteOnly?: boolean
+  remoteClientName?: string
+  serverBillIds?: string[]
+}
+
+/**
+ * Local records overlaid with the server's money state, plus every server
+ * invoice this browser has never saved (newest first, matched by number).
+ */
+export function mergeInvoiceRecords(
+  local: ConsolidatedInvoiceRecord[],
+  server: ServerInvoiceSummary[],
+): InvoiceDisplayRecord[] {
+  const localByNumber = new Map(local.map((record) => [record.invoiceNo, record]))
+  const seen = new Set(localByNumber.keys())
+  const merged: InvoiceDisplayRecord[] = local.map((record) => {
+    const match = server.find((invoice) => invoice.invoice_no === record.invoiceNo)
+    if (!match) return record
+    return {
+      ...record,
+      serverId: record.serverId ?? match.id,
+      paymentStatus: match.payment_status,
+      totalPaid: match.total_paid,
+      totalOutstanding: match.total_outstanding,
+    }
+  })
+  for (const invoice of server) {
+    if (seen.has(invoice.invoice_no)) continue
+    seen.add(invoice.invoice_no)
+    merged.push({
+      id: `remote:${invoice.id}`,
+      invoiceNo: invoice.invoice_no,
+      createdAt: invoice.created_at,
+      serverId: invoice.id,
+      paymentStatus: invoice.payment_status,
+      dateFrom: invoice.date_from ?? '',
+      dateTo: invoice.date_to ?? '',
+      bills: [],
+      totalBilled: invoice.total_amount,
+      totalPaid: invoice.total_paid,
+      totalOutstanding: invoice.total_outstanding,
+      remoteOnly: true,
+      remoteClientName: invoice.client_name,
+      serverBillIds: invoice.bill_ids,
+    })
+  }
+  return merged.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+}
+
 const STORAGE_KEY = 'lovelaundry.consolidated-invoices.v1'
 
 const isRecord = (value: unknown): value is ConsolidatedInvoiceRecord => {

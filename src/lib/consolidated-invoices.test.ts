@@ -3,6 +3,7 @@ import {
   getConsolidatedInvoice,
   listAllConsolidatedInvoices,
   listConsolidatedInvoices,
+  mergeInvoiceRecords,
   recordFromBills,
   restoreConsolidatedInvoice,
   saveConsolidatedInvoice,
@@ -110,5 +111,50 @@ describe('consolidated invoice soft deletion', () => {
     expect(all[0].createdAt).toBe('2026-01-05T00:00:00.000Z')
     expect(all[0].bills).toHaveLength(2)
     expect(all[0].totalBilled).toBe(20)
+  })
+})
+
+
+describe('mergeInvoiceRecords', () => {
+  const serverInvoice = (overrides: Record<string, unknown> = {}) => ({
+    id: 'srv-1',
+    invoice_no: 'INV-9',
+    client_name: 'Villa 1.2.3',
+    bill_ids: ['b1', 'b2'],
+    total_amount: 100,
+    total_paid: 0,
+    total_outstanding: 100,
+    payment_status: 'ISSUED',
+    created_at: '2026-01-02T00:00:00.000Z',
+    ...overrides,
+  })
+
+  it('overlays the server money state on a matching local record', () => {
+    const local = { ...invoice('a'), invoiceNo: 'INV-9', paymentStatus: 'ISSUED' }
+    const [record] = mergeInvoiceRecords([local], [serverInvoice({ payment_status: 'PAID', total_paid: 100, total_outstanding: 0 })])
+
+    expect(record.id).toBe('a')
+    expect(record.serverId).toBe('srv-1')
+    expect(record.paymentStatus).toBe('PAID')
+    expect(record.totalOutstanding).toBe(0)
+    expect(record.remoteOnly).toBeUndefined()
+  })
+
+  it('adds a server-only invoice once, marked remote', () => {
+    const merged = mergeInvoiceRecords([], [serverInvoice(), serverInvoice()])
+
+    expect(merged).toHaveLength(1)
+    expect(merged[0]).toMatchObject({
+      remoteOnly: true,
+      remoteClientName: 'Villa 1.2.3',
+      serverBillIds: ['b1', 'b2'],
+      totalOutstanding: 100,
+    })
+  })
+
+  it('keeps the list newest first across both sources', () => {
+    const local = { ...invoice('old'), createdAt: '2026-01-01T00:00:00.000Z' }
+    const merged = mergeInvoiceRecords([local], [serverInvoice()])
+    expect(merged.map((record) => record.invoiceNo)).toEqual(['INV-9', 'INV-old'])
   })
 })

@@ -52,6 +52,11 @@ async function createInvoice(payload: InvoiceCreatePayload): Promise<ServerInvoi
  return response.data
 }
 
+async function getInvoices(params: { client_name?: string; status?: string; payment_status?: string; skip?: number; limit?: number } = {}): Promise<{ items: ServerInvoice[]; total: number }> {
+ const response = await billsApi.get<{ items: ServerInvoice[]; total: number }>('/invoices', { params })
+ return response.data
+}
+
 async function getInvoice(id: string): Promise<ServerInvoice> {
  const response = await billsApi.get<ServerInvoice>(`/invoices/${id}`)
  return response.data
@@ -137,4 +142,4 @@ async function editBill(id: string, payload: Partial<BillPayload>): Promise<Bill
  return response.data
 }
 
-export const billService = { createBill, getBills, getBill, getUnbilledGatePasses, deleteBill, editBill, createInvoice, getInvoice, payInvoice, cancelInvoice, getInvoicePayments }
+export const billService = { createBill, getBills, getBill, getUnbilledGatePasses, deleteBill, editBill, createInvoice, getInvoices, getInvoice, payInvoice, cancelInvoice, getInvoicePayments }

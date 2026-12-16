@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { FileText, Plus, Search, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '../../../components/ui/badge'
@@ -11,21 +11,24 @@ import { formatDate } from '../../../lib/utils'
 import {
   customersOf,
   listConsolidatedInvoices,
+  mergeInvoiceRecords,
+  recordFromBills,
   saveConsolidatedInvoice,
   softDeleteConsolidatedInvoice,
   type ConsolidatedInvoiceRecord,
 } from '../../../lib/consolidated-invoices'
-import { billService } from '../services/bill.service'
+import { billService, type ServerInvoice } from '../services/bill.service'
+import type { Bill } from '../../../types/bill'
 import { isInvoiceOverdue } from '../../../lib/invoice-due'
 
 const moneyFormat = new Intl.NumberFormat('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const money = (n: number) => `LKR ${moneyFormat.format(n)}`
 
 const PAY_TONE: Record<string, 'neutral' | 'warning' | 'success' | 'danger'> = {
- ISSUED: 'neutral',
- PARTIALLY_PAID: 'warning',
- PAID: 'success',
- CANCELLED: 'danger',
+  ISSUED: 'neutral',
+  PARTIALLY_PAID: 'warning',
+  PAID: 'success',
+  CANCELLED: 'danger',
 }
 
 function totalsOf(bills: ConsolidatedInvoiceRecord['bills']) {
@@ -59,8 +62,11 @@ async function refreshRecord(record: ConsolidatedInvoiceRecord): Promise<Consoli
 export default function InvoicesListPage() {
   const [records, setRecords] = useState<ConsolidatedInvoiceRecord[]>(() => listConsolidatedInvoices())
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   const [deleting, setDeleting] = useState<ConsolidatedInvoiceRecord | null>(null)
+  const [serverInvoices, setServerInvoices] = useState<ServerInvoice[]>([])
+  const [busyId, setBusyId] = useState<string | null>(null)
 
   useEffect(() => {
     const refresh = () => setRecords(listConsolidatedInvoices())
@@ -70,6 +76,21 @@ export default function InvoicesListPage() {
       window.removeEventListener('storage', refresh)
       window.removeEventListener('lovelaundry:consolidated-invoices', refresh)
     }
+  }, [])
+
+  // The server is the source of truth across devices; this page still keeps
+  // the local snapshots for instant printing.
+  useEffect(() => {
+    let cancelled = false
+    void billService
+      .getInvoices({ limit: 200 })
+      .then((response) => {
+        if (!cancelled) setServerInvoices(response.items ?? [])
+      })
+      .catch(() => {
+        if (!cancelled) setServerInvoices([])
+      })
+    return () => { cancelled = true }
   }, [])
 
   // Refresh stored snapshots from live bills so adjustments/payments reflect.
@@ -86,6 +107,12 @@ export default function InvoicesListPage() {
     })()
     return () => { cancelled = true }
   }, [])
+
+  /** Local records plus server invoices this browser has never seen. */
+  const displayRecords = useMemo(
+    () => mergeInvoiceRecords(records, serverInvoices),
+    [records, serverInvoices],
+  )
 
   const confirmDelete = () => {
     if (!deleting) return
@@ -104,17 +131,59 @@ export default function InvoicesListPage() {
     setDeleting(null)
   }
 
+  /** Open a local record directly, or pull a server invoice into this browser. */
+  const openRecord = async (record: DisplayRecord) => {
+    if (!record.remoteOnly) {
+      navigate(`/invoices/${record.id}`)
+      return
+    }
+    if (!record.serverId) return
+    setBusyId(record.id)
+    try {
+      const bills = (
+        await Promise.all(
+          (record.serverBillIds ?? []).map((id) => billService.getBill(id).catch(() => null)),
+        )
+      ).filter((bill): bill is Bill => Boolean(bill))
+      const local = recordFromBills({
+        id: record.serverId,
+        createdAt: record.createdAt,
+        dateFrom: record.dateFrom,
+        dateTo: record.dateTo,
+        bills,
+        invoiceNo: record.invoiceNo,
+      })
+      saveConsolidatedInvoice({
+        ...local,
+        serverId: record.serverId,
+        paymentStatus: record.paymentStatus,
+        totalBilled: record.totalBilled,
+        totalPaid: record.totalPaid,
+        totalOutstanding: record.totalOutstanding,
+      })
+      navigate(`/invoices/${record.serverId}`)
+    } catch (cause) {
+      toast.error(`Could not load the invoice: ${cause instanceof Error ? cause.message : 'unknown error'}`)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return records
-    return records.filter((r) =>
-      r.invoiceNo.toLowerCase().includes(q) ||
-      customersOf(r).toLowerCase().includes(q) ||
-      r.dateFrom.includes(q) || r.dateTo.includes(q),
-    )
-  }, [records, query])
+    if (!q) return displayRecords
+    return displayRecords.filter((r) => {
+      const customer = r.remoteOnly ? r.remoteClientName ?? '' : customersOf(r)
+      return (
+        r.invoiceNo.toLowerCase().includes(q) ||
+        customer.toLowerCase().includes(q) ||
+        r.dateFrom.includes(q) ||
+        r.dateTo.includes(q)
+      )
+    })
+  }, [displayRecords, query])
 
-  const totals = records.reduce(
+  const totals = displayRecords.reduce(
     (acc, record) => ({
       billed: acc.billed + (record.totalBilled ?? 0),
       paid: acc.paid + (record.totalPaid ?? 0),
@@ -127,7 +196,7 @@ export default function InvoicesListPage() {
     <div className="space-y-5 pb-10">
       <PageHeader
         title="Invoices"
-        subtitle={`Consolidated invoices · ${records.length} record${records.length === 1 ? '' : 's'}`}
+        subtitle={`Consolidated invoices · ${displayRecords.length} record${displayRecords.length === 1 ? '' : 's'}`}
         breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Invoices' }]}
         actions={
           <Link to="/invoices/new">
@@ -138,10 +207,10 @@ export default function InvoicesListPage() {
         }
       />
 
-      {records.length > 0 && (
+      {displayRecords.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
-            ['Invoices', String(records.length), 'var(--text-primary)'],
+            ['Invoices', String(displayRecords.length), 'var(--text-primary)'],
             ['Total invoiced', money(totals.billed), 'var(--text-primary)'],
             ['Paid', money(totals.paid), 'var(--success-text)'],
             ['Outstanding', money(totals.outstanding), 'var(--danger-deep)'],
@@ -154,7 +223,7 @@ export default function InvoicesListPage() {
         </div>
       )}
 
-      {records.length > 0 && (
+      {displayRecords.length > 0 && (
         <div className="relative max-w-sm">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-faint)]" />
           <input
@@ -166,7 +235,7 @@ export default function InvoicesListPage() {
         </div>
       )}
 
-      {records.length === 0 ? (
+      {displayRecords.length === 0 ? (
         <EmptyState
           icon={<FileText className="size-[18px]" aria-hidden />}
           title="No consolidated invoices yet"
@@ -198,11 +267,20 @@ export default function InvoicesListPage() {
               <tbody>
                 {filtered.map((record) => (
                   <tr key={record.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-hover)]">
-                    <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">{record.invoiceNo}</td>
+                    <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">
+                      <span className="inline-flex items-center gap-2">
+                        {record.invoiceNo}
+                        {record.remoteOnly ? <Badge tone="info" dot>Server</Badge> : null}
+                      </span>
+                    </td>
                     <td className="px-4 py-3 text-[var(--text-secondary)]">{formatDate(record.createdAt)}</td>
                     <td className="px-4 py-3 text-[var(--text-secondary)]">{record.dateFrom || '—'} → {record.dateTo || '—'}</td>
-                    <td className="max-w-[220px] truncate px-4 py-3 text-[var(--text-secondary)]" title={customersOf(record)}>{customersOf(record)}</td>
-                    <td className="px-4 py-3 text-right text-[var(--text-secondary)]">{record.bills.length}</td>
+                    <td className="max-w-[220px] truncate px-4 py-3 text-[var(--text-secondary)]" title={record.remoteOnly ? record.remoteClientName : customersOf(record)}>
+                      {record.remoteOnly ? record.remoteClientName ?? '—' : customersOf(record)}
+                    </td>
+                    <td className="px-4 py-3 text-right text-[var(--text-secondary)]">
+                      {record.remoteOnly ? record.serverBillIds?.length ?? 0 : record.bills.length}
+                    </td>
                     <td className="px-4 py-3 text-right font-bold text-[var(--danger-deep)]">{money(record.totalOutstanding)}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -220,20 +298,24 @@ export default function InvoicesListPage() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <Link
-                          to={`/invoices/${record.id}`}
-                          className="inline-flex rounded-md border border-[var(--border)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--danger-deep)] hover:text-[var(--danger-deep)]"
+                        <Button
+                          variant="secondary"
+                          size="xs"
+                          loading={busyId === record.id}
+                          onClick={() => void openRecord(record)}
                         >
                           View / Print
-                        </Link>
-                        <Button
-                          variant="danger-ghost"
-                          size="xs"
-                          onClick={() => setDeleting(record)}
-                          aria-label={`Delete ${record.invoiceNo}`}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
                         </Button>
+                        {record.remoteOnly ? null : (
+                          <Button
+                            variant="danger-ghost"
+                            size="xs"
+                            onClick={() => setDeleting(record)}
+                            aria-label={`Delete ${record.invoiceNo}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>
