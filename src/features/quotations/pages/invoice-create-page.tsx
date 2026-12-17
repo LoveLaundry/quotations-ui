@@ -21,7 +21,7 @@ import { Skeleton } from '../../../components/ui/skeleton'
 import { PageHeader } from '../../../components/ui/page-header'
 import { Notice } from '../../../components/ui/notice'
 import { formatDate } from '../../../lib/utils'
-import { listAllConsolidatedInvoices, recordFromBills, saveConsolidatedInvoice, type ConsolidatedInvoiceRecord } from '../../../lib/consolidated-invoices'
+import { applyServerInvoice, listAllConsolidatedInvoices, recordFromBills, saveConsolidatedInvoice, type ConsolidatedInvoiceRecord } from '../../../lib/consolidated-invoices'
 import { ConsolidatedInvoiceTemplate } from '../components/consolidated-invoice-template'
 import type { Bill } from '../../../types/bill'
 import { startOfMonthISO, todayISO } from '../../../lib/time'
@@ -212,14 +212,13 @@ export default function InvoiceCreatePage() {
      return server
     }
     setServerState({ status: 'saved' })
-    // Keep the server id with the local record so the detail page can
-    // record payments against this exact invoice.
+    // Keep the server identity with the local record so the detail page can
+    // record payments against this exact invoice and the list does not show
+    // the invoice twice when the server had to renumber a colliding number.
     if (lastRecordRef.current) {
-     saveConsolidatedInvoice({
-      ...lastRecordRef.current,
-      serverId: server.id,
-      paymentStatus: server.payment_status,
-     })
+     const syncedRecord = applyServerInvoice(lastRecordRef.current, server)
+     lastRecordRef.current = syncedRecord
+     saveConsolidatedInvoice(syncedRecord)
     }
     toast.success(`Invoice ${server.invoice_no} saved.`)
     return server

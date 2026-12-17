@@ -67,6 +67,29 @@ export interface InvoiceDisplayRecord extends ConsolidatedInvoiceRecord {
 }
 
 /**
+ * Copy the server's authoritative identity onto a local snapshot.
+ *
+ * The invoice number is minted in the browser from the local record count, so
+ * two browsers (or a browser whose storage was cleared) can mint the same
+ * number for different bills. bill-service then keeps the number only when the
+ * bill set is identical and otherwise assigns a fresh one. Keeping the local
+ * number after that would list the invoice twice - once locally, once as a
+ * server-only record - and pair the local snapshot with whatever other invoice
+ * happens to hold that number, so the server's number always wins.
+ */
+export function applyServerInvoice(
+  record: ConsolidatedInvoiceRecord,
+  server: Pick<ServerInvoiceSummary, 'id' | 'invoice_no' | 'payment_status'>,
+): ConsolidatedInvoiceRecord {
+  return {
+    ...record,
+    invoiceNo: server.invoice_no || record.invoiceNo,
+    serverId: server.id,
+    paymentStatus: server.payment_status ?? record.paymentStatus,
+  }
+}
+
+/**
  * Local records overlaid with the server's money state, plus every server
  * invoice this browser has never saved (newest first, matched by number).
  */

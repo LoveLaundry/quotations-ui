@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  applyServerInvoice,
   getConsolidatedInvoice,
   listAllConsolidatedInvoices,
   listConsolidatedInvoices,
@@ -156,5 +157,34 @@ describe('mergeInvoiceRecords', () => {
     const local = { ...invoice('old'), createdAt: '2026-01-01T00:00:00.000Z' }
     const merged = mergeInvoiceRecords([local], [serverInvoice()])
     expect(merged.map((record) => record.invoiceNo)).toEqual(['INV-9', 'INV-old'])
+  })
+
+  it('adopts the server number when a colliding local number was renumbered', () => {
+    const local = { ...invoice('local'), invoiceNo: 'INV-COLLIDE', serverId: undefined }
+    const server = serverInvoice({
+      id: 'srv-renumbered',
+      invoice_no: 'INV-SERVER',
+      bill_ids: local.bills.map((bill) => bill.id),
+    })
+
+    // The defect: the local snapshot keeps the number the browser minted, so
+    // the same invoice is listed twice once the server had to renumber it.
+    expect(mergeInvoiceRecords([local], [server])).toHaveLength(2)
+
+    const synced = applyServerInvoice(local, server)
+    expect(synced.invoiceNo).toBe('INV-SERVER')
+    expect(synced.serverId).toBe('srv-renumbered')
+    expect(synced.paymentStatus).toBe('ISSUED')
+
+    const merged = mergeInvoiceRecords([synced], [server])
+    expect(merged).toHaveLength(1)
+    expect(merged[0].id).toBe('local')
+    expect(merged[0].invoiceNo).toBe('INV-SERVER')
+  })
+
+  it('keeps the local number when the server accepted it', () => {
+    const local = { ...invoice('local'), invoiceNo: 'INV-KEPT' }
+    const synced = applyServerInvoice(local, serverInvoice({ invoice_no: 'INV-KEPT' }))
+    expect(synced.invoiceNo).toBe('INV-KEPT')
   })
 })
