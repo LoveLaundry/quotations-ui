@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Printer, Calendar, FileText, CheckSquare, Square, Save, CheckCircle2, AlertTriangle, RefreshCw, Search } from 'lucide-react'
+import { Printer, Calendar, FileText, CheckSquare, Square, Save, CheckCircle2, AlertTriangle, RefreshCw, Search, Eye } from 'lucide-react'
 import { useReactToPrint } from 'react-to-print'
 import { toast } from 'sonner'
 import { useBills } from '../hooks/useBills'
@@ -12,6 +12,9 @@ import { Button } from '../../../components/ui/button'
 import { Badge } from '../../../components/ui/badge'
 import { BillStatusBadge } from '../../../components/ui/bill-status-badge'
 import { PrintTarget } from '../../../components/ui/print-target'
+import {
+ Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from '../../../components/ui/dialog'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
@@ -62,6 +65,7 @@ export default function InvoiceCreatePage() {
  const [dateFrom, setDateFrom] = useState(searchParams.get('date_from') ?? init.from)
  const [dateTo, setDateTo] = useState(searchParams.get('date_to') ?? init.to)
  const [printDialogOpen, setPrintDialogOpen] = useState(false)
+ const [previewOpen, setPreviewOpen] = useState(false)
  const [managerSignature, setManagerSignature] = useState('')
  const [bankDetails, setBankDetails] = useState<InvoiceBankDetails>({
  bankName: '',
@@ -292,6 +296,14 @@ export default function InvoiceCreatePage() {
  <div className="flex shrink-0 items-center gap-2">
  <Button
  variant="secondary"
+ onClick={() => setPreviewOpen(true)}
+ disabled={chosen.length === 0}
+ title={chosen.length === 0 ? 'Select at least one bill first' : 'Preview the invoice document'}
+ >
+ <Eye className="h-4 w-4 mr-2" /> Preview
+ </Button>
+ <Button
+ variant="secondary"
  onClick={() => saveInvoice()}
  disabled={chosen.length === 0}
  title={chosen.length === 0 ? 'Select at least one bill first' : 'Save this invoice without printing'}
@@ -517,6 +529,40 @@ export default function InvoiceCreatePage() {
         bankDetails={includePaymentDetails ? bankDetails : undefined}
       />
  </PrintTarget>
+
+ {/* On-screen preview of the same document the hidden PrintTarget prints.
+     The print source stays the hidden target above. */}
+ <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+ <DialogContent size="xl" className="print:hidden">
+ <DialogHeader>
+ <DialogTitle>Invoice preview</DialogTitle>
+ <DialogDescription>
+ {invoiceNo} · {chosen.length} bill{chosen.length === 1 ? '' : 's'} · This is the document that will be printed.
+ </DialogDescription>
+ </DialogHeader>
+ {/* A4 is wider than a phone: keep the sheet at its real width and let the
+ body scroll in both directions instead of squeezing it unreadable. */}
+ <DialogBody className="overflow-auto bg-[var(--surface-2)]">
+ <div className="mx-auto w-max min-w-full">
+ <ConsolidatedInvoiceTemplate
+ bills={chosen}
+ dateFrom={dateFrom}
+ dateTo={dateTo}
+ invoiceNo={invoiceNo}
+ clientAddress={clientAddress}
+ managerSignature={managerSignature}
+ includePrefix={includePrefix}
+ includePaymentDetails={includePaymentDetails}
+ bankDetails={includePaymentDetails ? bankDetails : undefined}
+ />
+ </div>
+ </DialogBody>
+ <DialogFooter>
+ <Button variant="secondary" onClick={() => setPreviewOpen(false)}>Close</Button>
+ </DialogFooter>
+ </DialogContent>
+ </Dialog>
+
  <SignatureUploadDialog
  open={printDialogOpen}
  slots={signatureSlots}

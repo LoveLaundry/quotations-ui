@@ -32,7 +32,8 @@ const DialogOverlay = React.forwardRef<
  <DialogPrimitive.Overlay
  ref={ref}
  className={cn(
- 'overlay-root overlay-backdrop fixed inset-0 z-50 backdrop-blur-[6px]',
+ // A dimming backdrop is screen chrome: never let it tint a printed page.
+ 'overlay-root overlay-backdrop fixed inset-0 z-50 backdrop-blur-[6px] print:hidden',
  'data-[state=open]:animate-[fade-in_200ms_ease-out] data-[state=closed]:animate-[fade-in_100ms_ease-out_reverse]',
  className,
  )}
