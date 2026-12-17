@@ -10,20 +10,20 @@ export interface StatusStyle {
 
 export const GATE_PASS_STATUSES: Record<string, StatusStyle> = {
  RECEIVED: { label: 'Received', bg: 'var(--surface-2)', text: 'var(--brand-text)', border: 'var(--text-faint)', dot: 'var(--brand-text)' },
- PROCESSING: { label: 'Processing', bg: 'var(--danger-text)', text: 'var(--danger-text)', border: 'var(--danger-text)', dot: 'var(--danger-text)' },
- READY_FOR_DELIVERY: { label: 'Ready', bg: 'var(--success-text)', text: 'var(--success-text)', border: 'var(--success-text)', dot: 'var(--success-text)' },
- PARTIALLY_DELIVERED: { label: 'Partial', bg: 'var(--danger-text)', text: 'var(--danger-text)', border: 'var(--danger-text)', dot: 'var(--danger-text)' },
- DELIVERED: { label: 'Delivered', bg: 'var(--success-text)', text: 'var(--success-text)', border: 'var(--success-text)', dot: 'var(--success-text)' },
+ PROCESSING: { label: 'Processing', bg: 'var(--danger-soft)', text: 'var(--danger-text)', border: 'var(--danger-border)', dot: 'var(--danger-text)' },
+ READY_FOR_DELIVERY: { label: 'Ready', bg: 'var(--success-soft)', text: 'var(--success-text)', border: 'var(--success-border)', dot: 'var(--success-text)' },
+ PARTIALLY_DELIVERED: { label: 'Partial', bg: 'var(--danger-soft)', text: 'var(--danger-text)', border: 'var(--danger-border)', dot: 'var(--danger-text)' },
+ DELIVERED: { label: 'Delivered', bg: 'var(--success-soft)', text: 'var(--success-text)', border: 'var(--success-border)', dot: 'var(--success-text)' },
  CANCELLED: { label: 'Cancelled', bg: 'var(--surface-2)', text: 'var(--text-muted)', border: 'var(--border)', dot: 'var(--text-faint)' },
 }
 
 export type DeliveryStatus = 'DELIVERED' | 'PARTIALLY_DELIVERED' | 'READY' | 'IN_PROGRESS' | 'PENDING' | 'CANCELLED'
 
 export const DELIVERY_STATUSES: Record<DeliveryStatus, StatusStyle> = {
- DELIVERED: { label: 'Delivered', bg: 'var(--success-text)', text: 'var(--success-text)', border: 'var(--success-text)', dot: 'var(--success-text)' },
- PARTIALLY_DELIVERED: { label: 'Partial', bg: 'var(--danger-text)', text: 'var(--danger-text)', border: 'var(--danger-text)', dot: 'var(--danger-text)' },
- READY: { label: 'Ready', bg: 'var(--success-text)', text: 'var(--success-text)', border: 'var(--success-text)', dot: 'var(--success-text)' },
- IN_PROGRESS: { label: 'In Progress', bg: 'var(--danger-text)', text: 'var(--danger-text)', border: 'var(--danger-text)', dot: 'var(--danger-text)' },
+ DELIVERED: { label: 'Delivered', bg: 'var(--success-soft)', text: 'var(--success-text)', border: 'var(--success-border)', dot: 'var(--success-text)' },
+ PARTIALLY_DELIVERED: { label: 'Partial', bg: 'var(--danger-soft)', text: 'var(--danger-text)', border: 'var(--danger-border)', dot: 'var(--danger-text)' },
+ READY: { label: 'Ready', bg: 'var(--success-soft)', text: 'var(--success-text)', border: 'var(--success-border)', dot: 'var(--success-text)' },
+ IN_PROGRESS: { label: 'In Progress', bg: 'var(--danger-soft)', text: 'var(--danger-text)', border: 'var(--danger-border)', dot: 'var(--danger-text)' },
  PENDING: { label: 'Pending', bg: 'var(--surface-2)', text: 'var(--brand-text)', border: 'var(--border)', dot: 'var(--text-faint)' },
  CANCELLED: { label: 'Cancelled', bg: 'var(--surface-2)', text: 'var(--text-muted)', border: 'var(--border)', dot: 'var(--text-faint)' },
 }
