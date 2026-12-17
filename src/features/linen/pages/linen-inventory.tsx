@@ -1,9 +1,9 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLinens } from '../hooks/useLinen'
 import { useTagPrintOptions } from '../hooks/useTagPrintOptions'
 import { isPrinted, markPrintedBatch } from '../lib/printed-tags'
-import { CUSTODY_META, custodyOf } from '../lib/custody'
+import { CUSTODY_FILTERS, CUSTODY_META, custodyOf } from '../lib/custody'
 import {
  buildTagPrintHtml,
  openTagPrintWindow,
@@ -31,11 +31,15 @@ import { formatDayMonthYear, todayISO } from '../../../lib/time'
 
 export default function LinenInventory() {
  const navigate = useNavigate()
+ const [searchParams, setSearchParams] = useSearchParams()
  const [search, setSearch] = useState('')
  const [debouncedSearch, setDebouncedSearch] = useState('')
  const [category, setCategory] = useState('')
  const [status, setStatus] = useState('')
- const [custody, setCustody] = useState('')
+ // The custody filter lives in the URL so dashboard links can open the
+ // inventory already narrowed to one holder.
+ const custodyParam = searchParams.get('custody') ?? ''
+ const custody = (CUSTODY_FILTERS as readonly string[]).includes(custodyParam) ? custodyParam : ''
  const [condition, setCondition] = useState('')
  const [page, setPage] = useState(0)
  const perPage = 50
@@ -65,9 +69,12 @@ export default function LinenInventory() {
  const hasFilters = Boolean(debouncedSearch || category || status || custody || condition)
 
  const applyCustody = (next: string) => {
- setCustody(next)
  setPage(0)
  setSelectedIds(new Set())
+ const params = new URLSearchParams(searchParams)
+ if (next) params.set('custody', next)
+ else params.delete('custody')
+ setSearchParams(params, { replace: true })
  }
 
  const clearFilters = () => {
@@ -75,10 +82,12 @@ export default function LinenInventory() {
  setDebouncedSearch('')
  setCategory('')
  setStatus('')
- setCustody('')
  setCondition('')
  setPage(0)
  setSelectedIds(new Set())
+ const params = new URLSearchParams(searchParams)
+ params.delete('custody')
+ setSearchParams(params, { replace: true })
  }
 
  const toggleSelect = useCallback((linenId: string) => {
@@ -204,7 +213,7 @@ export default function LinenInventory() {
  <div className="mt-3">
  <FilterBar>
  <FilterChip label="All custody" active={!custody} onClick={() => applyCustody('')} />
- {(['hotel', 'laundry', 'exception'] as const).map(key => (
+ {CUSTODY_FILTERS.map(key => (
  <FilterChip
  key={key}
  label={CUSTODY_META[key].label}

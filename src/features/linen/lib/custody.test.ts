@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { CUSTODY_META, custodyOf, custodyOfAction, custodyWarning, isCustodyHandover } from './custody'
+import {
+  CUSTODY_META,
+  custodyBreakdown,
+  custodyOf,
+  custodyOfAction,
+  custodyTotals,
+  custodyWarning,
+  isCustodyHandover,
+} from './custody'
 
 describe('custodyOf', () => {
  it('keeps hotel-held pieces with the hotel', () => {
@@ -134,5 +142,37 @@ describe('CUSTODY_META', () => {
    retired: { label: 'Retired', tone: 'neutral' },
    unknown: { label: 'Unknown', tone: 'neutral' },
   })
+ })
+})
+
+describe('custodyTotals', () => {
+ it('counts every status into its custody group', () => {
+  expect(custodyTotals({
+   IN_STOCK: 2, AT_CLIENT: 1,
+   WASHING: 3, DELIVERED: 1,
+   MISSING: 1, RETIRED: 4,
+   SOMETHING_ELSE: 2,
+  })).toEqual({ hotel: 3, laundry: 4, exception: 1, retired: 4, unknown: 2 })
+ })
+
+ it('ignores zero and missing counts and always returns every group', () => {
+  expect(custodyTotals({ IN_STOCK: 0, WASHING: undefined })).toEqual({
+   hotel: 0, laundry: 0, exception: 0, retired: 0, unknown: 0,
+  })
+ })
+})
+
+describe('custodyBreakdown', () => {
+ it('derives the distribution from the per-status counts when the server sends none', () => {
+  expect(custodyBreakdown(undefined, { IN_STOCK: 1, READY: 2, DAMAGED: 1 })).toEqual({
+   hotel: 1, laundry: 2, exception: 1, retired: 0, unknown: 0,
+  })
+ })
+
+ it('prefers the server breakdown and fills only the groups it omitted', () => {
+  expect(custodyBreakdown(
+   { laundry: 9 },
+   { IN_STOCK: 1, READY: 2, SOMETHING_ELSE: 3 },
+  )).toEqual({ hotel: 1, laundry: 9, exception: 0, retired: 0, unknown: 3 })
  })
 })

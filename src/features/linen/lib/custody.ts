@@ -1,6 +1,14 @@
 /** Which side physically holds a linen piece, derived from its status. */
 export type LinenCustody = 'hotel' | 'laundry' | 'exception' | 'retired' | 'unknown'
 
+/** Display order for the custody groups, from the hotel to the unknown. */
+export const CUSTODY_ORDER: LinenCustody[] = ['hotel', 'laundry', 'exception', 'retired', 'unknown']
+
+/** Groups the server accepts as a `custody` list filter (`unknown` is not one). */
+export const CUSTODY_FILTERS: LinenCustody[] = CUSTODY_ORDER.filter(group => group !== 'unknown')
+
+export type LinenCustodyCounts = Record<LinenCustody, number>
+
 /**
  * The status is the server's custody record: a piece is with the hotel while
  * it sits in stock or at the client, with the laundry from pickup through
@@ -28,6 +36,38 @@ const CUSTODY_BY_STATUS: Record<string, LinenCustody> = {
 export function custodyOf(status?: string | null): LinenCustody {
  const key = (status ?? '').trim().toUpperCase()
  return CUSTODY_BY_STATUS[key] ?? 'unknown'
+}
+
+/**
+ * Count per custody group from any status -> count map (the stats payload's
+ * per-status fields, an inventory page, ...). Statuses outside the grouping
+ * are counted as `unknown`, so the groups always sum to the input counts.
+ */
+export function custodyTotals(statusCounts: Record<string, number | undefined>): LinenCustodyCounts {
+ const totals = Object.fromEntries(CUSTODY_ORDER.map(group => [group, 0])) as LinenCustodyCounts
+ for (const [status, count] of Object.entries(statusCounts)) {
+  if (!count) continue
+  totals[custodyOf(status)] += count
+ }
+ return totals
+}
+
+/**
+ * Custody distribution for the dashboard: the server's own breakdown when it
+ * provides one (it sees every row, not just the loaded page), otherwise
+ * derived from the per-status counts already in the stats payload.
+ */
+export function custodyBreakdown(
+ server: Partial<Record<string, number>> | undefined,
+ statusCounts: Record<string, number | undefined>,
+): LinenCustodyCounts {
+ const totals = custodyTotals(statusCounts)
+ if (!server) return totals
+ for (const group of CUSTODY_ORDER) {
+  const count = server[group]
+  if (typeof count === 'number' && Number.isFinite(count)) totals[group] = count
+ }
+ return totals
 }
 
 /** True when a movement crossed custody groups, i.e. the holder changed. */

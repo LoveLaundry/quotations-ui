@@ -60,6 +60,9 @@ export interface LinenEventListResponse {
   total: number
 }
 
+/** Per-custody-group totals in the stats payload; absent on older servers. */
+export type LinenStatsCustody = Partial<Record<'hotel' | 'laundry' | 'exception' | 'retired' | 'unknown', number>>
+
 export interface LinenStats {
   total: number
   in_stock: number
@@ -76,6 +79,7 @@ export interface LinenStats {
   retired: number
   total_wash_cycles: number
   recently_scanned: number
+  custody?: LinenStatsCustody
 }
 
 export interface LinenListParams {
