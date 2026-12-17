@@ -180,9 +180,19 @@ function QuickActions() {
 
 // ── Attention queue ───────────────────────────────────────────────────────────
 
-function AttentionQueue() {
- const { data: adjustments, isLoading: loadingAdj } = useAdjustments('REQUESTED')
- const { data: recon, isLoading: loadingRecon } = useReconciliationIssues()
+export function AttentionQueue() {
+ const {
+  data: adjustments,
+  isLoading: loadingAdj,
+  isError: adjError,
+  refetch: refetchAdj,
+ } = useAdjustments('REQUESTED')
+ const {
+  data: recon,
+  isLoading: loadingRecon,
+  isError: reconError,
+  refetch: refetchRecon,
+ } = useReconciliationIssues()
  const approve = useApproveAdjustment()
  const reject = useRejectAdjustment()
  const batchReopen = useReopenLegacyBatch()
@@ -192,7 +202,12 @@ function AttentionQueue() {
  const pendingAdj = adjustments ?? []
  const issues = recon?.items ?? []
  const legacyCount = issues.filter(i => i.legacy_marked).length
- const clear = pendingAdj.length === 0 && issues.length === 0
+ // A failed query leaves its list empty. Treating that as "nothing to do"
+ // would paint a green All clear over an unknown state, so an error is its
+ // own state and never collapses into the empty one.
+ const attentionError = adjError || reconError
+ const settled = !loadingAdj && !loadingRecon
+ const openCount = pendingAdj.length + issues.length
 
  return (
  <Card>
@@ -201,9 +216,9 @@ function AttentionQueue() {
  <ShieldWarning size={16} aria-hidden className="text-[var(--text-faint)]" />
  Needs attention
  </CardTitle>
- {!clear && (
+ {openCount > 0 && (
  <Badge tone="danger" size="xs" dot>
- {pendingAdj.length + issues.length} open
+ {openCount} open
  </Badge>
  )}
  </CardHeader>
@@ -214,7 +229,27 @@ function AttentionQueue() {
             <Skeleton className="h-12 w-full" />
           </div>
         )}
-        {!loadingAdj && pendingAdj.length === 0 && !loadingRecon && issues.length === 0 && (
+        {settled && attentionError && (
+          <Notice
+            tone="danger"
+            title="Could not load what needs attention"
+            action={(
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  void refetchAdj()
+                  void refetchRecon()
+                }}
+              >
+                Try again
+              </Button>
+            )}
+          >
+            Pending adjustments or reconciliation issues may be hidden. Do not assume the day is clear.
+          </Notice>
+        )}
+        {settled && !attentionError && pendingAdj.length === 0 && issues.length === 0 && (
           <Notice tone="success" title="All clear">
             No pending adjustments and no reconciliation issues.
           </Notice>
