@@ -652,7 +652,7 @@ function PosPageInner() {
 
  <div className="pos-page__actions">
  <div
- className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5"
+ className="pos-print-sizes flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5"
  role="group"
  aria-label="Receipt print size"
  >

@@ -126,6 +126,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -1732,15 +1733,22 @@ textarea.pos-input {
 /* ── Responsive behaviour ────────────────────────────────────────────────── */
 
 @media (max-width: 1080px) {
+  /* Stack the header rows: the action cluster used to share row 1 with the
+     brand while sized to its full content width, which squeezed the brand to
+     0px on tablets. Each row now gets the full width. */
   .pos-page__top {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 8px;
   }
 
   .pos-page__tabs {
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: auto;
     overflow-x: auto;
+  }
+
+  .pos-page__actions {
+    justify-content: flex-start;
   }
 }
 
@@ -1797,8 +1805,23 @@ textarea.pos-input {
     padding: 8px 10px;
   }
 
+  .pos-page__actions {
+    gap: 4px;
+  }
+
   .pos-page__actions .app-button {
     padding: 0 7px;
+  }
+
+  /* The seven print-size buttons alone are wider than a phone. Let that
+     group scroll inside its row instead of widening the whole page. */
+  .pos-print-sizes {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .pos-print-sizes button {
+    flex: 0 0 auto;
   }
 
   .pos-workspace__scroll {
