@@ -7,6 +7,8 @@ import type {
  Linen,
  LinenListResponse,
  LinenEventListResponse,
+ LinenHandoffListResponse,
+ LinenHandoffParams,
  LinenStats,
  LinenListParams,
  LinenBulkCreate,
@@ -93,6 +95,12 @@ async function getLinenEvents(docId: string, params: { skip?: number; limit?: nu
  return response.data
 }
 
+/** Linens scanned against one gate pass or delivery (staff view). */
+async function getLinenHandoffs(params: LinenHandoffParams): Promise<LinenHandoffListResponse> {
+ const response = await billsApi.get<LinenHandoffListResponse>('/linens/handoffs', { params })
+ return response.data
+}
+
 async function getLinenStats(): Promise<LinenStats> {
  const response = await billsApi.get<LinenStats>('/linens/stats/summary')
  return response.data
@@ -114,6 +122,7 @@ export const linenService = {
  bulkScan,
  getTransitions,
  getLinenEvents,
+ getLinenHandoffs,
  getLinenStats,
  deleteLinen,
 }

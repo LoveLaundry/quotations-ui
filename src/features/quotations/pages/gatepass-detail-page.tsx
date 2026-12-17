@@ -21,6 +21,7 @@ import { useGatePass, useGatePassBalance, useGatePassDeliveries, useUpdateGatePa
 import { useUpdateDeliveryDate } from '../hooks/useDeliveries'
 import { useQuotation } from '../hooks/useQuotations'
 import { returns as returnsApi } from '../services/returns.service'
+import { ScannedLinensCard } from '../../linen/components/scanned-linens-card'
 import { SearchableSelect } from '../../../components/ui'
 import { toQuotationOptions, type QuotationOption } from './create-gatepass-page'
 import type { GatePassBalanceItem, Return } from '../../../types/operations'
@@ -1094,6 +1095,9 @@ export default function GatePassDetailPage() {
  </CardContent>
  </Card>
  )}
+
+ {/* Scanned linens recorded against this gate pass */}
+ <ScannedLinensCard gatePassId={id} />
 
  {/* Activity Timeline (from the immutable event journal) */}
  <Card>

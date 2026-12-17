@@ -60,6 +60,35 @@ export interface LinenEventListResponse {
   total: number
 }
 
+/** One journal row from `GET /linens/handoffs` (or its hotel-portal twin). */
+export interface LinenHandoff {
+  id: string
+  linen_id: string
+  action: string
+  from_status?: string | null
+  to_status?: string | null
+  timestamp?: string | null
+  user?: string | null
+  actor_side?: string | null
+  gate_pass_id?: string | null
+  gate_pass_number?: string | null
+  delivery_id?: string | null
+}
+
+export interface LinenHandoffListResponse {
+  items: LinenHandoff[]
+  total: number
+  skip?: number
+  limit?: number
+}
+
+export interface LinenHandoffParams {
+  gate_pass_id?: string
+  delivery_id?: string
+  skip?: number
+  limit?: number
+}
+
 /** Per-custody-group totals in the stats payload; absent on older servers. */
 export type LinenStatsCustody = Partial<Record<'hotel' | 'laundry' | 'exception' | 'retired' | 'unknown', number>>
 

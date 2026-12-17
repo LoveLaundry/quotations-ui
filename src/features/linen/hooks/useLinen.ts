@@ -7,6 +7,7 @@ import type {
  LinenBulkCreate,
  LinenScanAction,
  LinenTagGenerate,
+ LinenHandoffParams,
 } from '../../../types/linen'
 
 export const linenKeys = {
@@ -16,6 +17,7 @@ export const linenKeys = {
  byCode: (code: string) => [...linenKeys.all, 'code', code] as const,
  verify: (code: string) => [...linenKeys.all, 'verify', code] as const,
  events: (id: string) => [...linenKeys.all, id, 'events'] as const,
+ handoffs: (params: LinenHandoffParams) => [...linenKeys.all, 'handoffs', params] as const,
  stats: () => [...linenKeys.all, 'stats'] as const,
  transitions: () => [...linenKeys.all, 'transitions'] as const,
  /** Base key so any live event can refresh every overdue list at once. */
@@ -102,6 +104,16 @@ export function useLinenEvents(docId?: string) {
  queryKey: linenKeys.events(docId ?? ''),
  queryFn: () => linenService.getLinenEvents(docId ?? ''),
  enabled: Boolean(docId),
+ })
+}
+
+/** Linens scanned against one gate pass or delivery, newest first. */
+export function useLinenHandoffs(params: LinenHandoffParams) {
+ return useQuery({
+ queryKey: linenKeys.handoffs(params),
+ queryFn: () => linenService.getLinenHandoffs(params),
+ enabled: Boolean(params.gate_pass_id || params.delivery_id),
+ staleTime: 30_000,
  })
 }
 

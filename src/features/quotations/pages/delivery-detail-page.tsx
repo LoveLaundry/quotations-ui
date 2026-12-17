@@ -10,6 +10,7 @@ import { PageHeader } from '../../../components/ui/page-header'
 import { formatDate } from '../../../lib/utils'
 import { DATE_CORRECTION_REASONS } from '../../../lib/date-corrections'
 import { useDelivery, useUpdateDeliveryDate } from '../hooks/useDeliveries'
+import { ScannedLinensCard } from '../../linen/components/scanned-linens-card'
 
 export default function DeliveryDetailPage() {
  const { id } = useParams()
@@ -185,6 +186,9 @@ export default function DeliveryDetailPage() {
  </div>
  </CardContent>
  </Card>
+
+ {/* Scanned linens recorded against this delivery */}
+ <ScannedLinensCard deliveryId={id} />
 
  {/* Link to Gate Pass */}
  <Card className="p-4 border-[var(--border)] bg-[var(--surface-2)]">
