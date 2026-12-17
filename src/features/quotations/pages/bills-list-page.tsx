@@ -12,6 +12,11 @@ import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
 import { formatDate } from '../../../lib/utils'
 import { formatRs } from '../../pos/lib/pos'
 import { useBills, useUnbilledGatePasses, useDeleteBill } from '../hooks/useBills'
+import {
+  billListFilterParams,
+  hasActiveBillFilters,
+  type InvoiceFilter,
+} from '../lib/bill-list-filters'
 import { CompactMetrics, type MetricItem } from '../components/compact-metrics'
 import { QuickViewModal } from '../components/quick-view-modal'
 import { EntityCardActions } from '../components/entity-card-actions'
@@ -44,7 +49,7 @@ export default function BillsListPage() {
 
  const [searchInput, setSearchInput] = useState('')
  const [search, setSearch] = useState('')
- const [invoiceFilter, setInvoiceFilter] = useState<'all' | 'invoiced' | 'uninvoiced'>('all')
+ const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('all')
  const [dateFrom, setDateFrom] = useState('')
  const [dateTo, setDateTo] = useState('')
 
@@ -75,11 +80,9 @@ export default function BillsListPage() {
  }, [searchInput])
 
  const { data, isLoading, isError, error } = useBills({
- search: search || undefined,
+ ...billListFilterParams({ search, dateFrom, dateTo, invoiceFilter }),
  client_name: hotel,
  hotel_id: hotelId,
- date_from: dateFrom || undefined,
- date_to: dateTo || undefined,
  skip: 0,
  limit: 500,
  })
@@ -87,13 +90,14 @@ export default function BillsListPage() {
  const { data: unbilled = [] } = useUnbilledGatePasses(hotel, true, hotelId)
 
  const bills = data?.items ?? EMPTY_BILLS
- const hasFilters = Boolean(search || dateFrom || dateTo)
+ const hasFilters = hasActiveBillFilters({ search, dateFrom, dateTo, invoiceFilter })
 
  const clearFilters = () => {
  setSearchInput('')
  setSearch('')
  setDateFrom('')
  setDateTo('')
+ setInvoiceFilter('all')
  }
 
  const kpis: MetricItem[] = useMemo(() => {
@@ -591,7 +595,7 @@ export default function BillsListPage() {
  title="No bills found"
  description={
  hasFilters
- ? 'No bills match your search or date range.'
+ ? 'No bills match your search, date range, or invoice filter.'
  : hotel
  ? 'No bills or unbilled gate passes for the selected hotel.'
  : 'Create your first bill from an existing quotation.'
