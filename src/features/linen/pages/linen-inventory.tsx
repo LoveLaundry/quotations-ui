@@ -23,6 +23,7 @@ import { ErrorState } from '../../../components/ui/error-state'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { PageHeader } from '../../../components/ui/page-header'
 import { Badge } from '../../../components/ui/badge'
+import { FilterBar, FilterChip } from '../../../components/ui/filter-bar'
 import { TagPrintDialog } from '../components/tag-print-dialog'
 import { CheckCircle, Printer, Download, X, ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { formatDate } from '../../../lib/utils'
@@ -34,6 +35,7 @@ export default function LinenInventory() {
  const [debouncedSearch, setDebouncedSearch] = useState('')
  const [category, setCategory] = useState('')
  const [status, setStatus] = useState('')
+ const [custody, setCustody] = useState('')
  const [condition, setCondition] = useState('')
  const [page, setPage] = useState(0)
  const perPage = 50
@@ -50,6 +52,7 @@ export default function LinenInventory() {
  search: debouncedSearch || undefined,
  category: category || undefined,
  status: status || undefined,
+ custody: custody || undefined,
  condition: condition || undefined,
  skip: page * perPage,
  limit: perPage,
@@ -59,13 +62,20 @@ export default function LinenInventory() {
  }, { refetchOnMount: 'always' })
 
  const totalPages = data ? Math.ceil(data.total / perPage) : 0
- const hasFilters = Boolean(debouncedSearch || category || status || condition)
+ const hasFilters = Boolean(debouncedSearch || category || status || custody || condition)
+
+ const applyCustody = (next: string) => {
+ setCustody(next)
+ setPage(0)
+ setSelectedIds(new Set())
+ }
 
  const clearFilters = () => {
  setSearch('')
  setDebouncedSearch('')
  setCategory('')
  setStatus('')
+ setCustody('')
  setCondition('')
  setPage(0)
  setSelectedIds(new Set())
@@ -190,6 +200,19 @@ export default function LinenInventory() {
  <X size={14} className="mr-1" />Clear
  </Button>
  )}
+ </div>
+ <div className="mt-3">
+ <FilterBar>
+ <FilterChip label="All custody" active={!custody} onClick={() => applyCustody('')} />
+ {(['hotel', 'laundry', 'exception'] as const).map(key => (
+ <FilterChip
+ key={key}
+ label={CUSTODY_META[key].label}
+ active={custody === key}
+ onClick={() => applyCustody(custody === key ? '' : key)}
+ />
+ ))}
+ </FilterBar>
  </div>
  </CardContent>
  </Card>

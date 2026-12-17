@@ -80,6 +80,7 @@ export interface LinenListParams {
   search?: string
   category?: string
   status?: string
+  custody?: string
   client_name?: string
   condition?: string
   sort_by?: string
