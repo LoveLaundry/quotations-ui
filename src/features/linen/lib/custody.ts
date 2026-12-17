@@ -30,6 +30,11 @@ export function custodyOf(status?: string | null): LinenCustody {
  return CUSTODY_BY_STATUS[key] ?? 'unknown'
 }
 
+/** True when a movement crossed custody groups, i.e. the holder changed. */
+export function isCustodyHandover(fromStatus?: string | null, toStatus?: string | null): boolean {
+ return custodyOf(fromStatus) !== custodyOf(toStatus)
+}
+
 /**
  * Which side performs an action. Mirrors the custody grouping of
  * `GET /linens/transitions`; when that catalogue is at hand pass its

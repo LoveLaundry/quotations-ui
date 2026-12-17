@@ -8,16 +8,49 @@ import { useTagPrintOptions } from '../hooks/useTagPrintOptions'
 import { SCAN_ACTIONS, LINEN_STATUS_CONFIG, type LinenStatus } from '../../../types/linen'
 import { buildTagPrintHtml, openTagPrintWindow, qrSvgString, barcodeSvgString, type PrintableTag } from '../lib/tag-print'
 import { markPrintedBatch } from '../lib/printed-tags'
-import { CUSTODY_META, custodyOf } from '../lib/custody'
+import { CUSTODY_META, custodyOf, isCustodyHandover } from '../lib/custody'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Badge } from '../../../components/ui/badge'
+import { FilterBar } from '../../../components/ui/filter-bar'
+import { FilterChip } from '../../../components/ui/filter-chip'
 import { PageHeader } from '../../../components/ui/page-header'
 import { formatDate } from '../../../lib/utils'
 import { formatDayMonthYear, todayISO } from '../../../lib/time'
 import { toast } from 'sonner'
+
+type HistoryFilter = 'all' | 'handover'
+
+/** A status chip coloured by the same config the inventory and track pages use. */
+function LinenStatusChip({ status }: { status?: string | null }) {
+ const key = (status ?? '').trim().toUpperCase() as LinenStatus
+ const cfg = LINEN_STATUS_CONFIG[key]
+ if (!cfg) return <Badge tone="neutral" size="xs">{status?.trim() || 'Unknown'}</Badge>
+ return (
+ <Badge
+ size="xs"
+ style={{
+ color: cfg.color,
+ borderColor: `color-mix(in srgb, ${cfg.color} 32%, transparent)`,
+ backgroundColor: `color-mix(in srgb, ${cfg.color} 12%, transparent)`,
+ }}
+ >
+ {cfg.label}
+ </Badge>
+ )
+}
+
+/** Which side recorded the event; only shown when the server sent it. */
+function ActorSideChip({ side }: { side?: string | null }) {
+ const value = (side ?? '').trim()
+ if (!value) return null
+ const upper = value.toUpperCase()
+ if (upper === 'HOTEL') return <Badge tone="success" size="xs" dot>Hotel</Badge>
+ if (upper === 'LAUNDRY') return <Badge tone="warning" size="xs" dot>Laundry</Badge>
+ return <Badge tone="neutral" size="xs">{value}</Badge>
+}
 
 export default function LinenProfile() {
  const { id } = useParams<{ id: string }>()
@@ -26,6 +59,7 @@ export default function LinenProfile() {
  const scanMutation = useScanLinen()
  const [pendingAction, setPendingAction] = useState<string | null>(null)
  const [printOpen, setPrintOpen] = useState(false)
+ const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('all')
  const { options: printOptions, setOptions: setPrintOptions, resolved: resolvedPrintOptions } = useTagPrintOptions()
 
  if (isLoading) return (
@@ -41,6 +75,9 @@ export default function LinenProfile() {
 
  const stCfg = LINEN_STATUS_CONFIG[linen.status as LinenStatus] ?? { label: linen.status, color: 'var(--text-muted)', bg: 'var(--surface-3)' }
  const custody = CUSTODY_META[custodyOf(linen.status)]
+ const historyEvents = events?.items ?? []
+ const handoverEvents = historyEvents.filter(evt => isCustodyHandover(evt.from_status, evt.to_status))
+ const shownEvents = historyFilter === 'handover' ? handoverEvents : historyEvents
 
  const handlePrintLabel = () => {
   if (!linen) return
@@ -186,27 +223,39 @@ export default function LinenProfile() {
  <Card className="border border-[var(--border)] shadow-sm">
  <CardContent className="p-5">
  <h2 className="text-base font-bold text-[var(--text-primary)] mb-4" style={{ fontFamily: '"Spectral", Georgia, serif' }}>Movement History</h2>
- {events?.items?.length ? (
+ <FilterBar className="mb-4">
+ <FilterChip label="All events" count={historyEvents.length} active={historyFilter === 'all'} onClick={() => setHistoryFilter('all')} />
+ <FilterChip label="Handovers only" count={handoverEvents.length} active={historyFilter === 'handover'} onClick={() => setHistoryFilter('handover')} />
+ </FilterBar>
+ {shownEvents.length ? (
  <div className="space-y-0">
- {events.items.map((evt, i) => {
- const fromCfg = evt.from_status ? LINEN_STATUS_CONFIG[evt.from_status as LinenStatus] : null
+ {shownEvents.map((evt, i) => {
  const toCfg = LINEN_STATUS_CONFIG[evt.to_status as LinenStatus] ?? { label: evt.to_status, color: 'var(--text-muted)' }
  return (
  <div key={evt.id} className="flex gap-3 relative pb-4 last:pb-0">
- {i < events.items.length - 1 && <div className="absolute left-[7px] top-5 bottom-0 w-px bg-[var(--border)]" />}
+ {i < shownEvents.length - 1 && <div className="absolute left-[7px] top-5 bottom-0 w-px bg-[var(--border)]" />}
  <div className="w-[15px] h-[15px] rounded-full border-2 flex-shrink-0 mt-0.5 z-10" style={{ borderColor: toCfg.color, backgroundColor: i === 0 ? toCfg.color : 'var(--ll-white)' }} />
  <div className="flex-1 min-w-0">
- <div className="flex items-center gap-2 flex-wrap">
- {fromCfg && <span className="text-xs text-[var(--text-muted)]">{fromCfg.label} →</span>}
- <span className="text-xs font-bold" style={{ color: toCfg.color }}>{toCfg.label}</span>
+ <div className="flex items-center gap-1.5 flex-wrap">
+ <LinenStatusChip status={evt.from_status} />
+ <span aria-hidden className="text-xs text-[var(--text-muted)]">→</span>
+ <LinenStatusChip status={evt.to_status} />
+ {isCustodyHandover(evt.from_status, evt.to_status) && <Badge tone="warning" size="xs">Handover</Badge>}
  </div>
- <p className="text-xs text-[var(--text-muted)] mt-0.5">{formatDate(evt.timestamp)}{evt.user ? ` · ${evt.user}` : ''}{evt.location ? ` · ${evt.location}` : ''}</p>
+ <p className="text-xs text-[var(--text-muted)] mt-1 flex items-center gap-1.5 flex-wrap">
+ <ActorSideChip side={evt.actor_side} />
+ <span>{formatDate(evt.timestamp)}</span>
+ {evt.user && <span>· {evt.user}</span>}
+ {evt.location && <span>· {evt.location}</span>}
+ </p>
  {evt.notes && <p className="text-xs text-[var(--text-secondary)] mt-0.5 italic">{evt.notes}</p>}
  </div>
  </div>
  )
  })}
  </div>
+ ) : historyFilter === 'handover' ? (
+ <p className="text-sm text-[var(--text-muted)]">No custody handovers recorded for this tag.</p>
  ) : (
  <p className="text-sm text-[var(--text-muted)]">No history yet</p>
  )}

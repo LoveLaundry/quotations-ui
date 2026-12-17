@@ -23,6 +23,12 @@ describe('linen views use live tags', () => {
  const page = source('linen-profile.tsx')
  expect(page).toContain('<LinenTagFull code={linen.linen_id} />')
  expect(page).toContain('Movement History')
+ // The history reads as status chips with a handover marker and filter.
+ expect(page).toContain('label="All events"')
+ expect(page).toContain('label="Handovers only"')
+ expect(page).toContain('>Handover</Badge>')
+ expect(page).toContain('No custody handovers recorded for this tag.')
+ expect(page).toContain('<ActorSideChip side={evt.actor_side} />')
  expect(page).not.toContain('JsBarcode(')
  expect(page).not.toContain('<QRCodeSVG')
  })

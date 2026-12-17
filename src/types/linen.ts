@@ -42,6 +42,8 @@ export interface LinenEvent {
   from_status?: string
   to_status: string
   location?: string
+  /** Which side performed the action: `HOTEL` or `LAUNDRY`, when recorded. */
+  actor_side?: string | null
   user?: string
   related_order?: string
   notes?: string

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CUSTODY_META, custodyOf, custodyOfAction, custodyWarning } from './custody'
+import { CUSTODY_META, custodyOf, custodyOfAction, custodyWarning, isCustodyHandover } from './custody'
 
 describe('custodyOf', () => {
  it('keeps hotel-held pieces with the hotel', () => {
@@ -102,6 +102,26 @@ describe('custodyWarning', () => {
   expect(custodyWarning('collect', 'WASHING', 'hotel')).toBe('This piece is still with the laundry')
   expect(custodyWarning('start_wash', 'IN_STOCK', 'exception')).toBeNull()
   expect(custodyWarning('start_wash', 'IN_STOCK', 'unknown')).toBe('This piece is still with the hotel')
+ })
+})
+
+describe('isCustodyHandover', () => {
+ it('is true when the holder changes', () => {
+  expect(isCustodyHandover('IN_STOCK', 'COLLECTED')).toBe(true)
+  expect(isCustodyHandover('READY', 'IN_STOCK')).toBe(true)
+  expect(isCustodyHandover('WASHING', 'MISSING')).toBe(true)
+ })
+
+ it('is false within one custody group', () => {
+  expect(isCustodyHandover('IN_STOCK', 'AT_CLIENT')).toBe(false)
+  expect(isCustodyHandover('AT_LAUNDRY', 'WASHING')).toBe(false)
+  expect(isCustodyHandover('MISSING', 'DAMAGED')).toBe(false)
+ })
+
+ it('counts an unknown side as a change, like the history list', () => {
+  expect(isCustodyHandover(undefined, 'IN_STOCK')).toBe(true)
+  expect(isCustodyHandover('READY', null)).toBe(true)
+  expect(isCustodyHandover(undefined, undefined)).toBe(false)
  })
 })
 
