@@ -24,6 +24,7 @@ import { Skeleton } from '../../../components/ui/skeleton'
 import { PageHeader } from '../../../components/ui/page-header'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
 import { formatDateOnly } from '../../../lib/utils'
+import { listEmptyCopy } from '../../../lib/list-empty-state'
 import { useDeliveries } from '../hooks/useDeliveries'
 import { useGatePasses } from '../hooks/useGatePasses'
 import {
@@ -80,6 +81,14 @@ export default function DeliveriesPage() {
  setDateFrom('')
  setDateTo('')
  }
+
+ const emptyCopy = listEmptyCopy({
+ filtersActive: hasFilters,
+ emptyTitle: hotel ? 'No deliveries for this hotel yet' : 'No deliveries yet',
+ emptyDetail: hotel
+ ? 'There are no deliveries recorded for the selected hotel.'
+ : 'Record a delivery when laundry is returned to a hotel client.',
+ })
 
  const gpMap = useMemo(() => new Map(gatePasses.map(gp => [gp.id, gp])), [gatePasses])
 
@@ -380,7 +389,7 @@ export default function DeliveriesPage() {
 
  {hasFilters && (
  <Button variant="ghost" size="sm" onClick={clearFilters}>
- <X size={14} /> Clear
+ <X size={14} /> Clear filters
  </Button>
  )}
  </div>
@@ -434,33 +443,22 @@ export default function DeliveriesPage() {
  </div>
  ) : isError ? (
  <ErrorState description={error instanceof Error ? error.message : 'Unable to load deliveries'} />
- ) : deliveries.length === 0 ? (
- hotel ? (
+ ) : deliveries.length === 0 || rows.length === 0 ? (
  <EmptyState
- title="No deliveries for this hotel yet"
- description="There are no deliveries recorded for the selected hotel."
- />
- ) : (
- <EmptyState
- title="No deliveries yet"
- description="Record a delivery when laundry is returned to a hotel client."
+ title={emptyCopy.title}
+ description={emptyCopy.detail}
  action={
+ hasFilters ? (
+ <Button variant="secondary" size="sm" onClick={clearFilters}>
+ <X size={14} /> Clear filters
+ </Button>
+ ) : hotel ? undefined : (
  <Link to="/deliveries/new">
  <Button className="bg-[var(--success)] hover:bg-[var(--success)] text-white">
  <Plus className="h-4 w-4" /> Record Delivery
  </Button>
  </Link>
- }
- />
  )
- ) : rows.length === 0 ? (
- <EmptyState
- title="Nothing matches these filters"
- description="Try widening the search or date range."
- action={
- <Button variant="secondary" size="sm" onClick={clearFilters}>
- Clear filters
- </Button>
  }
  />
  ) : (

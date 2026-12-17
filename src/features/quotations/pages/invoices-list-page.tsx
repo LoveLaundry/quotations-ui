@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { FileText, Plus, Search, Trash2 } from 'lucide-react'
+import { FileText, Plus, Search, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '../../../components/ui/badge'
 import { PageHeader } from '../../../components/ui/page-header'
@@ -8,6 +8,7 @@ import { Button } from '../../../components/ui/button'
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { EmptyState } from '../../../components/ui/empty-state'
 import { formatDate } from '../../../lib/utils'
+import { listEmptyCopy } from '../../../lib/list-empty-state'
 import {
   customersOf,
   listConsolidatedInvoices,
@@ -193,6 +194,14 @@ export default function InvoicesListPage() {
     { billed: 0, paid: 0, outstanding: 0 },
   )
 
+  const filtersActive = Boolean(query.trim())
+  const emptyCopy = listEmptyCopy({
+    // With no records at all, filters cannot be the reason the list is empty.
+    filtersActive: filtersActive && displayRecords.length > 0,
+    emptyTitle: 'No consolidated invoices yet',
+    emptyDetail: 'Create and print a consolidated invoice from unpaid bills. It will appear here with its number, period and total.',
+  })
+
   return (
     <div className="space-y-5 pb-10">
       <PageHeader
@@ -225,22 +234,29 @@ export default function InvoicesListPage() {
       )}
 
       {displayRecords.length > 0 && (
-        <div className="relative max-w-sm">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-faint)]" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search invoice number or customer"
-            className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-8 pr-2.5 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--danger-deep)] focus:ring-2 focus:ring-[var(--danger-deep)]/10"
-          />
+        <div className="flex items-center gap-2">
+          <div className="relative w-full max-w-sm">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-faint)]" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search invoice number or customer"
+              className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-8 pr-2.5 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--danger-deep)] focus:ring-2 focus:ring-[var(--danger-deep)]/10"
+            />
+          </div>
+          {filtersActive && (
+            <Button variant="ghost" size="sm" onClick={() => setQuery('')}>
+              <X className="h-3.5 w-3.5" /> Clear filters
+            </Button>
+          )}
         </div>
       )}
 
       {displayRecords.length === 0 ? (
         <EmptyState
           icon={<FileText className="size-[18px]" aria-hidden />}
-          title="No consolidated invoices yet"
-          description="Create and print a consolidated invoice from unpaid bills. It will appear here with its number, period and total."
+          title={emptyCopy.title}
+          description={emptyCopy.detail}
           action={
             <Link to="/invoices/new">
               <Button variant="primary"><Plus className="h-4 w-4 mr-2" /> New Consolidated Invoice</Button>
@@ -248,7 +264,16 @@ export default function InvoicesListPage() {
           }
         />
       ) : filtered.length === 0 ? (
-        <EmptyState kind="search" description={`No invoices match “${query}”.`} />
+        <EmptyState
+          kind="search"
+          title={emptyCopy.title}
+          description={emptyCopy.detail}
+          action={
+            <Button variant="secondary" size="sm" onClick={() => setQuery('')}>
+              Clear filters
+            </Button>
+          }
+        />
       ) : (
         <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <div className="overflow-x-auto">

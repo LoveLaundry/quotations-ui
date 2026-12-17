@@ -24,6 +24,7 @@ import { Skeleton } from '../../../components/ui/skeleton'
 import { PageHeader } from '../../../components/ui/page-header'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
 import { formatDateOnly } from '../../../lib/utils'
+import { listEmptyCopy } from '../../../lib/list-empty-state'
 import { useGatePasses } from '../hooks/useGatePasses'
 import { GatePassStatusPill } from '../components/operations-status'
 import { CompactMetrics, type MetricItem } from '../components/compact-metrics'
@@ -80,6 +81,14 @@ export default function GatePassesPage() {
  setDateFrom('')
  setDateTo('')
  }
+
+ const emptyCopy = listEmptyCopy({
+ filtersActive: hasFilters,
+ emptyTitle: hotel ? 'No gate passes for this hotel yet' : 'No gate passes found',
+ emptyDetail: hotel
+ ? 'There are no gate passes recorded for the selected hotel.'
+ : 'Record your first gate pass when laundry is received from a hotel.',
+ })
 
  const searchQuery = searchInput.trim().toLowerCase()
  const rows = useMemo(() => {
@@ -275,7 +284,7 @@ export default function GatePassesPage() {
 
  {hasFilters && (
  <Button variant="ghost" size="sm" onClick={clearFilters}>
- <X size={14} /> Clear
+ <X size={14} /> Clear filters
  </Button>
  )}
  </div>
@@ -316,38 +325,22 @@ export default function GatePassesPage() {
  </div>
  ) : isError ? (
  <ErrorState description={error instanceof Error ? error.message : 'Unable to load gate passes'} />
- ) : allGatePasses.length === 0 ? (
- hotel ? (
+ ) : allGatePasses.length === 0 || rows.length === 0 ? (
  <EmptyState
- title="No gate passes for this hotel yet"
- description="There are no gate passes recorded for the selected hotel."
+ title={emptyCopy.title}
+ description={emptyCopy.detail}
  action={
+ hasFilters ? (
  <Button variant="secondary" size="sm" onClick={clearFilters}>
- Clear filters
+ <X size={14} /> Clear filters
  </Button>
- }
- />
- ) : (
- <EmptyState
- title="No gate passes found"
- description="Record your first gate pass when laundry is received from a hotel."
- action={
+ ) : hotel ? undefined : (
  <Link to="/gate-passes/new">
  <Button className="bg-[var(--brand)] hover:bg-[var(--brand)] text-white">
  <Plus className="h-4 w-4" /> Create Gate Pass
  </Button>
  </Link>
- }
- />
  )
- ) : rows.length === 0 ? (
- <EmptyState
- title="Nothing matches these filters"
- description="Try widening the search or date range."
- action={
- <Button variant="secondary" size="sm" onClick={clearFilters}>
- Clear filters
- </Button>
  }
  />
  ) : (

@@ -12,6 +12,7 @@ import { ConfirmDialog } from '../../../components/ui/confirm-dialog'
 import { OfflineChangesChip, PendingSyncBadge } from '../../../components/ui/pending-sync-indicators'
 import { useShopBills, useBulkUpdateShopBillStatus, useShopBillTemplates, useCreateBillTemplate, useDeleteBillTemplate, useQuickBill } from '../hooks/useShopBills'
 import { formatCurrency } from '../../../lib/utils'
+import { listEmptyCopy } from '../../../lib/list-empty-state'
 
 const STATUS_COLORS: Record<string, string> = {
  PENDING: 'bg-red-50 text-red-700 border border-red-200',
@@ -76,6 +77,12 @@ export default function ShopBillsListPage() {
  setStatusFilter('')
  setPaymentFilter('')
  }
+
+ const emptyCopy = listEmptyCopy({
+ filtersActive: hasFilters,
+ emptyTitle: 'No shop bills found',
+ emptyDetail: 'Create your first shop bill to get started.',
+ })
 
  const toggleSort = (field: string) => {
  if (sortBy === field) setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')
@@ -179,8 +186,10 @@ export default function ShopBillsListPage() {
  ) : isError ? (
  <ErrorState description={error instanceof Error ? error.message : 'Unable to load shop bills'} />
  ) : bills.length === 0 ? (
- <EmptyState title="No shop bills found" description={hasFilters ? 'Try adjusting your filters.' : 'Create your first shop bill to get started.'}
- action={!hasFilters ? <Link to="/shop-bills/new"><Button className="bg-[var(--danger)] hover:bg-[var(--danger)] text-white gap-2"><Plus size={16} /> New Shop Bill</Button></Link> : undefined} />
+ <EmptyState title={emptyCopy.title} description={emptyCopy.detail}
+ action={hasFilters
+ ? <Button variant="secondary" size="sm" onClick={clearFilters}>Clear filters</Button>
+ : <Link to="/shop-bills/new"><Button className="bg-[var(--danger)] hover:bg-[var(--danger)] text-white gap-2"><Plus size={16} /> New Shop Bill</Button></Link>} />
  ) : (
  <div className="space-y-2">
  {bills.map((bill: any) => (

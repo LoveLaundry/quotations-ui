@@ -10,6 +10,7 @@ import { Skeleton } from '../../../components/ui/skeleton'
 import { PageHeader } from '../../../components/ui/page-header'
 import { SyncStatusBar } from '../../../components/ui/sync-status-bar'
 import { formatDate } from '../../../lib/utils'
+import { listEmptyCopy } from '../../../lib/list-empty-state'
 import { formatRs } from '../../pos/lib/pos'
 import { useBills, useUnbilledGatePasses, useDeleteBill } from '../hooks/useBills'
 import {
@@ -99,6 +100,14 @@ export default function BillsListPage() {
  setDateTo('')
  setInvoiceFilter('all')
  }
+
+ const emptyCopy = listEmptyCopy({
+ filtersActive: hasFilters,
+ emptyTitle: 'No bills found',
+ emptyDetail: hotel
+ ? 'No bills or unbilled gate passes for the selected hotel.'
+ : 'Create your first bill from an existing quotation.',
+ })
 
  const kpis: MetricItem[] = useMemo(() => {
  const outstanding = bills.reduce(
@@ -551,7 +560,7 @@ export default function BillsListPage() {
  />
  {hasFilters && (
  <Button variant="ghost" size="sm" onClick={clearFilters}>
- Clear
+ Clear filters
  </Button>
  )}
  </div>
@@ -592,16 +601,14 @@ export default function BillsListPage() {
  <ErrorState description={error instanceof Error ? error.message : 'Unable to load bills'} />
  ) : bills.length === 0 && unbilled.length === 0 ? (
  <EmptyState
- title="No bills found"
- description={
- hasFilters
- ? 'No bills match your search, date range, or invoice filter.'
- : hotel
- ? 'No bills or unbilled gate passes for the selected hotel.'
- : 'Create your first bill from an existing quotation.'
- }
+ title={emptyCopy.title}
+ description={emptyCopy.detail}
  action={
- !hasFilters && (
+ hasFilters ? (
+ <Button variant="secondary" size="sm" onClick={clearFilters}>
+ Clear filters
+ </Button>
+ ) : (
  <Link to="/bills/new">
  <Button>
  <Plus className="h-4 w-4" /> New Bill
@@ -623,12 +630,14 @@ export default function BillsListPage() {
  <StatusSectionList sections={sections} />
  ) : (
  <EmptyState
- title="Nothing matches these filters"
- description="Try widening the search or date range."
+ title={emptyCopy.title}
+ description={emptyCopy.detail}
  action={
+ hasFilters ? (
  <Button variant="secondary" size="sm" onClick={clearFilters}>
  Clear filters
  </Button>
+ ) : undefined
  }
  />
  )}
