@@ -27,6 +27,7 @@ import {
 import {
  PROCESSING_LABELS,
  applyNumericKey,
+ billOutstanding,
  billStatusFor,
  buildMeta,
  buildShopBillPayload,
@@ -39,6 +40,8 @@ import {
  keypadKey,
  normaliseMeta,
  parsePosNotes,
+ payableAmount,
+ planSettlement,
  sumLines,
  validateDraft,
  withAudit,
@@ -445,8 +448,14 @@ function PosPageInner() {
  }
 
  let settled = bill
- if (draft.amountPaid > 0) {
- settled = await recordPaymentFor(String(bill.id), draft.amountPaid, draft.paymentMethod)
+ // Bind the draft to the written bill before recording its payment. If the
+ // payment call fails, the next Save must update this bill instead of
+ // creating a second order; the tender stays entered so it can be retried.
+ const plan = planSettlement(draft, bill)
+ setDraft(plan.draft)
+ setLastSaved(bill)
+ if (plan.payment) {
+ settled = await recordPaymentFor(String(bill.id), plan.payment.amount, plan.payment.method)
  }
  const next = draftFromBill(settled)
  setDraft({ ...next, amountPaid: 0, paymentMethod: draft.paymentMethod })
@@ -469,9 +478,20 @@ function PosPageInner() {
  setErrors(['Enter an amount paid on the keypad first.'])
  return
  }
+ // The bill service refuses payments above the outstanding amount, and cash
+ // above the balance is change. Prefer the saved bill's authoritative
+ // outstanding figure; otherwise use the balance before this tender.
+ const outstanding = lastSaved && String(lastSaved.id) === draft.billId
+ ? billOutstanding(lastSaved)
+ : computeTotals({ ...draft, amountPaid: 0 }, lifetimePaid).balance
+ const amount = payableAmount(draft.amountPaid, outstanding)
+ if (amount <= 0) {
+ setErrors(['This order has no outstanding balance left to pay.'])
+ return
+ }
  setErrors([])
  try {
- const bill = await recordPaymentFor(draft.billId, draft.amountPaid, draft.paymentMethod)
+ const bill = await recordPaymentFor(draft.billId, amount, draft.paymentMethod)
  const next = draftFromBill(bill)
  setDraft({ ...next, amountPaid: 0, paymentMethod: draft.paymentMethod })
  setLastSaved(bill)

@@ -4,6 +4,7 @@ import type { PosDraft, PosLine, PosOrderMeta } from '../types'
 import {
  applyNumericKey,
  attentionBucket,
+ billOutstanding,
  buildMeta,
  buildShopBillPayload,
  computeTotals,
@@ -12,6 +13,8 @@ import {
  emptyLine,
  formatRs,
  parsePosNotes,
+ payableAmount,
+ planSettlement,
  serialisePosNotes,
  validateDraft,
  type PosBillView,
@@ -45,6 +48,38 @@ function billView(overrides: Partial<PosOrderMeta> = {}, dueDate = '2026-12-01')
  return { bill, meta: meta({ requestedDate: undefined, ...overrides }) }
 }
 
+function savedBill(overrides: Partial<ShopBill> = {}): ShopBill {
+ return {
+ id: 'bill-1',
+ bill_number: 'BILL-0001',
+ client_name: 'Customer A',
+ items: [{
+ item_name: 'Shirt · Washing',
+ specification: 'Washing',
+ unit_price: 350,
+ quantity: 2,
+ discount: 0,
+ discount_type: 'FIXED',
+ line_total: 700,
+ }],
+ total_quantity: 2,
+ total_amount: 700,
+ discounts: 0,
+ transport_fee: 0,
+ taxes: 0,
+ grand_total: 700,
+ status: 'PENDING',
+ payment_status: 'DRAFT',
+ paid_amount: 0,
+ outstanding_amount: 700,
+ locked: false,
+ is_recurring: false,
+ created_at: '2026-12-01T09:00:00.000Z',
+ updated_at: '2026-12-01T09:00:00.000Z',
+ ...overrides,
+ }
+}
+
 describe('POS totals', () => {
  it('applies line and bill discounts before extra charges', () => {
  const totals = computeTotals(draft({
@@ -75,6 +110,72 @@ describe('POS totals', () => {
  it('formats amounts in Sri Lankan rupees', () => {
  expect(formatRs(3500)).toBe('LKR 3,500.00')
  expect(formatRs(5255)).toBe('LKR 5,255.00')
+ })
+})
+
+describe('payment amounts sent to the bill service', () => {
+ it('records the tender in full while it is within the balance', () => {
+ expect(payableAmount(500, 700)).toBe(500)
+ expect(payableAmount(700, 700)).toBe(700)
+ })
+
+ it('treats cash handed over above the balance as change, not payment', () => {
+ // The everyday counter case: a LKR 700 bill, the customer hands over 1000.
+ // The bill service rejects any payment above the outstanding amount, so
+ // only 700 may be recorded while 300 stays displayed as change.
+ expect(payableAmount(1000, 700)).toBe(700)
+ })
+
+ it('records nothing when nothing is owed or the tender is unusable', () => {
+ expect(payableAmount(1000, 0)).toBe(0)
+ expect(payableAmount(0, 700)).toBe(0)
+ expect(payableAmount(-50, 700)).toBe(0)
+ expect(payableAmount(Number.NaN, 700)).toBe(0)
+ })
+
+ it('rounds the recorded amount to two decimal places', () => {
+ expect(payableAmount(10.005, 700)).toBe(10.01)
+ expect(payableAmount(699.999, 700)).toBe(700)
+ })
+})
+
+describe('settling a saved bill', () => {
+ it('binds the draft to the saved bill and keeps the tender for retry', () => {
+ const plan = planSettlement(draft({ amountPaid: 1000 }), savedBill())
+ expect(plan.draft.billId).toBe('bill-1')
+ expect(plan.draft.billNumber).toBe('BILL-0001')
+ expect(plan.draft.amountPaid).toBe(1000)
+ expect(plan.payment).toEqual({ amount: 700, method: 'CASH' })
+ })
+
+ it('does not send a payment when the bill is already settled', () => {
+ const plan = planSettlement(
+ draft({ amountPaid: 500 }),
+ savedBill({ paid_amount: 700, outstanding_amount: 0, payment_status: 'PAID' }),
+ )
+ expect(plan.payment).toBeNull()
+ // The draft is still bound, so a retried save updates instead of duplicating.
+ expect(plan.draft.billId).toBe('bill-1')
+ })
+
+ it('records only the remaining balance after a partial payment', () => {
+ const plan = planSettlement(
+ draft({ amountPaid: 900 }),
+ savedBill({ paid_amount: 400, outstanding_amount: 300 }),
+ )
+ expect(plan.payment?.amount).toBe(300)
+ })
+
+ it('keeps the chosen payment method for the recorded payment', () => {
+ const plan = planSettlement(draft({ amountPaid: 100, paymentMethod: 'CARD' }), savedBill())
+ expect(plan.payment).toEqual({ amount: 100, method: 'CARD' })
+ })
+
+ it('falls back to grand_total - paid_amount when outstanding is missing', () => {
+ const legacy = savedBill({ paid_amount: 250 })
+ delete (legacy as Partial<ShopBill>).outstanding_amount
+ expect(billOutstanding(legacy)).toBe(450)
+ expect(planSettlement(draft({ amountPaid: 1000 }), legacy).payment?.amount).toBe(450)
  })
 })
 

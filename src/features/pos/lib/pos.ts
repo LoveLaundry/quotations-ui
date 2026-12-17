@@ -180,6 +180,32 @@ export function computeTotals(draft: PosDraft, lifetimePaid = 0): PosTotals {
 }
 
 /**
+ * Amount a payment API call may record for a tender.
+ *
+ * The bill service refuses any payment above the bill's outstanding amount
+ * (`Payment amount … exceeds outstanding …`), and cash handed over above the
+ * balance is change, not payment. The recorded amount is therefore clamped to
+ * what the bill still owes; the tendered amount stays in the draft so the
+ * change display and the printed receipt keep showing the real cash.
+ */
+export function payableAmount(tendered: number, outstanding: number): number {
+ return roundMoney(Math.min(nonNegative(tendered), nonNegative(outstanding)))
+}
+
+/**
+ * Outstanding balance of a saved bill. `outstanding_amount` is authoritative
+ * when present; older/partial payloads fall back to grand_total - paid_amount.
+ */
+export function billOutstanding(bill: ShopBill): number {
+ const raw: unknown = bill.outstanding_amount
+ if (raw !== null && raw !== undefined && raw !== '') {
+ const outstanding = Number(raw)
+ if (Number.isFinite(outstanding)) return nonNegative(outstanding)
+ }
+ return nonNegative((Number(bill.grand_total) || 0) - (Number(bill.paid_amount) || 0))
+}
+
+/**
  * Keypad entry works on strings so a half-typed value such as"0." survives.
  * Digits are appended, never parsed and re-formatted mid-entry.
  */
@@ -461,6 +487,35 @@ export function draftFromBill(bill: ShopBill): PosDraft {
  billNumber: bill.bill_number,
  quotationId: bill.quotation_id,
  meta: { ...normalised, payment },
+ }
+}
+
+export interface PosSettlementPlan {
+ /** Draft bound to the saved bill, still carrying any unrecorded tender. */
+ draft: PosDraft
+ /** Payment to record now, or null when the tender is pure change. */
+ payment: { amount: number; method: string } | null
+}
+
+/**
+ * What to do right after the bill itself was written but before its payment
+ * is recorded.
+ *
+ * The draft is bound to the saved bill first, so a failed payment call is
+ * retried as an update of that bill instead of creating a second order, and
+ * the entered tender is kept so the retry still knows what to record. The
+ * payment amount is clamped ({@link payableAmount}): a cash tender above the
+ * balance is change and must not be sent to the payment endpoint.
+ */
+export function planSettlement(draft: PosDraft, bill: ShopBill): PosSettlementPlan {
+ const amount = payableAmount(draft.amountPaid, billOutstanding(bill))
+ return {
+ draft: {
+ ...draftFromBill(bill),
+ amountPaid: nonNegative(draft.amountPaid),
+ paymentMethod: draft.paymentMethod,
+ },
+ payment: amount > 0 ? { amount, method: draft.paymentMethod } : null,
  }
 }
 
