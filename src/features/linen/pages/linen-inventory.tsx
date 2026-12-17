@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useLinens } from '../hooks/useLinen'
 import { useTagPrintOptions } from '../hooks/useTagPrintOptions'
 import { isPrinted, markPrintedBatch } from '../lib/printed-tags'
+import { CUSTODY_META, custodyOf } from '../lib/custody'
 import {
  buildTagPrintHtml,
  openTagPrintWindow,
@@ -215,7 +216,7 @@ export default function LinenInventory() {
  aria-label="Select all linen items"
  />
  </th>
- {['Linen ID', 'Type', 'Client', 'Status', 'Condition', 'Washes', 'Last Scan', ''].map(h => (
+ {['Linen ID', 'Type', 'Client', 'Status', 'Custody', 'Condition', 'Washes', 'Last Scan', ''].map(h => (
  <th key={h} className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide whitespace-nowrap">{h}</th>
  ))}
  </tr>
@@ -223,6 +224,7 @@ export default function LinenInventory() {
  <tbody>
  {data.items.map(linen => {
  const stCfg = LINEN_STATUS_CONFIG[linen.status as LinenStatus] ?? { label: linen.status, color: 'var(--text-muted)', bg: 'var(--surface-3)' }
+ const custody = CUSTODY_META[custodyOf(linen.status)]
  return (
  <tr
  key={linen.id}
@@ -256,6 +258,9 @@ export default function LinenInventory() {
  {stCfg.label}
  </span>
  </td>
+ <td className="px-4 py-3">
+ <Badge tone={custody.tone} dot>{custody.label}</Badge>
+ </td>
  <td className="px-4 py-3 text-[var(--text-secondary)]">{linen.condition}</td>
  <td className="px-4 py-3 text-[var(--text-secondary)] text-center">{linen.wash_count}</td>
  <td className="px-4 py-3 text-[var(--text-muted)] text-xs">{linen.last_scanned_date ? formatDate(linen.last_scanned_date) : '—'}</td>
@@ -274,6 +279,7 @@ export default function LinenInventory() {
  <div className="space-y-2 sm:hidden">
  {data.items.map(linen => {
  const stCfg = LINEN_STATUS_CONFIG[linen.status as LinenStatus] ?? { label: linen.status, color: 'var(--text-muted)', bg: 'var(--surface-3)' }
+ const custody = CUSTODY_META[custodyOf(linen.status)]
  return (
  <Link
  key={linen.id}
@@ -288,6 +294,7 @@ export default function LinenInventory() {
  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: stCfg.color }} />
  {stCfg.label}
  </span>
+ <Badge tone={custody.tone} dot>{custody.label}</Badge>
  </div>
  <div className="mt-2 grid gap-1 text-xs text-[var(--text-secondary)]">
  <p className="break-words"><span className="text-[var(--text-muted)]">Type: </span>{linen.item_type}</p>

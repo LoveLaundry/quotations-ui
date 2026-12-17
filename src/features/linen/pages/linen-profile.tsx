@@ -8,10 +8,12 @@ import { useTagPrintOptions } from '../hooks/useTagPrintOptions'
 import { SCAN_ACTIONS, LINEN_STATUS_CONFIG, type LinenStatus } from '../../../types/linen'
 import { buildTagPrintHtml, openTagPrintWindow, qrSvgString, barcodeSvgString, type PrintableTag } from '../lib/tag-print'
 import { markPrintedBatch } from '../lib/printed-tags'
+import { CUSTODY_META, custodyOf } from '../lib/custody'
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { ErrorState } from '../../../components/ui/error-state'
+import { Badge } from '../../../components/ui/badge'
 import { PageHeader } from '../../../components/ui/page-header'
 import { formatDate } from '../../../lib/utils'
 import { formatDayMonthYear, todayISO } from '../../../lib/time'
@@ -38,6 +40,7 @@ export default function LinenProfile() {
  if (isError || !linen) return <ErrorState />
 
  const stCfg = LINEN_STATUS_CONFIG[linen.status as LinenStatus] ?? { label: linen.status, color: 'var(--text-muted)', bg: 'var(--surface-3)' }
+ const custody = CUSTODY_META[custodyOf(linen.status)]
 
  const handlePrintLabel = () => {
   if (!linen) return
@@ -99,6 +102,7 @@ export default function LinenProfile() {
  <div className="flex items-center gap-2.5">
  <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: stCfg.color }} />
  <span className="text-lg font-bold" style={{ color: stCfg.color }}>{stCfg.label}</span>
+ <Badge tone={custody.tone} dot>{custody.label}</Badge>
  </div>
  {linen.location && <p className="text-xs text-[var(--text-muted)] mt-1.5">Location: {linen.location}</p>}
  </CardContent>
