@@ -9,9 +9,11 @@ import { LINEN_STATUS_CONFIG, SCAN_ACTIONS, type LinenStatus } from '../../../ty
 import { Card, CardContent } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { PageHeader } from '../../../components/ui/page-header'
-import { Camera, CameraOff, Keyboard, Search, CheckCircle, Loader2, RefreshCw, ScanLine, X } from 'lucide-react'
+import { Camera, CameraOff, Keyboard, Search, CheckCircle, Loader2, RefreshCw, ScanLine, X, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { parseLinenCode } from '../lib/linen-code'
+import { CUSTODY_META, custodyOf, custodyWarning } from '../lib/custody'
+import { Badge } from '../../../components/ui/badge'
 
 export default function LinenScanner() {
  const { user, support } = useAuth()
@@ -82,6 +84,7 @@ export default function LinenScanner() {
  }, [])
 
  const stCfg = linen ? (LINEN_STATUS_CONFIG[linen.status as LinenStatus] ?? { label: linen.status, color: 'var(--text-muted)', bg: 'var(--surface-3)' }) : null
+ const custody = linen ? CUSTODY_META[custodyOf(linen.status)] : null
  const cameraVisible = camera.active || camera.starting
 
  return (
@@ -228,6 +231,7 @@ export default function LinenScanner() {
  <div className="flex-1 min-w-0">
  <div className="flex items-center gap-2 flex-wrap">
  <p className="text-sm font-bold" style={{ color: stCfg?.color }}>{stCfg?.label}</p>
+ {custody && <Badge tone={custody.tone} dot>{custody.label}</Badge>}
  {lastAction && (
  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/70 border" style={{ color: lastAction.color, borderColor: lastAction.color + '40' }}>
  <CheckCircle size={10} /> {lastAction.label} applied
@@ -289,20 +293,30 @@ export default function LinenScanner() {
  <CardContent className="p-5">
  <h2 className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-3">Quick Actions</h2>
  <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
- {allowedActions.map(sa => (
+ {allowedActions.map(sa => {
+ const warning = linen ? custodyWarning(sa.value, linen.status) : null
+ return (
+ <div key={sa.value} className="min-w-0">
  <Button
- key={sa.value}
  variant="outline"
  size="sm"
  className="w-full justify-start text-xs min-h-10 focus:ring-2 focus:ring-[var(--danger)]/20"
  style={{ borderColor: sa.color + '30', color: sa.color }}
  onClick={() => handleQuickAction(sa.value)}
  disabled={scanMutation.isPending}
+ title={warning ?? undefined}
  >
  {scanMutation.isPending ? <Loader2 size={12} className="animate-spin mr-2" /> : null}
  {sa.label}
  </Button>
- ))}
+ {warning && (
+ <p className="mt-1 flex items-start gap-1 text-[10px] leading-snug text-[var(--warning-text)]">
+ <AlertTriangle size={10} className="mt-0.5 shrink-0" aria-hidden="true" /> {warning}
+ </p>
+ )}
+ </div>
+ )
+ })}
  </div>
  </CardContent>
  </Card>

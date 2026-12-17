@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CUSTODY_META, custodyOf } from './custody'
+import { CUSTODY_META, custodyOf, custodyOfAction, custodyWarning } from './custody'
 
 describe('custodyOf', () => {
  it('keeps hotel-held pieces with the hotel', () => {
@@ -38,6 +38,70 @@ describe('custodyOf', () => {
   expect(custodyOf('missing')).toBe('exception')
   expect(custodyOf('Retired')).toBe('retired')
   expect(custodyOf(' unknown ')).toBe('unknown')
+ })
+})
+
+describe('custodyOfAction', () => {
+ it('maps hotel-side actions to the hotel', () => {
+  for (const action of ['collect', 'linen_out', 'confirm_receipt']) {
+   expect(custodyOfAction(action)).toBe('hotel')
+  }
+ })
+
+ it('maps laundry-side actions to the laundry', () => {
+  for (const action of ['restock', 'receive', 'start_wash', 'complete_wash', 'press', 'ready', 'deliver', 'retire']) {
+   expect(custodyOfAction(action)).toBe('laundry')
+  }
+ })
+
+ it('treats exception actions as neither side', () => {
+  expect(custodyOfAction('mark_missing')).toBe('exception')
+  expect(custodyOfAction('mark_damaged')).toBe('exception')
+ })
+
+ it('is unknown for empty or unrecognised actions and ignores case', () => {
+  expect(custodyOfAction()).toBe('unknown')
+  expect(custodyOfAction('')).toBe('unknown')
+  expect(custodyOfAction('teleport')).toBe('unknown')
+  expect(custodyOfAction(' Start_Wash ')).toBe('laundry')
+ })
+})
+
+describe('custodyWarning', () => {
+ it('warns when a laundry action meets a hotel-held piece', () => {
+  expect(custodyWarning('start_wash', 'IN_STOCK')).toBe('This piece is still with the hotel')
+  expect(custodyWarning('restock', 'AT_CLIENT')).toBe('This piece is still with the hotel')
+ })
+
+ it('warns when a hotel action meets a laundry-held piece', () => {
+  expect(custodyWarning('confirm_receipt', 'WASHING')).toBe('This piece is still with the laundry')
+  expect(custodyWarning('collect', 'READY')).toBe('This piece is still with the laundry')
+ })
+
+ it('stays quiet when the action and the piece are on the same side', () => {
+  expect(custodyWarning('start_wash', 'AT_LAUNDRY')).toBeNull()
+  expect(custodyWarning('collect', 'IN_STOCK')).toBeNull()
+ })
+
+ it('never warns for exception actions or unknown sides', () => {
+  expect(custodyWarning('mark_missing', 'IN_STOCK')).toBeNull()
+  expect(custodyWarning('mark_damaged', 'WASHING')).toBeNull()
+  expect(custodyWarning('start_wash', 'SOMETHING_ELSE')).toBeNull()
+  expect(custodyWarning('teleport', 'IN_STOCK')).toBeNull()
+  expect(custodyWarning(undefined, undefined)).toBeNull()
+ })
+
+ it('does not warn for exception or retired pieces', () => {
+  expect(custodyWarning('start_wash', 'MISSING')).toBeNull()
+  expect(custodyWarning('collect', 'RETIRED')).toBeNull()
+ })
+
+ it('prefers the server-provided action custody over the local map', () => {
+  // The catalogue can regroup an action; its custody wins.
+  expect(custodyWarning('start_wash', 'IN_STOCK', 'laundry')).toBe('This piece is still with the hotel')
+  expect(custodyWarning('collect', 'WASHING', 'hotel')).toBe('This piece is still with the laundry')
+  expect(custodyWarning('start_wash', 'IN_STOCK', 'exception')).toBeNull()
+  expect(custodyWarning('start_wash', 'IN_STOCK', 'unknown')).toBe('This piece is still with the hotel')
  })
 })
 

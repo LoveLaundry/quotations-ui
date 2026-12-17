@@ -40,6 +40,7 @@ import { useReducedMotion } from '../../feature-pack/hooks'
 import { CustodyGroupPanel, ScanSelectHero, ScanStatCard } from '../components/scan-step-cards'
 import { LinenTagCompact } from '../components/linen-tag'
 import { parseLinenCode } from '../lib/linen-code'
+import { CUSTODY_META, custodyOf, custodyWarning } from '../lib/custody'
 import {
  CATEGORY_LABEL,
  OUTCOME_LABEL,
@@ -71,6 +72,7 @@ import {
  LINEN_STATUS_CONFIG,
  type Linen,
  type LinenBulkScanResult,
+ type LinenCustody,
  type LinenStatus,
  type LinenTransition,
  type LinenTransitionList,
@@ -548,6 +550,8 @@ export default function LinenSession() {
  total={session.records.length}
  filter={filter}
  setFilter={setFilter}
+ action={session.action}
+ actionCustody={session.custody}
  />
  </div>
  )
@@ -715,6 +719,8 @@ export default function LinenSession() {
  total={session.records.length}
  filter={filter}
  setFilter={setFilter}
+ action={session.action}
+ actionCustody={session.custody}
  compact
  />
 
@@ -951,10 +957,14 @@ interface SessionHistoryProps {
  total: number
  filter: string
  setFilter: (value: string) => void
+ /** The action this session applies to every scanned tag. */
+ action: string
+ /** Server-provided custody side for the action, when known. */
+ actionCustody?: LinenCustody
  compact?: boolean
 }
 
-function SessionHistory({ records, total, filter, setFilter, compact }: SessionHistoryProps) {
+function SessionHistory({ records, total, filter, setFilter, action, actionCustody, compact }: SessionHistoryProps) {
  return (
  <Card className="border border-[var(--border)] shadow-sm">
  <CardContent className={compact ? 'p-3' : 'p-4'}>
@@ -980,6 +990,9 @@ function SessionHistory({ records, total, filter, setFilter, compact }: SessionH
  {records.map((record, index) => {
  const tone = TONE_BADGE[OUTCOME_TONE[record.outcome]]
  const category = record.identity ? CATEGORY_LABEL[classifyLinen(record.identity)] : null
+ const scannedStatus = record.fromStatus ?? record.identity?.status
+ const holder = scannedStatus ? CUSTODY_META[custodyOf(scannedStatus)] : null
+ const warning = custodyWarning(action, scannedStatus, actionCustody)
  return (
  <li
  key={`${record.code}-${record.attemptedAt}-${index}`}
@@ -1011,8 +1024,14 @@ function SessionHistory({ records, total, filter, setFilter, compact }: SessionH
  {record.message ?? (record.outcome === 'queued' ? 'Held locally until OK' : '—')}
  </span>
  <span className="inline-flex break-words items-center gap-1 tabular-nums">
- {statusLabel(record.fromStatus)} <ArrowRight size={10} /> {statusLabel(record.toStatus)}
+ {statusLabel(scannedStatus)} <ArrowRight size={10} /> {statusLabel(record.toStatus)}
+ {holder && <Badge tone={holder.tone} size="xs" dot>{holder.label}</Badge>}
  </span>
+ {warning && (
+ <span className="inline-flex break-words items-center gap-1 font-medium text-[var(--warning-text)]">
+ <AlertTriangle size={11} className="shrink-0" aria-hidden="true" /> {warning}
+ </span>
+ )}
  {record.live && (
  <span className="break-words text-[var(--info-text)]">
  Live: {record.live.status ? statusLabel(record.live.status) : record.live.event} · {timeOfDay(record.live.at)}
