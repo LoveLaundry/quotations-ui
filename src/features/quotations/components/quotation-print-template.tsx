@@ -1,16 +1,30 @@
 import React from 'react'
-import { type Quotation } from '../../../types/quotation'
+import { type Quotation, type QuotationLineItem, type QuotationSpecification } from '../../../types/quotation'
 import { COMPANY } from '../../../config/company'
 import { formatCalendarDate } from '../../../lib/time'
+import {
+  type QuotationSectionGroup,
+  groupQuotationItems,
+  pairQuotationSections,
+  sumItemPrices,
+} from '../lib/quotation-sections'
 
 interface QuotationPrintTemplateProps {
   quotation: Quotation
 }
 
-const ITEMS_PER_PAGE = 22
-
 const printStyles = `
   @media print {
+    /* The shell and stage around the template must not add their own margins
+       on top of the @page margins. */
+    .quotation-print-shell,
+    .quotation-print-stage {
+      margin: 0 !important;
+      padding: 0 !important;
+      min-height: 0 !important;
+      background: #FFFFFF !important;
+      display: block !important;
+    }
     .quotation-print-page {
       margin: 0;
       padding: 0;
@@ -19,11 +33,30 @@ const printStyles = `
     }
     @page {
       size: A4;
-      margin: 0;
+      margin: 14mm 12mm 16mm;
     }
-    @page :first { margin: 0; }
-    @page :left { margin: 0; }
-    @page :right { margin: 0; }
+    .quotation-sheet {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+    /* Decorative frame: fixed elements repeat on every printed page. Negative
+       offsets push it from the page area out into the page margins. */
+    .page-border {
+      position: fixed;
+      top: -10mm;
+      left: -8mm;
+      right: -8mm;
+      bottom: -12mm;
+      border: 2px solid #000000;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .no-print {
+      display: none !important;
+    }
     .avoid-break {
       page-break-inside: avoid !important;
       break-inside: avoid !important;
@@ -31,37 +64,29 @@ const printStyles = `
     table {
       page-break-inside: auto !important;
     }
-    tr {
-      page-break-inside: avoid !important;
-      page-break-after: auto !important;
-      break-inside: avoid !important;
-    }
     thead {
       display: table-header-group !important;
     }
     tfoot {
       display: table-footer-group !important;
     }
-    .no-print {
-      display: none !important;
-    }
-    .page-sheet {
-      page-break-after: always !important;
-      break-after: page !important;
-    }
-    .page-sheet:last-child {
+    tr {
+      page-break-inside: avoid !important;
       page-break-after: auto !important;
-      break-after: auto !important;
+      break-inside: avoid !important;
     }
-    .page-border {
-      position: fixed;
-      top: 10mm;
-      left: 10mm;
-      right: 10mm;
-      bottom: 10mm;
-      border: 2px solid #000000;
-      pointer-events: none;
-      z-index: 9999;
+    .section-caption-row {
+      page-break-after: avoid !important;
+      break-after: avoid !important;
+    }
+    .item-specs li {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    .section-pair,
+    .totals-block {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
     }
   }
   .quotation-print-page {
@@ -69,7 +94,7 @@ const printStyles = `
     background: #FFFFFF;
     font-family: "Spectral", Georgia, serif;
   }
-  .page-sheet {
+  .quotation-sheet {
     width: 210mm;
     min-height: 297mm;
     padding: 15mm;
@@ -78,9 +103,6 @@ const printStyles = `
     background: #FFFFFF;
     margin: 0 auto 20px auto;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  }
-  .page-sheet:last-child {
-    margin-bottom: 0;
   }
   .page-border {
     position: absolute;
@@ -111,7 +133,7 @@ const printStyles = `
     border: 2px solid #000000;
     border-radius: 0;
     padding: 4px;
-    background: var(--surface);
+    background: var(--surface, #FFFFFF);
   }
   .company-info {
     text-align: center;
@@ -131,7 +153,7 @@ const printStyles = `
     font-weight: 500;
     font-style: italic;
     margin: 0;
-    color: var(--text-primary);
+    color: var(--text-primary, #000000);
     font-family: "Spectral", Georgia, serif;
   }
   .reg-no {
@@ -141,7 +163,7 @@ const printStyles = `
     white-space: nowrap;
     border: 1px solid #000000;
     padding: 6px 12px;
-    background: var(--surface);
+    background: var(--surface, #FFFFFF);
     border-radius: 0;
   }
   .services-row {
@@ -161,7 +183,7 @@ const printStyles = `
     gap: 6px;
     white-space: nowrap;
     padding: 4px 8px;
-    background: var(--surface);
+    background: var(--surface, #FFFFFF);
     border: 1px solid #000000;
     border-radius: 0;
   }
@@ -247,7 +269,7 @@ const printStyles = `
   .items-table th,
   .items-table td {
     border: 1px solid #000000;
-    padding: 10px 8px;
+    padding: 8px;
     vertical-align: top;
   }
   .items-table th {
@@ -261,25 +283,121 @@ const printStyles = `
     border: 1px solid #000000;
   }
   .items-table .col-no { width: 45px; text-align: center; }
-  .items-table .col-item { width: auto; min-width: 200px; }
+  .items-table .col-item { width: auto; }
   .items-table .col-category { width: 120px; }
   .items-table .col-price { width: 100px; text-align: right; }
   .items-table tbody tr:nth-child(even) td {
-    background: var(--surface);
+    background: var(--surface, #F5F5F5);
   }
   .items-table tbody tr:hover td {
-    background: var(--surface-2);
+    background: var(--surface-2, #EDEDED);
   }
-  .total-items-row {
-    text-align: right;
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 30px;
-    padding: 12px 0;
-    border-top: 2px solid #000000;
+  .section-caption-row th,
+  .items-table .section-caption {
+    background: #FFFFFF;
+    color: #000000;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 7px 8px;
     border-bottom: 2px solid #000000;
-    background: var(--surface-2);
-    font-family: "Spectral", Georgia, serif;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .section-total-row td {
+    background: var(--surface-2, #F2F2F2);
+    font-weight: 700;
+    font-size: 10px;
+    padding: 7px 8px;
+  }
+  .section-total-label {
+    text-align: right;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .section-total-row .col-price {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .quotation-sections {
+    display: block;
+  }
+  .section-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 5mm;
+    align-items: start;
+  }
+  .section-pair .items-table {
+    font-size: 10px;
+  }
+  .section-pair .items-table th,
+  .section-pair .items-table td {
+    padding: 6px 5px;
+  }
+  .section-pair .items-table .col-no { width: 28px; }
+  .section-pair .items-table .col-category { width: 64px; }
+  .section-pair .items-table .col-price { width: 64px; }
+  @media screen and (max-width: 640px) {
+    .section-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .item-name {
+    font-weight: 600;
+  }
+  .item-specs {
+    margin: 2px 0 0 0;
+    padding-left: 14px;
+    font-size: 10px;
+    list-style: disc;
+  }
+  .item-specs li {
+    line-height: 1.3;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .spec-price {
+    color: var(--danger-text, #A61B1B);
+  }
+  .empty-state {
+    text-align: center;
+    color: var(--text-faint, #666666);
+    padding: 40px 20px;
+    border: 2px dashed #000000;
+    font-style: italic;
+    border-radius: 0;
+  }
+  .totals-block {
+    margin-top: 8px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .totals-summary {
+    border: 2px solid #000000;
+    margin-bottom: 26px;
+  }
+  .totals-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .totals-summary-row + .totals-summary-row {
+    border-top: 1px solid #000000;
+  }
+  .totals-summary-row.grand {
+    background: var(--surface-2, #F2F2F2);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .totals-summary-row.grand span:last-child {
+    letter-spacing: 0;
+    white-space: nowrap;
   }
   .signatures {
     display: flex;
@@ -312,67 +430,184 @@ const printStyles = `
     text-align: center;
     padding: 0 20px;
   }
-  .empty-state {
-    text-align: center;
-    color: var(--text-faint);
-    padding: 60px 20px;
-    border: 2px dashed #000000;
-    font-style: italic;
-    border-radius: 0;
-  }
-  .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #000000;
-    font-size: 10px;
-    color: var(--text-secondary);
-  }
-  .page-header-title {
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #000000;
-  }
-  .page-indicator {
-    font-family: "Spectral", Georgia, serif;
-  }
-  .continue-notice {
-    text-align: center;
-    font-size: 10px;
-    color: var(--text-faint);
-    font-style: italic;
-    padding: 8px;
-    border-top: 1px dashed #000000;
-    margin-top: -10px;
-    margin-bottom: 10px;
-  }
   .no-print {
     display: block;
   }
-  @media screen {
-    .no-print {
-      display: block;
-    }
-  }
 `
 
-function chunkArray<T>(arr: T[], size: number): T[][] {
-  const chunks: T[][] = []
-  for (let i = 0; i < arr.length; i += size) {
-    chunks.push(arr.slice(i, i + size))
-  }
-  return chunks
+function ItemSpecifications({ specifications }: { specifications?: QuotationSpecification[] }) {
+  if (!specifications || specifications.length === 0) return null
+  return (
+    <ul className="item-specs">
+      {specifications.map((spec, index) => (
+        <li key={index}>
+          {spec.specification}
+          <span className="spec-price"> — LKR {spec.unit_price.toFixed(2)}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function ItemRow({ item, number }: { item: QuotationLineItem; number: number }) {
+  return (
+    <tr className="avoid-break">
+      <td className="col-no">{number}.</td>
+      <td className="col-item">
+        <div className="item-name">{item.item_name}</div>
+        <ItemSpecifications specifications={item.specifications} />
+      </td>
+      <td className="col-category">{item.category || 'General'}</td>
+      <td className="col-price">{item.unit_price.toFixed(2)}</td>
+    </tr>
+  )
+}
+
+function ItemsTableHead() {
+  return (
+    <thead>
+      <tr>
+        <th className="col-no">No.</th>
+        <th className="col-item">Description of Item</th>
+        <th className="col-category">Category</th>
+        <th className="col-price">Unit Price (LKR)</th>
+      </tr>
+    </thead>
+  )
+}
+
+function EmptyItemsTable() {
+  return (
+    <table className="items-table">
+      <ItemsTableHead />
+      <tbody>
+        <tr>
+          <td colSpan={4} className="empty-state">No items in this quotation</td>
+        </tr>
+      </tbody>
+    </table>
+  )
+}
+
+function ShopItemsTable({ items }: { items: QuotationLineItem[] }) {
+  return (
+    <table className="items-table shop-items-table">
+      <ItemsTableHead />
+      <tbody>
+        {items.length > 0 ? (
+          items.map((item, index) => (
+            <ItemRow key={item.id ?? index} item={item} number={index + 1} />
+          ))
+        ) : (
+          <tr>
+            <td colSpan={4} className="empty-state">No items in this quotation</td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  )
+}
+
+function SectionTable({ section }: { section: QuotationSectionGroup }) {
+  return (
+    <table className="items-table section-table">
+      <thead>
+        <tr className="section-caption-row">
+          <th colSpan={4} className="section-caption">{section.title}</th>
+        </tr>
+        <tr>
+          <th className="col-no">No.</th>
+          <th className="col-item">Description of Item</th>
+          <th className="col-category">Category</th>
+          <th className="col-price">Unit Price (LKR)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {section.items.map((item, index) => (
+          <ItemRow key={item.id ?? index} item={item} number={index + 1} />
+        ))}
+      </tbody>
+      <tfoot>
+        <tr className="section-total-row">
+          <td colSpan={3} className="section-total-label">
+            {section.title} subtotal · {section.itemCount} {section.itemCount === 1 ? 'item' : 'items'}
+          </td>
+          <td className="col-price">{section.subtotal.toFixed(2)}</td>
+        </tr>
+      </tfoot>
+    </table>
+  )
+}
+
+function QuotationHeader({ quotation }: { quotation: Quotation }) {
+  return (
+    <>
+      <div className="header-row">
+        <div className="logo-section">
+          <img src="/icon.png" alt="Love Laundry Logo" className="logo-img" />
+        </div>
+        <div className="company-info">
+          <h1 className="company-name">{COMPANY.name}</h1>
+          <h2 className="company-tagline">{COMPANY.tagline}</h2>
+        </div>
+        <div className="reg-no">Reg. No: {COMPANY.registrationNo}</div>
+      </div>
+
+      <div className="services-row">
+        <span className="service-item"><span className="service-dot" /> Dry Cleaning</span>
+        <span className="service-item"><span className="service-dot" /> Free Pickup & Delivery</span>
+        <span className="service-item"><span className="service-dot" /> Wash & Pressed</span>
+        <span className="service-item"><span className="service-dot" /> Wash & Fold</span>
+        <span className="service-item"><span className="service-dot" /> Laundered Pressed</span>
+      </div>
+
+      <div className="contact-row">
+        <div className="contact-left">
+          <p>Tel: {COMPANY.phone.primary} / {COMPANY.phone.secondary}</p>
+          <p>Email: {COMPANY.email}</p>
+        </div>
+        <div className="contact-right">
+          <p>{COMPANY.address.line1}</p>
+          <p>{COMPANY.address.line2}</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 className="quotation-title">QUOTATION</h3>
+        <div className="details-grid">
+          <div>
+            <div className="detail-row">
+              <span className="detail-label">Client:</span>
+              <span className="detail-value">{quotation.client_name}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Title:</span>
+              <span className="detail-value">{quotation.quotation_title || 'General Price List'}</span>
+            </div>
+          </div>
+          <div className="details-right">
+            <div className="detail-row">
+              <span className="detail-label">Date:</span>
+              <span className="detail-value">{formatCalendarDate(quotation.created_at)}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Quotation #:</span>
+              <span className="detail-value">{quotation.id}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  )
 }
 
 export const QuotationPrintTemplate = React.forwardRef<HTMLDivElement, QuotationPrintTemplateProps>(
   ({ quotation }, ref) => {
     const items = quotation.line_items ?? []
-    const totalItems = items.length
-    const itemPages = chunkArray(items, ITEMS_PER_PAGE)
-    const totalPages = itemPages.length
+    const isHotel = quotation.tag === 'hotel'
+    const sections = isHotel ? groupQuotationItems(items) : []
+    const sectionRows = pairQuotationSections(sections)
+    const grandTotal = sumItemPrices(items)
 
     return (
       <div
@@ -380,180 +615,70 @@ export const QuotationPrintTemplate = React.forwardRef<HTMLDivElement, Quotation
         className="quotation-print-page"
         style={{
           fontFamily: '"Spectral", Georgia, serif',
-          color: 'var(--ll-black)',
+          color: 'var(--ll-black, #000000)',
         }}
       >
         <style dangerouslySetInnerHTML={{ __html: printStyles }} />
 
-        {itemPages.map((pageItems, pageIndex) => {
-          const isFirstPage = pageIndex === 0
-          const isLastPage = pageIndex === totalPages - 1
-          const startNum = pageIndex * ITEMS_PER_PAGE
+        <div className="quotation-sheet">
+          <div className="page-border" aria-hidden="true" />
 
-          return (
-            <div key={pageIndex} className="page-sheet avoid-break">
-              {/* Page Border - one per A4 sheet */}
-              <div className="page-border" aria-hidden="true" />
+          <QuotationHeader quotation={quotation} />
 
-              {/* Page Header (on continuation pages) */}
-              {!isFirstPage && (
-                <div className="page-header no-print" style={{ display: 'block' }}>
-                  <span className="page-header-title">{COMPANY.name} - QUOTATION</span>
-                  <span className="page-indicator">Page {pageIndex + 1} of {totalPages}</span>
-                </div>
-              )}
-
-              {/* Full Header only on first page */}
-              {isFirstPage && (
-                <>
-                  {/* Header Section */}
-                  <div className="header-row">
-                    <div className="logo-section">
-                      <img
-                        src="/icon.png"
-                        alt="Love Laundry Logo"
-                        className="logo-img"
-                      />
+          {isHotel ? (
+            sections.length === 0 ? (
+              <EmptyItemsTable />
+            ) : (
+              <div className="quotation-sections">
+                {sectionRows.map((row) =>
+                  row.length === 2 ? (
+                    <div className="section-pair" key={`${row[0].id}+${row[1].id}`}>
+                      <SectionTable section={row[0]} />
+                      <SectionTable section={row[1]} />
                     </div>
-                    <div className="company-info">
-                      <h1 className="company-name">{COMPANY.name}</h1>
-                      <h2 className="company-tagline">{COMPANY.tagline}</h2>
-                    </div>
-                    <div className="reg-no">
-                      Reg. No: {COMPANY.registrationNo}
-                    </div>
-                  </div>
-
-                  {/* Services List */}
-                  <div className="services-row">
-                    <span className="service-item"><span className="service-dot" /> Dry Cleaning</span>
-                    <span className="service-item"><span className="service-dot" /> Free Pickup & Delivery</span>
-                    <span className="service-item"><span className="service-dot" /> Wash & Pressed</span>
-                    <span className="service-item"><span className="service-dot" /> Wash & Fold</span>
-                    <span className="service-item"><span className="service-dot" /> Laundered Pressed</span>
-                  </div>
-
-                  {/* Contact Info */}
-                  <div className="contact-row">
-                    <div className="contact-left">
-                      <p>Tel: {COMPANY.phone.primary} / {COMPANY.phone.secondary}</p>
-                      <p>Email: {COMPANY.email}</p>
-                    </div>
-                    <div className="contact-right">
-                      <p>{COMPANY.address.line1}</p>
-                      <p>{COMPANY.address.line2}</p>
-                    </div>
-                  </div>
-
-                  {/* Quotation Title & Customer Details */}
-                  <div>
-                    <h3 className="quotation-title">QUOTATION</h3>
-                    <div className="details-grid">
-                      <div>
-                        <div className="detail-row">
-                          <span className="detail-label">Client:</span>
-                          <span className="detail-value">{quotation.client_name}</span>
-                        </div>
-                        <div className="detail-row">
-                          <span className="detail-label">Title:</span>
-                          <span className="detail-value">{quotation.quotation_title || 'General Price List'}</span>
-                        </div>
-                      </div>
-                      <div className="details-right">
-                        <div className="detail-row">
-                          <span className="detail-label">Date:</span>
-                          <span className="detail-value">{formatCalendarDate(quotation.created_at)}</span>
-                        </div>
-                        <div className="detail-row">
-                          <span className="detail-label">Quotation #:</span>
-                          <span className="detail-value">{quotation.id}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* Items Table */}
-              <table className="items-table">
-                <thead>
-                  <tr>
-                    <th className="col-no">No.</th>
-                    <th className="col-item">Description of Item</th>
-                    <th className="col-category">Category</th>
-                    <th className="col-price">Unit Price (LKR)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pageItems.length > 0 ? (
-                    pageItems.map((item: typeof pageItems[0], index: number) => (
-                      <tr key={item.id ?? index} className="avoid-break" style={{ background: (startNum + index) % 2 === 0 ? 'var(--surface-2)' : 'transparent' }}>
-                        <td className="col-no">{startNum + index + 1}.</td>
-                        <td className="col-item">
-                          <div>{item.item_name}</div>
-                          {item.specifications && item.specifications.length > 0 && (
-                            <div style={{ marginTop: 2, fontSize: '10px' }}>
-                              {item.specifications.map((s, i) => (
-                                <div key={i} style={{ lineHeight: 1.3 }}>
-                                  <span style={{ color: 'var(--danger-text)' }}>• </span>
-                                  {s.specification} — LKR {s.unit_price.toFixed(2)}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </td>
-                        <td className="col-category">{item.category || 'General'}</td>
-                        <td className="col-price">{item.unit_price.toFixed(2)}</td>
-                      </tr>
-                    ))
                   ) : (
-                    <tr>
-                      <td colSpan={4} className="empty-state">No items in this quotation</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                    <SectionTable key={row[0].id} section={row[0]} />
+                  ),
+                )}
+              </div>
+            )
+          ) : (
+            <ShopItemsTable items={items} />
+          )}
 
-              {/* Continue notice on non-last pages */}
-              {!isLastPage && (
-                <div className="continue-notice">
-                  Continued on next page...
-                </div>
-              )}
-
-              {/* Totals and Signatures only on last page */}
-              {isLastPage && (
-                <>
-                  {/* Total Items Only */}
-                  <div className="total-items-row">
-                    Total Items: {totalItems}
-                  </div>
-
-                  {/* Signature Block */}
-                  <div className="signatures">
-                    <div className="sig-block">
-                      <div className="sig-line" />
-                      <div className="sig-label">Prepared By</div>
-                    </div>
-                    <div className="sig-block sig-center">
-                      <p style={{ fontWeight: 700, margin: '0 0 4px 0', fontSize: '13px' }}>{COMPANY.name}</p>
-                      <p style={{ fontSize: '10px', margin: 0 }}>{COMPANY.address.line1}</p>
-                      <p style={{ fontSize: '10px', margin: 0 }}>{COMPANY.address.line2}</p>
-                      <p style={{ fontSize: '10px', margin: '6px 0 0 0' }}>Tel: {COMPANY.phone.primary}</p>
-                    </div>
-                    <div className="sig-block">
-                      <div className="sig-line" />
-                      <div className="sig-label">Authorized Signature</div>
-                    </div>
-                  </div>
-                </>
-              )}
+          <div className="totals-block avoid-break">
+            <div className="totals-summary">
+              <div className="totals-summary-row grand">
+                <span>Grand Total</span>
+                <span>LKR {grandTotal.toFixed(2)}</span>
+              </div>
+              <div className="totals-summary-row">
+                <span>Total Items</span>
+                <span>{items.length}</span>
+              </div>
             </div>
-          )
-        })}
+
+            <div className="signatures">
+              <div className="sig-block">
+                <div className="sig-line" />
+                <div className="sig-label">Prepared By</div>
+              </div>
+              <div className="sig-block sig-center">
+                <p style={{ fontWeight: 700, margin: '0 0 4px 0', fontSize: '13px' }}>{COMPANY.name}</p>
+                <p style={{ fontSize: '10px', margin: 0 }}>{COMPANY.address.line1}</p>
+                <p style={{ fontSize: '10px', margin: 0 }}>{COMPANY.address.line2}</p>
+                <p style={{ fontSize: '10px', margin: '6px 0 0 0' }}>Tel: {COMPANY.phone.primary}</p>
+              </div>
+              <div className="sig-block">
+                <div className="sig-line" />
+                <div className="sig-label">Authorized Signature</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     )
-  }
+  },
 )
 
 QuotationPrintTemplate.displayName = 'QuotationPrintTemplate'

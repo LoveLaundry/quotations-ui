@@ -83,7 +83,7 @@ export default function QuotationPrintPage() {
   }
 
   return (
-    <div className="quotation-print-page" style={{
+    <div className="quotation-print-page quotation-print-shell" style={{
       minHeight: '100vh',
       background: 'var(--surface-2)',
       padding: '40px 20px',
@@ -121,7 +121,7 @@ export default function QuotationPrintPage() {
         </button>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'center', minHeight: 'calc(100vh - 40px)', paddingTop: '60px' }}>
+      <div className="quotation-print-stage" style={{ display: 'flex', justifyContent: 'center', minHeight: 'calc(100vh - 40px)', paddingTop: '60px' }}>
         <QuotationPrintTemplate quotation={q} />
       </div>
     </div>
