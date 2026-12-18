@@ -1,4 +1,4 @@
-import type { ShopBill } from '../../../types/shop-bill'
+import type { ShopBill, ShopBillItem } from '../../../types/shop-bill'
 import { roundMoney } from './money'
 import type {
  AttentionBucket,
@@ -426,14 +426,111 @@ export function billStatusFor(meta: PosOrderMeta): string {
  return 'PROCESSING'
 }
 
+interface PosPairKeys {
+ full: string
+ priced: string
+ named: string
+}
+
+function pairText(value: unknown): string {
+ return metaText(value).replace(/\s+/g, ' ').toLowerCase()
+}
+
+function pairMoney(value: unknown): string {
+ const number = Number(value)
+ return (Number.isFinite(number) ? roundMoney(number) : 0).toFixed(2)
+}
+
+function pairQuantity(value: unknown): string {
+ const number = Number(value)
+ return String(Number.isFinite(number) ? number : 0)
+}
+
+function pairKeySet(parts: {
+ name: string
+ price: string
+ quantity: string
+ discount: string
+ discountType: string
+}): PosPairKeys {
+ return {
+ full: [parts.name, parts.price, parts.quantity, parts.discount, parts.discountType].join('\u0000'),
+ priced: [parts.name, parts.price].join('\u0000'),
+ named: parts.name,
+ }
+}
+
+function billItemPairKeys(item: ShopBillItem): PosPairKeys {
+ return pairKeySet({
+ name: pairText(item.item_name),
+ price: pairMoney(item.unit_price),
+ quantity: pairQuantity(item.quantity),
+ discount: pairMoney(item.discount),
+ discountType: item.discount_type === 'PERCENT' ? 'PERCENT' : 'FIXED',
+ })
+}
+
+function metaLinePairKeys(line: PosLine): PosPairKeys {
+ return pairKeySet({
+ name: pairText(`${line.itemName}${line.service ? ` · ${line.service}` : ''}`),
+ price: pairMoney(line.unitPrice),
+ quantity: pairQuantity(line.quantity),
+ discount: pairMoney(line.discount),
+ discountType: line.discountType === 'PERCENT' ? 'PERCENT' : 'FIXED',
+ })
+}
+
+/**
+ * Pair saved per-item meta to a bill's items by identity, never by array index.
+ *
+ * bill-service sorts items by (category, item_name) on every create/update
+ * (`_prepare_items` in shop_bill_common.py) and split/merge/reorder endpoints
+ * can change the list further, so a reopened bill's order need not match the
+ * submitted draft. The shop-bill item schema has no line id (only
+ * item_name/specification/category/price/quantity/discount/line_total) and
+ * Pydantic drops unknown fields, so an explicit client line id cannot be sent
+ * or returned. Identity is therefore derived from the values both sides share,
+ * strongest key first:
+ *  1. name + unit price + quantity + discount + discount type
+ *  2. name + unit price
+ *  3. name (the bill's "Shirt · Washing" vs the meta line's name + service)
+ * Duplicate keys are consumed in order, so identical items pair first-to-first
+ * and a meta line is used at most once. Unmatched bill items keep their own
+ * values with default meta, so partial/extra items degrade safely.
+ */
+function pairMetaLinesToItems(items: ShopBillItem[], metaLines: PosLine[]): Array<PosLine | undefined> {
+ const paired: Array<PosLine | undefined> = items.map(() => undefined)
+ if (!items.length || !metaLines.length) return paired
+
+ const itemKeys = items.map(billItemPairKeys)
+ const metaKeys = metaLines.map(metaLinePairKeys)
+ const used = metaLines.map(() => false)
+
+ const tiers: Array<keyof PosPairKeys> = ['full', 'priced', 'named']
+ for (const tier of tiers) {
+ for (let index = 0; index < items.length; index += 1) {
+ if (paired[index]) continue
+ const key = itemKeys[index][tier]
+ if (!key) continue
+ const match = metaKeys.findIndex((candidate, candidateIndex) => !used[candidateIndex] && candidate[tier] === key)
+ if (match < 0) continue
+ paired[index] = metaLines[match]
+ used[match] = true
+ }
+ }
+ return paired
+}
+
 export function draftFromBill(bill: ShopBill): PosDraft {
  const { instructions, meta } = parsePosNotes(bill.notes)
  const normalised = normaliseMeta(meta)
  const metaLines = normalised.lines
  const deliveryDate = bill.delivery_date ? String(bill.delivery_date).slice(0, 10) : ''
+ const billItems = bill.items ?? []
+ const pairedMeta = pairMetaLinesToItems(billItems, metaLines)
 
- const lines: PosLine[] = (bill.items ?? []).map((item, index) => {
- const stored = metaLines[index]
+ const lines: PosLine[] = billItems.map((item, index) => {
+ const stored = pairedMeta[index]
  const rawName = item.item_name || stored?.itemName || `Item ${index + 1}`
  const service = item.specification || stored?.service || ''
  const name = service && rawName.endsWith(` · ${service}`)

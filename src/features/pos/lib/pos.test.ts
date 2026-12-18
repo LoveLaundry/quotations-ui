@@ -9,6 +9,7 @@ import {
  buildShopBillPayload,
  computeTotals,
  deriveStatuses,
+ draftFromBill,
  emptyDraft,
  emptyLine,
  formatRs,
@@ -78,6 +79,20 @@ function savedBill(overrides: Partial<ShopBill> = {}): ShopBill {
  updated_at: '2026-12-01T09:00:00.000Z',
  ...overrides,
  }
+}
+
+/**
+ * A saved bill as bill-service returns it: the POS payload, with items sorted
+ * by (category, item_name) exactly like `_prepare_items` does on every write.
+ */
+function savedBillFromDraft(state: PosDraft): ShopBill {
+ const payload = buildShopBillPayload(state, 0) as Record<string, any>
+ const items = (payload.items as ShopBill['items']).slice().sort((a, b) => {
+  const left = `${a.category ?? ''}\u0000${a.item_name}`
+  const right = `${b.category ?? ''}\u0000${b.item_name}`
+  return left < right ? -1 : left > right ? 1 : 0
+ })
+ return savedBill({ items, notes: String(payload.notes) })
 }
 
 describe('POS totals', () => {
@@ -259,6 +274,90 @@ describe('persisted POS notes', () => {
  expect(payload).not.toHaveProperty('bill_number')
  expect(payload.transport_fee).toBe(0)
  expect(String(payload.notes)).toContain('[[LL_POS_META]]')
+ })
+})
+
+describe('reopening a saved bill', () => {
+ it('pairs saved meta by identity when the bill service reorders items', () => {
+  const state = draft({
+   lines: [
+    line({ id: 'line-shirt', itemName: 'Shirt', service: 'Washing', category: 'Zeta', quantity: 2, unitPrice: 350, notes: 'starch light', completedQty: 1 }),
+    line({ id: 'line-trouser', itemName: 'Trouser', service: 'Pressing', category: 'Alpha', quantity: 1, unitPrice: 200, notes: 'crease sharp' }),
+    line({ id: 'line-coat', itemName: 'Coat', service: 'Dry Cleaning', category: 'Middle', quantity: 1, unitPrice: 900, notes: 'button missing' }),
+   ],
+  })
+  const bill = savedBillFromDraft(state)
+  // The server sorted by category, so the saved order differs from the draft.
+  expect(bill.items.map((item) => item.item_name)).toEqual([
+   'Trouser · Pressing',
+   'Coat · Dry Cleaning',
+   'Shirt · Washing',
+  ])
+
+  const reopened = draftFromBill(bill)
+  expect(reopened.lines.map((entry) => entry.id)).toEqual(['line-trouser', 'line-coat', 'line-shirt'])
+  expect(reopened.lines.map((entry) => entry.notes)).toEqual(['crease sharp', 'button missing', 'starch light'])
+  expect(reopened.lines.map((entry) => entry.completedQty)).toEqual([0, 0, 1])
+ })
+
+ it('pairs duplicate identical items in order', () => {
+  const state = draft({
+   lines: [
+    line({ id: 'dup-1', itemName: 'Towel', service: 'Washing', quantity: 1, unitPrice: 100, notes: 'first' }),
+    line({ id: 'dup-2', itemName: 'Towel', service: 'Washing', quantity: 1, unitPrice: 100, notes: 'second' }),
+   ],
+  })
+  const reopened = draftFromBill(savedBillFromDraft(state))
+  expect(reopened.lines.map((entry) => entry.id)).toEqual(['dup-1', 'dup-2'])
+  expect(reopened.lines.map((entry) => entry.notes)).toEqual(['first', 'second'])
+ })
+
+ it('uses the full identity before order for look-alike duplicates', () => {
+  const state = draft({
+   lines: [
+    line({ id: 'two', itemName: 'Towel', service: 'Washing', quantity: 2, unitPrice: 100, notes: 'qty two' }),
+    line({ id: 'one', itemName: 'Towel', service: 'Washing', quantity: 1, unitPrice: 100, notes: 'qty one' }),
+   ],
+  })
+  const bill = savedBillFromDraft(state)
+  // Simulate an aggregation that reverses two same-named lines.
+  const reopened = draftFromBill({ ...bill, items: [...bill.items].reverse() })
+  expect(reopened.lines.map((entry) => entry.id)).toEqual(['one', 'two'])
+  expect(reopened.lines.map((entry) => entry.notes)).toEqual(['qty one', 'qty two'])
+ })
+
+ it('falls back to the item name when a saved price changed', () => {
+  const state = draft({
+   lines: [line({ id: 'price-line', itemName: 'Shirt', service: 'Washing', quantity: 2, unitPrice: 350, notes: 'keep note' })],
+  })
+  const payload = buildShopBillPayload(state, 0) as Record<string, any>
+  const repriced = { ...payload.items[0], unit_price: 400 }
+  const reopened = draftFromBill(savedBill({ items: [repriced], notes: String(payload.notes) }))
+  expect(reopened.lines[0].id).toBe('price-line')
+  expect(reopened.lines[0].notes).toBe('keep note')
+ })
+
+ it('degrades safely when bill items or meta lines are missing', () => {
+  const state = draft({
+   lines: [
+    line({ id: 'keep-a', itemName: 'Shirt', service: 'Washing', notes: 'first note' }),
+    line({ id: 'keep-b', itemName: 'Pants', service: 'Pressing', notes: 'second note' }),
+   ],
+  })
+  const payload = buildShopBillPayload(state, 0) as Record<string, any>
+  const [shirt, pants] = payload.items as ShopBill['items']
+
+  // One item was split off into another bill: the remaining line still pairs.
+  const split = draftFromBill(savedBill({ items: [pants], notes: String(payload.notes) }))
+  expect(split.lines).toHaveLength(1)
+  expect(split.lines[0].id).toBe('keep-b')
+  expect(split.lines[0].notes).toBe('second note')
+
+  // An extra bill item without meta keeps defaults and never steals a meta line.
+  const extra = { item_name: 'Hat · Washing', specification: 'Washing', unit_price: 50, quantity: 1, discount: 0, discount_type: 'FIXED' as const, line_total: 50 }
+  const withExtra = draftFromBill(savedBill({ items: [shirt, extra, pants], notes: String(payload.notes) }))
+  expect(withExtra.lines.map((entry) => entry.id)).toEqual(['keep-a', 'bill-1-line-1', 'keep-b'])
+  expect(withExtra.lines.map((entry) => entry.notes)).toEqual(['first note', '', 'second note'])
  })
 })
 
