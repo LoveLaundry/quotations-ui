@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 
 const css = readFileSync(new URL('../src/ll-ui/tokens.css', import.meta.url), 'utf8')
 const themeSource = readFileSync(new URL('../src/ll-ui/theme.tsx', import.meta.url), 'utf8')
+const appCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
+const themeContext = readFileSync(new URL('../src/context/ThemeContext.tsx', import.meta.url), 'utf8')
 
 const themeIds = [...themeSource.matchAll(/\bid: '([^']+)'/g)].map((match) => match[1])
 const swatches = [
@@ -103,4 +105,10 @@ test('active navigation contrast is at least 4.5:1 in every theme', () => {
     minimum = Math.min(minimum, ratio)
   }
   assert.ok(minimum >= 4.5, `weakest theme contrast ${minimum.toFixed(2)}:1 is below 4.5:1`)
+})
+
+test('staff font-size choices use relative units and retain document scaling', () => {
+  assert.match(themeContext, /xs: '0\.75rem', sm: '0\.8125rem', md: '0\.875rem'/)
+  assert.match(appCss, /font-size:\s*var\(--body-font-size, 0\.875rem\)/)
+  assert.match(appCss, /zoom:\s*var\(--body-font-zoom, 1\)/)
 })

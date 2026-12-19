@@ -108,13 +108,13 @@
      the small steps carry metadata. Declared here so the role is explicit even
      though most call sites still address it by pixel value (see the type
      normalisation in layer 4). */
-  --text-micro: 10px;
-  --text-xs: 11px;
-  --text-sm: 12px;
-  --text-base: 13px;
-  --text-md: 14px;
-  --text-lg: 15px;
-  --text-xl: 16px;
+  --text-micro: 0.625rem;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 0.9375rem;
+  --text-xl: 1rem;
 
   /* Soft/rounded product scale: generous radii on every surface so cards,
      inputs and chips read as one tactile family. The ramp stays monotonic so
@@ -304,7 +304,7 @@
     background: var(--bg);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    font-size: var(--body-font-size, 14px);
+    font-size: var(--body-font-size, 0.875rem);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -446,7 +446,7 @@
 
   --ring: var(--ll-blue);
   --ring-offset: var(--ll-white);
-  --body-font-size: 14px;
+  --body-font-size: 0.875rem;
 
   --sidebar-bg: var(--ll-blue);
   --sidebar-border: var(--ll-blue);
@@ -524,7 +524,7 @@
 
   --ring: color-mix(in srgb, var(--ll-blue) 58%, var(--ll-white));
   --ring-offset: var(--ll-black);
-  --body-font-size: 14px;
+  --body-font-size: 0.875rem;
 
   --sidebar-bg: var(--ll-blue);
   --sidebar-border: color-mix(in srgb, var(--ll-white) 12%, var(--ll-blue));

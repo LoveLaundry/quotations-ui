@@ -31,7 +31,8 @@ export function useTheme() {
 }
 
 const FONT_SIZE_MAP: Record<FontSize, string> = {
-  xs: '12px', sm: '13px', md: '14px', lg: '15px', xl: '17px', xxl: '19px', xxxl: '22px',
+  xs: '0.75rem', sm: '0.8125rem', md: '0.875rem', lg: '0.9375rem',
+  xl: '1.0625rem', xxl: '1.1875rem', xxxl: '1.375rem',
 }
 const FONT_ZOOM_MAP: Record<FontSize, number> = {
   xs: 0.85, sm: 0.92, md: 1, lg: 1.08, xl: 1.18, xxl: 1.3, xxxl: 1.5,
