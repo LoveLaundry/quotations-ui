@@ -64,15 +64,13 @@ function token(body: string, name: string): string {
 describe('sidebar active state contrast', () => {
   const blocks = themeBlocks()
 
-  it('defines all 20 selectable themes', () => {
+  it('defines all eight selectable themes', () => {
     expect(blocks.map((b) => b.name).sort()).toEqual(
       [
         'light', 'dark',
-        'light-crimson', 'dark-crimson', 'light-ember', 'dark-ember',
-        'light-amber', 'dark-amber', 'light-gold', 'dark-gold',
-        'light-lime', 'dark-lime', 'light-emerald', 'dark-emerald',
-        'light-forest', 'dark-forest', 'light-teal', 'dark-teal',
-        'light-rose', 'dark-rose',
+        'light-crimson', 'dark-crimson',
+        'light-emerald', 'dark-emerald',
+        'light-navy', 'dark-navy',
       ].sort(),
     )
   })

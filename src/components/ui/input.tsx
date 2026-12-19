@@ -115,7 +115,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
  ({ className, label, hideLabel, ...props }, ref) => (
  <label className={cn('inline-flex cursor-pointer items-center gap-2 text-[13px] text-[var(--text-secondary)]', className)}>
  {/* The mark is a sibling overlay rather than a hard-coded white SVG data
- URL, so it follows `--brand-contrast` across all 20 themes. */}
+ URL, so it follows `--brand-contrast` across all eight themes. */}
  <span className="relative inline-flex size-4 shrink-0">
  <input
  ref={ref}

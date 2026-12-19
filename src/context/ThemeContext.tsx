@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { useAppearance } from '../ll-theme'
 
 /* Compatibility layer: the legacy 9-preset settings API now drives the
-   unified 20-theme kit. There is exactly one theme owner (ll-theme.tsx). */
+   unified eight-theme kit. There is exactly one theme owner (ll-theme.tsx). */
 
 export type FontSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'
 export type ThemePreset = string
