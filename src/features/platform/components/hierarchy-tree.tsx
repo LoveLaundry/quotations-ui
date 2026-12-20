@@ -606,6 +606,7 @@ function HierarchyTreeCanvas({
 
  const renderShop = (shop: HierarchyShop, laundry: HierarchyLaundry) => {
  const key = entityNodeKey('shops', laundry.laundry_id, shop.shop_id || shop.id)
+ const contractCount = shop.linked_quotations?.length ?? shop.stats?.quotations_count ?? 0
  return (
  <TreeBranch key={key} nodeKey={key} selectedKey={selectedKey}
  node={
@@ -617,19 +618,76 @@ function HierarchyTreeCanvas({
  eyebrow="Connected shop"
  title={shop.name}
  subtitle={`${shop.shop_code || shop.shop_id} · ${shop.location || 'Retail outlet'}`}
- meta={<StatusBadge status={shop.status} />}
+ meta={
+ <>
+ <StatusBadge status={shop.status} />
+ <Badge tone="brand" size="xs">
+ {contractCount} {contractCount === 1 ? 'contract' : 'contracts'}
+ </Badge>
+ </>
+ }
  actions={
  <>
  <Button variant="ghost" size="icon-sm" title="Inspect shop"
  onClick={() => onInspect({ type: 'shop', data: shop, laundryId: laundry.laundry_id })}>
  <Eye size={13} />
  </Button>
- <Link className="tree-node-link" to={`/support/shops/${shop.shop_id}`}>
- Support <ArrowUpRight size={10} />
- </Link>
+ <Button variant="ghost" size="xs" title="Link a quotation to this shop"
+ onClick={() => onLink(undefined, undefined, laundry.laundry_id, shop.shop_id)}>
+ <Link2 size={12} /> Link
+ </Button>
  </>
  }
- detail={<AdminLine users={shop.assigned_users} label="Shop administrators" />}
+ detail={
+ <>
+ <AdminLine users={shop.assigned_users} label="Shop administrators" />
+ <div className="tree-linked-panel">
+ <div className="tree-linked-head">
+ <span>Contract price lists</span>
+ <button type="button"
+ onClick={() => onLink(undefined, undefined, laundry.laundry_id, shop.shop_id)}>
+ <Link2 size={10} /> Link quote
+ </button>
+ </div>
+ {(shop.linked_quotations ?? []).length === 0 ? (
+ <div className="tree-warning-row">
+ <AlertCircle size={11} />
+ <span>No quotation linked</span>
+ <button type="button"
+ onClick={() => onLink(undefined, undefined, laundry.laundry_id, shop.shop_id)}>
+ Link now
+ </button>
+ </div>
+ ) : (
+ shop.linked_quotations.map((quote) => (
+ <div key={quote.id} className="tree-linked-row">
+ <div className="min-w-0 flex-1">
+ <span className="tree-linked-title">
+ {quote.quotation_title || quote.client_name}
+ </span>
+ <span className="tree-linked-sub">
+ {quote.line_items?.length ?? 0} items · {quote.status}
+ </span>
+ </div>
+ <Link to={`/quotations/${quote.id}`} title="View quotation">
+ <Eye size={12} />
+ </Link>
+ <button type="button" title="Unlink from this shop"
+ onClick={() => onUnlinkShop(quote.id, laundry.laundry_id)}>
+ <Unlink size={12} />
+ </button>
+ </div>
+ ))
+ )}
+ </div>
+ <div className="tree-node-links">
+ <Link to={`/shop-bills?search=${encodeURIComponent(shop.name)}`}>Shop bills</Link>
+ <Link to={`/support/shops/${shop.shop_id}`}>
+ Support <ArrowUpRight size={10} />
+ </Link>
+ </div>
+ </>
+ }
  onSelect={onSelect}
  />
  }
