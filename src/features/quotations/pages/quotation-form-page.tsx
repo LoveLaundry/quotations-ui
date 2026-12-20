@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2, GripVertical, X, Download, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { Button } from '../../../components/ui/button'
@@ -210,11 +210,13 @@ function SpecFields({
 export default function QuotationFormPage() {
  const navigate = useNavigate()
  const { id } = useParams()
+ const [searchParams] = useSearchParams()
+ const laundryId = searchParams.get('laundry_id') ?? undefined
  const isEdit = Boolean(id)
  const { user } = useAuth()
  const qc = useQueryClient()
 
- const { data: existing, isLoading } = useQuotation(id)
+ const { data: existing, isLoading } = useQuotation(id, laundryId)
  const createMutation = useCreateQuotation()
  const updateMutation = useUpdateQuotation()
  const optimisticWrite = useOptimisticWrite()

@@ -126,7 +126,7 @@ describe('HierarchyTree', () => {
  expect(markup).toContain('Shop administrators')
  expect(markup).toContain('Contract price lists')
  expect(markup).toContain('href="/hotels"')
- expect(markup).toContain('href="/quotations/Q-1"')
+ expect(markup).toContain('href="/quotations/Q-1?laundry_id=LL-01"')
  expect(markup).toContain('href="/support/hotels/HTL-01"')
  })
 

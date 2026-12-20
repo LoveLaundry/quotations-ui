@@ -53,7 +53,7 @@ export function QuotationOperationsTab({
 }: {
   hierarchy?: PlatformHierarchyData
   search: string
-  onOpenQuotation: (id: string) => void
+  onOpenQuotation: (id: string, laundryId?: string) => void
   onLinkQuotation: (quotationId: string | number, hotelId?: string, laundryId?: string, shopId?: string) => void
   onUnlinkQuotation: (quotationId: string | number, laundryId: string) => void
   onUnlinkShop: (quotationId: string | number, laundryId: string) => void
@@ -246,7 +246,7 @@ export function QuotationOperationsTab({
                         </td>
                         <td className="px-3 py-2">
                           <div className="flex items-center justify-end gap-1">
-                            <Button size="xs" variant="outline" onClick={() => onOpenQuotation(String(row.quotation.id))}>
+                            <Button size="xs" variant="outline" onClick={() => onOpenQuotation(String(row.quotation.id), row.laundryId)}>
                               <ExternalLink size={12} aria-hidden /> Open
                             </Button>
                             <Button

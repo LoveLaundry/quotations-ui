@@ -522,7 +522,7 @@ function HierarchyTreeCanvas({
  {quote.line_items?.length ?? 0} items · {quote.status}
  </span>
  </div>
- <Link to={`/quotations/${quote.id}`} title="View quotation">
+ <Link to={`/quotations/${quote.id}?laundry_id=${encodeURIComponent(laundry.laundry_id)}`} title="View quotation">
  <Eye size={12} />
  </Link>
  <button type="button" title="Unlink from this hotel"
@@ -574,7 +574,7 @@ function HierarchyTreeCanvas({
  }
  actions={
  <>
- <Link className="tree-node-link" to={`/quotations/${quotation.id}`}>View</Link>
+ <Link className="tree-node-link" to={`/quotations/${quotation.id}?laundry_id=${encodeURIComponent(laundry.laundry_id)}`}>View</Link>
  <Button variant="ghost" size="xs"
  onClick={() => onLink(quotation.id, quotation.hotel_id || undefined, laundry.laundry_id, quotation.shop_id || undefined)}>
  <Link2 size={12} /> {linked ? 'Change' : 'Link'}
@@ -669,7 +669,7 @@ function HierarchyTreeCanvas({
  {quote.line_items?.length ?? 0} items · {quote.status}
  </span>
  </div>
- <Link to={`/quotations/${quote.id}`} title="View quotation">
+ <Link to={`/quotations/${quote.id}?laundry_id=${encodeURIComponent(laundry.laundry_id)}`} title="View quotation">
  <Eye size={12} />
  </Link>
  <button type="button" title="Unlink from this shop"

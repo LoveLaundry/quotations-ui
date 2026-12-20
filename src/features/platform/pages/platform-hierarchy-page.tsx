@@ -635,7 +635,7 @@ export default function PlatformHierarchyPage() {
  <QuotationOperationsTab
  hierarchy={hierarchy}
  search={search}
- onOpenQuotation={(id) => navigate(`/quotations/${id}`)}
+ onOpenQuotation={(id, laundryId) => navigate(`/quotations/${id}${laundryId ? `?laundry_id=${encodeURIComponent(laundryId)}` : ''}`)}
  onLinkQuotation={(quotationId, hotelId, laundryId) => openLinkDialog(quotationId, hotelId, laundryId)}
  onUnlinkQuotation={(quotationId, laundryId) =>
  linkMutation.mutate({ quotationId, hotelId: null, laundryId, kind: 'hotel' })

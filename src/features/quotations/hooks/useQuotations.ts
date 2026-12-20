@@ -25,10 +25,12 @@ export function useQuotations() {
  })
 }
 
-export function useQuotation(id?: string) {
+export function useQuotation(id?: string, laundryId?: string) {
  return useQuery({
+ // The id is globally unique, so the platform view and the tenant view
+ // share the cache entry; laundryId only selects the tenant to read from.
  queryKey: quotationKeys.detail(id ?? ''),
- queryFn: () => quotationService.getQuotation(id ?? ''),
+ queryFn: () => quotationService.getQuotation(id ?? '', laundryId),
  enabled: Boolean(id),
  })
 }
@@ -110,10 +112,10 @@ export function useAdvanceQuotationStatus() {
  })
 }
 
-export function useQuotationTags(id?: string) {
+export function useQuotationTags(id?: string, laundryId?: string) {
  return useQuery({
  queryKey: quotationKeys.tags(id ?? ''),
- queryFn: () => quotationService.listTags(id ?? ''),
+ queryFn: () => quotationService.listTags(id ?? '', laundryId),
  enabled: Boolean(id),
  })
 }

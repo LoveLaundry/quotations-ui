@@ -94,8 +94,13 @@ async function linkShop(
  )
 }
 
-async function getQuotation(id: string): Promise<Quotation> {
- return guarded<Quotation>(api.get(`/quotations/${id}`, { timeout: API_TIMEOUT_MS }))
+async function getQuotation(id: string, laundryId?: string): Promise<Quotation> {
+ return guarded<Quotation>(
+ api.get(`/quotations/${id}`, {
+ params: laundryId ? { laundry_id: laundryId } : undefined,
+ timeout: API_TIMEOUT_MS,
+ }),
+ )
 }
 
 async function createQuotation(payload: QuotationPayload): Promise<Quotation> {
@@ -141,8 +146,13 @@ async function createTags(
  )
 }
 
-async function listTags(id: string): Promise<TagsResponse> {
- return guarded<TagsResponse>(api.get(`/quotations/${id}/tags`, { timeout: API_TIMEOUT_MS }))
+async function listTags(id: string, laundryId?: string): Promise<TagsResponse> {
+ return guarded<TagsResponse>(
+ api.get(`/quotations/${id}/tags`, {
+ params: laundryId ? { laundry_id: laundryId } : undefined,
+ timeout: API_TIMEOUT_MS,
+ }),
+ )
 }
 
 export const quotationService = {

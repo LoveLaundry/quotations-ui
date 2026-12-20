@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useQuotation } from '../hooks/useQuotations'
 import { QuotationPrintTemplate } from '../components/quotation-print-template'
 import { useEffect } from 'react'
@@ -7,7 +7,9 @@ import { PageLoader } from '../../../components/ui/loader'
 
 export default function QuotationPrintPage() {
   const { id } = useParams()
-  const { data: q, isLoading, isError } = useQuotation(id)
+  const [searchParams] = useSearchParams()
+  const laundryId = searchParams.get('laundry_id') ?? undefined
+  const { data: q, isLoading, isError } = useQuotation(id, laundryId)
 
   useEffect(() => {
     if (!isLoading && !isError && q) {

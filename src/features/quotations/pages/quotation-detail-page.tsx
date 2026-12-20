@@ -1,5 +1,5 @@
 import { Edit, Printer, Building2, Calendar, Hash, QrCode, Copy } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { Button } from '../../../components/ui/button'
@@ -44,9 +44,14 @@ function groupByCategory(
 export default function QuotationDetailPage() {
  const navigate = useNavigate()
  const { id } = useParams()
- const { data: q, isLoading, isError, error } = useQuotation(id)
+ const [searchParams] = useSearchParams()
+ // Platform admins open a contract from the hierarchy with its owning
+ // tenant; tenant users never send it and stay scoped to their session.
+ const laundryId = searchParams.get('laundry_id') ?? undefined
+ const tenantQuery = laundryId ? `?laundry_id=${encodeURIComponent(laundryId)}` : ''
+ const { data: q, isLoading, isError, error } = useQuotation(id, laundryId)
  const advance = useAdvanceQuotationStatus()
- const tagsQuery = useQuotationTags(id)
+ const tagsQuery = useQuotationTags(id, laundryId)
  const createTags = useCreateTags()
 
  const currentStatus = (q?.status ?? 'draft') as OrderStatus
@@ -71,12 +76,12 @@ export default function QuotationDetailPage() {
  ]}
  actions={
  <div className="flex gap-2 shrink-0">
- <Link to={`/quotations/${String(id)}/print`} target="_blank" rel="noopener noreferrer">
+ <Link to={`/quotations/${String(id)}/print${tenantQuery}`} target="_blank" rel="noopener noreferrer">
  <Button variant="secondary">
  <Printer className="h-3.5 w-3.5" /> Print
  </Button>
  </Link>
- <Link to={`/quotations/${String(id)}/edit`}>
+ <Link to={`/quotations/${String(id)}/edit${tenantQuery}`}>
  <Button>
  <Edit className="h-3.5 w-3.5" /> Edit
  </Button>
