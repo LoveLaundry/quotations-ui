@@ -51,7 +51,8 @@ const data = {
  shop_code: 'S1',
  status: 'ACTIVE',
  assigned_users: [{ user_name: 'Shop Admin' }],
- stats: { users_count: 1 },
+ linked_quotations: [],
+ stats: { users_count: 1, quotations_count: 0 },
  },
  ],
  assigned_users: [{ id: 'db-u1', auth_id: 'AUTH-1', user_name: 'Laundry Admin', role_id: 'ADMIN', status: 'ACTIVE' }],
@@ -99,6 +100,7 @@ function renderTree() {
  onInspect: () => {},
  onLink: () => {},
  onUnlink: () => {},
+ onUnlinkShop: () => {},
  onSupportEntry: () => {},
  }
  return renderToStaticMarkup(

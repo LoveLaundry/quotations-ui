@@ -90,4 +90,26 @@ describe('quotation operations rows', () => {
     expect(rows.map((row) => row.quotation.id).sort()).toEqual(['q1', 'q10', 'q9'])
     expect(rows.find((row) => row.quotation.id === 'q10')?.laundryName).toBe('Unassigned tenant')
   })
+
+  it('resolves a shop link and treats it as connected', () => {
+    const shopQuote = quotation('q1', undefined)
+    shopQuote.shop_id = 'shop-1'
+    const data = hierarchyWith([shopQuote, quotation('q2', undefined)])
+    data.laundries[0].shops = [
+      {
+        id: 's1',
+        shop_id: 'shop-1',
+        name: 'Retail Shop',
+        status: 'ACTIVE',
+        assigned_users: [],
+        linked_quotations: [],
+        stats: { users_count: 0, quotations_count: 0 },
+      },
+    ] as unknown as PlatformHierarchyData['laundries'][number]['shops']
+
+    const rows = buildQuotationOperationRows(data)
+    expect(rows.find((row) => row.quotation.id === 'q1')?.shop?.name).toBe('Retail Shop')
+    // q2 is unlinked, q1 is linked through its shop: unlinked still sorts first.
+    expect(rows[0].quotation.id).toBe('q2')
+  })
 })

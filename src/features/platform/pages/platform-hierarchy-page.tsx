@@ -60,8 +60,9 @@ export default function PlatformHierarchyPage() {
  const [linkModalOpen, setLinkModalOpen] = useState(false)
  const [selectedQuotationId, setSelectedQuotationId] = useState<string>('')
  const [selectedHotelId, setSelectedHotelId] = useState<string>('')
+ const [selectedShopId, setSelectedShopId] = useState<string>('')
  const [targetLaundryId, setTargetLaundryId] = useState<string>('')
- const [linkTargetKind, setLinkTargetKind] = useState<'hotel' | 'laundry'>('hotel')
+ const [linkTargetKind, setLinkTargetKind] = useState<'hotel' | 'shop' | 'laundry'>('hotel')
 
  // Fetch full platform hierarchy
  const {
@@ -126,21 +127,34 @@ export default function PlatformHierarchyPage() {
  mutationFn: async ({
  quotationId,
  hotelId,
+ shopId,
  laundryId,
+ kind,
  }: {
  quotationId: string | number
  hotelId: string | null
+ shopId?: string | null
  laundryId?: string
+ kind?: 'hotel' | 'shop' | 'laundry'
  }) => {
- if (linkTargetKind === 'laundry') {
+ const target = kind ?? linkTargetKind
+ if (target === 'laundry') {
  return quotationService.linkLaundry(String(quotationId), String(laundryId))
+ }
+ if (target === 'shop') {
+ return quotationService.linkShop(quotationId, shopId ?? null, laundryId)
  }
  return quotationService.linkHotel(quotationId, hotelId, laundryId)
  },
- onSuccess: (updated) => {
+ onSuccess: (updated, variables) => {
+ const target = variables.kind ?? linkTargetKind
  toast.success(
- linkTargetKind === 'laundry'
+ target === 'laundry'
  ? `Quotation assigned to laundry: ${updated.client_name}`
+ : target === 'shop'
+ ? updated.shop_id
+ ? `Quotation linked to shop: ${updated.client_name}`
+ : 'Quotation unlinked from shop'
  : updated.hotel_id
  ? `Quotation linked to hotel: ${updated.client_name}`
  : 'Quotation unlinked from hotel',
@@ -148,9 +162,11 @@ export default function PlatformHierarchyPage() {
  void qc.invalidateQueries({ queryKey: ['platform-hierarchy'] })
  void qc.invalidateQueries({ queryKey: ['quotations'] })
  void qc.invalidateQueries({ queryKey: ['registry', 'hotels'] })
+ void qc.invalidateQueries({ queryKey: ['registry', 'shops'] })
  setLinkModalOpen(false)
  setSelectedQuotationId('')
  setSelectedHotelId('')
+ setSelectedShopId('')
  setLinkTargetKind('hotel')
  },
  onError: (err: Error) => {
@@ -158,9 +174,16 @@ export default function PlatformHierarchyPage() {
  },
  })
 
- const openLinkDialog = (quoteId?: string | number, hotelId?: string, laundryId?: string) => {
+ const openLinkDialog = (quoteId?: string | number, hotelId?: string, laundryId?: string, shopId?: string) => {
  if (quoteId) setSelectedQuotationId(String(quoteId))
- if (hotelId) setSelectedHotelId(hotelId)
+ if (hotelId) {
+ setSelectedHotelId(hotelId)
+ setLinkTargetKind('hotel')
+ }
+ if (shopId) {
+ setSelectedShopId(shopId)
+ setLinkTargetKind('shop')
+ }
 
  // The tenant context comes from the tree node, never from a laundry login.
  // When a link is opened from a generic action, infer it from the selected
@@ -193,9 +216,13 @@ export default function PlatformHierarchyPage() {
  ? hierarchy.laundries.find((l) =>
  l.hotels.some((h) => h.hotel_id === selectedHotelId),
  )
+ : selectedShopId
+ ? hierarchy.laundries.find((l) =>
+ l.shops.some((s) => s.shop_id === selectedShopId),
+ )
  : undefined
  if (owner) setTargetLaundryId(owner.laundry_id)
- }, [hierarchy, linkModalOpen, selectedHotelId, selectedQuotationId, targetLaundryId])
+ }, [hierarchy, linkModalOpen, selectedHotelId, selectedShopId, selectedQuotationId, targetLaundryId])
 
  // Filtered Laundries and children based on search and filters
  const filteredData = useMemo(() => {
@@ -226,7 +253,7 @@ export default function PlatformHierarchyPage() {
 
  if (filterType === 'unlinked') {
  hotels = hotels.filter((h) => h.linked_quotations.length === 0)
- quotations = quotations.filter((qt) => !qt.hotel_id)
+ quotations = quotations.filter((qt) => !qt.hotel_id && !qt.shop_id)
  shops = []
  users = []
  } else if (filterType === 'hotels') {
@@ -332,6 +359,18 @@ export default function PlatformHierarchyPage() {
  )
  }, [hierarchy])
 
+ // All available shops for linking dropdown
+ const allShopsList = useMemo(() => {
+ if (!hierarchy?.laundries) return []
+ return hierarchy.laundries.flatMap((l) =>
+ l.shops.map((s) => ({
+ ...s,
+ laundry_name: l.name,
+ laundry_id: l.laundry_id,
+ })),
+ )
+ }, [hierarchy])
+
  // All available quotations for linking dropdown
  const allQuotationsList = useMemo(() => {
  if (!hierarchy?.laundries) return []
@@ -361,8 +400,16 @@ export default function PlatformHierarchyPage() {
  : allHotelsList,
  [allHotelsList, targetLaundryId],
  )
+ const linkShops = useMemo(
+ () =>
+ targetLaundryId
+ ? allShopsList.filter((s) => s.laundry_id === targetLaundryId)
+ : allShopsList,
+ [allShopsList, targetLaundryId],
+ )
  const selectedLinkQuotation = linkQuotations.find((q) => String(q.id) === selectedQuotationId)
  const selectedLinkHotel = linkHotels.find((h) => h.hotel_id === selectedHotelId)
+ const selectedLinkShop = linkShops.find((s) => s.shop_id === selectedShopId)
 
  return (
  <div className="platform-page hierarchy-page min-w-0 max-w-full space-y-6 pb-16">
@@ -591,7 +638,10 @@ export default function PlatformHierarchyPage() {
  onOpenQuotation={(id) => navigate(`/quotations/${id}`)}
  onLinkQuotation={(quotationId, hotelId, laundryId) => openLinkDialog(quotationId, hotelId, laundryId)}
  onUnlinkQuotation={(quotationId, laundryId) =>
- linkMutation.mutate({ quotationId, hotelId: null, laundryId })
+ linkMutation.mutate({ quotationId, hotelId: null, laundryId, kind: 'hotel' })
+ }
+ onUnlinkShop={(quotationId, laundryId) =>
+ linkMutation.mutate({ quotationId, hotelId: null, shopId: null, laundryId, kind: 'shop' })
  }
  />
  ) : !filteredData?.laundries.length ? (
@@ -629,7 +679,10 @@ export default function PlatformHierarchyPage() {
  onInspect={setInspectedNode}
  onLink={openLinkDialog}
  onUnlink={(quotationId, laundryId) =>
- linkMutation.mutate({ quotationId, hotelId: null, laundryId })
+ linkMutation.mutate({ quotationId, hotelId: null, laundryId, kind: 'hotel' })
+ }
+ onUnlinkShop={(quotationId, laundryId) =>
+ linkMutation.mutate({ quotationId, hotelId: null, shopId: null, laundryId, kind: 'shop' })
  }
  onSupportEntry={(laundryId) =>
  enterSupport({
@@ -642,12 +695,19 @@ export default function PlatformHierarchyPage() {
  )}
 
  {/* ── Link Quotation Modal ──────────────────────────────────────────────── */}
- <Dialog open={linkModalOpen} onOpenChange={setLinkModalOpen}>
+ <Dialog open={linkModalOpen} onOpenChange={(open) => {
+ setLinkModalOpen(open)
+ if (!open) {
+ setLinkTargetKind('hotel')
+ setSelectedHotelId('')
+ setSelectedShopId('')
+ }
+ }}>
  <DialogContent className="max-w-md">
  <DialogHeader>
  <DialogTitle className="flex items-center gap-2">
  <Link2 size={18} className="text-[var(--brand)]" />
- Link Quotation Contract to Hotel
+ Link Quotation Contract
  </DialogTitle>
  </DialogHeader>
 
@@ -670,6 +730,7 @@ export default function PlatformHierarchyPage() {
  setTargetLaundryId(e.target.value)
  setSelectedQuotationId('')
  setSelectedHotelId('')
+ setSelectedShopId('')
  }}
  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-hidden"
  >
@@ -681,7 +742,7 @@ export default function PlatformHierarchyPage() {
  ))}
  </select>
  <p className="text-[11px] text-[var(--text-muted)]">
- Only contracts and hotels from this tenant can be linked together.
+ Only contracts, hotels and shops from this tenant can be linked together.
  </p>
  </div>
 
@@ -692,8 +753,11 @@ export default function PlatformHierarchyPage() {
  </label>
  <select
  value={selectedQuotationId}
- disabled={!targetLaundryId}
- onChange={(e) => setSelectedQuotationId(e.target.value)}
+ onChange={(e) => {
+ setSelectedQuotationId(e.target.value)
+ const owner = linkQuotations.find((q) => String(q.id) === e.target.value)
+ if (owner) setTargetLaundryId(owner.laundry_id)
+ }}
  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-hidden disabled:opacity-50"
  >
  <option value="">-- Choose Quotation Contract --</option>
@@ -712,13 +776,14 @@ export default function PlatformHierarchyPage() {
  Connect quotation to
  </label>
  <div className="flex gap-2">
- {(['hotel', 'laundry'] as const).map((kind) => (
+ {(['hotel', 'shop', 'laundry'] as const).map((kind) => (
  <button
  key={kind}
  type="button"
  onClick={() => {
  setLinkTargetKind(kind)
  setSelectedHotelId('')
+ setSelectedShopId('')
  }}
  className={`flex-1 rounded-lg border px-3 py-2 text-[12px] font-medium transition-colors ${
  linkTargetKind === kind
@@ -726,14 +791,16 @@ export default function PlatformHierarchyPage() {
  : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
  }`}
  >
- {kind === 'hotel' ? 'A hotel' : 'The laundry itself'}
+ {kind === 'hotel' ? 'A hotel' : kind === 'shop' ? 'A shop' : 'The laundry itself'}
  </button>
  ))}
  </div>
  <p className="text-[11px] text-[var(--text-muted)]">
  {linkTargetKind === 'hotel'
  ? 'Links the contract to a hotel entity under this tenant.'
- : 'Assigns this contract directly to the laundry tenant — no hotel intermediary.'}
+ : linkTargetKind === 'shop'
+ ? 'Links the contract to a shop entity under this tenant.'
+ : 'Assigns this contract directly to the laundry tenant — no hotel or shop intermediary.'}
  </p>
  </div>
 
@@ -745,8 +812,12 @@ export default function PlatformHierarchyPage() {
  </label>
  <select
  value={selectedHotelId}
- disabled={!targetLaundryId}
- onChange={(e) => setSelectedHotelId(e.target.value)}
+ onChange={(e) => {
+ const hid = e.target.value
+ setSelectedHotelId(hid)
+ const owner = linkHotels.find((h) => h.hotel_id === hid)
+ if (owner) setTargetLaundryId(owner.laundry_id)
+ }}
  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-hidden disabled:opacity-50"
  >
  <option value="">-- Choose Hotel Entity --</option>
@@ -756,9 +827,50 @@ export default function PlatformHierarchyPage() {
  </option>
  ))}
  </select>
+ {!targetLaundryId && linkHotels.length > 0 && (
+ <p className="text-[11px] text-[var(--text-muted)]">
+ Choosing a hotel fills in its owning tenant.
+ </p>
+ )}
  {targetLaundryId && linkHotels.length === 0 && (
  <p className="text-[11px] text-[var(--warning-text)]">
  This tenant has no registered hotels yet. Register one from the Hotels page first.
+ </p>
+ )}
+ </div>
+ )}
+
+ {/* Select Target Shop */}
+ {linkTargetKind === 'shop' && (
+ <div className="space-y-1.5">
+ <label className="text-[12px] font-medium text-[var(--text-primary)]">
+ Destination Shop <span className="text-[var(--danger-text)]">*</span>
+ </label>
+ <select
+ value={selectedShopId}
+ onChange={(e) => {
+ const sid = e.target.value
+ setSelectedShopId(sid)
+ const owner = linkShops.find((s) => s.shop_id === sid)
+ if (owner) setTargetLaundryId(owner.laundry_id)
+ }}
+ className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-hidden disabled:opacity-50"
+ >
+ <option value="">-- Choose Shop Entity --</option>
+ {linkShops.map((s) => (
+ <option key={s.id} value={s.shop_id}>
+ {s.name} ({s.shop_code || s.shop_id})
+ </option>
+ ))}
+ </select>
+ {!targetLaundryId && linkShops.length > 0 && (
+ <p className="text-[11px] text-[var(--text-muted)]">
+ Choosing a shop fills in its owning tenant.
+ </p>
+ )}
+ {targetLaundryId && linkShops.length === 0 && (
+ <p className="text-[11px] text-[var(--warning-text)]">
+ This tenant has no registered shops yet. Register one from the Shops page first.
  </p>
  )}
  </div>
@@ -797,6 +909,22 @@ export default function PlatformHierarchyPage() {
  </p>
  </div>
  )}
+
+ {linkTargetKind === 'shop' && selectedLinkQuotation && selectedLinkShop && (
+ <div className="rounded-lg border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-3 text-[12px] text-[var(--brand-text)]">
+ <span className="font-semibold mb-1 block">Proposed connection</span>
+ <div className="flex min-w-0 flex-wrap items-center gap-2 font-medium text-[var(--text-primary)]">
+ <FileText size={13} className="shrink-0" />
+ <span className="min-w-0 truncate">{selectedLinkQuotation.client_name}</span>
+ <Link2 size={13} className="shrink-0 text-[var(--brand)]" />
+ <Store size={13} className="shrink-0" />
+ <span className="min-w-0 truncate">{selectedLinkShop.name}</span>
+ </div>
+ <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+ Tenant: {selectedLinkShop.laundry_name} · The shop association will follow this link.
+ </p>
+ </div>
+ )}
  </DialogBody>
 
  <DialogFooter className="gap-2">
@@ -809,13 +937,16 @@ export default function PlatformHierarchyPage() {
  !targetLaundryId ||
  !selectedQuotationId ||
  (linkTargetKind === 'hotel' && !selectedHotelId) ||
+ (linkTargetKind === 'shop' && !selectedShopId) ||
  linkMutation.isPending
  }
  onClick={() => {
  linkMutation.mutate({
  quotationId: selectedQuotationId,
  hotelId: linkTargetKind === 'hotel' ? selectedHotelId : null,
+ shopId: linkTargetKind === 'shop' ? selectedShopId : null,
  laundryId: targetLaundryId || undefined,
+ kind: linkTargetKind,
  })
  }}
  className="gap-1.5"

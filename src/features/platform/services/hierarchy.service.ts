@@ -50,8 +50,10 @@ export interface HierarchyShop {
  email?: string | null
  icon?: string | null
  assigned_users: HierarchyAssignedUser[]
+ linked_quotations: Quotation[]
  stats: {
  users_count: number
+ quotations_count: number
  }
 }
 
@@ -165,6 +167,7 @@ async function getHierarchy(): Promise<PlatformHierarchyData> {
  .filter((s) => (s.associated_laundry_id || 'lovelaundry') === lid)
  .map((s) => {
  const sid = s.shop_id || String(s.id)
+ const sQuotes = quotations.filter((q) => q.shop_id === sid)
  return {
  id: String(s.id || sid),
  shop_id: sid,
@@ -177,8 +180,10 @@ async function getHierarchy(): Promise<PlatformHierarchyData> {
  email: s.email,
  icon: s.icon || '🏪',
  assigned_users: [],
+ linked_quotations: sQuotes,
  stats: {
  users_count: 0,
+ quotations_count: sQuotes.length,
  },
  }
  })
@@ -199,8 +204,8 @@ async function getHierarchy(): Promise<PlatformHierarchyData> {
  }))
 
  const lQuotes = quotations.filter((q) => (q as any).laundry_id === lid || lid === 'lovelaundry')
- const linked = lQuotes.filter((q) => q.hotel_id)
- const unlinked = lQuotes.filter((q) => !q.hotel_id)
+ const linked = lQuotes.filter((q) => q.hotel_id || q.shop_id)
+ const unlinked = lQuotes.filter((q) => !q.hotel_id && !q.shop_id)
 
  return {
  id: String(l.id || lid),
@@ -231,7 +236,7 @@ async function getHierarchy(): Promise<PlatformHierarchyData> {
  }
  })
 
- const unlinkedQuotations = quotations.filter((q) => !q.hotel_id)
+ const unlinkedQuotations = quotations.filter((q) => !q.hotel_id && !q.shop_id)
 
  return {
  platform_admin: {
@@ -246,7 +251,7 @@ async function getHierarchy(): Promise<PlatformHierarchyData> {
  total_shops: shops.length,
  total_users: users.length,
  total_quotations: quotations.length,
- linked_quotations: quotations.filter((q) => q.hotel_id).length,
+ linked_quotations: quotations.filter((q) => q.hotel_id || q.shop_id).length,
  unlinked_quotations: unlinkedQuotations.length,
  },
  laundries: hierarchyLaundries,
@@ -257,4 +262,5 @@ async function getHierarchy(): Promise<PlatformHierarchyData> {
 export const hierarchyService = {
  getHierarchy,
  linkQuotationToHotel: quotationService.linkHotel,
+ linkQuotationToShop: quotationService.linkShop,
 }

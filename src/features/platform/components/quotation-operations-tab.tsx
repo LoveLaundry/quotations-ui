@@ -11,6 +11,7 @@ import {
   PackageOpen,
   ReceiptText,
   ScanLine,
+  Store,
   Unlink,
 } from 'lucide-react'
 import { Badge, type BadgeTone } from '../../../components/ui/badge'
@@ -48,12 +49,14 @@ export function QuotationOperationsTab({
   onOpenQuotation,
   onLinkQuotation,
   onUnlinkQuotation,
+  onUnlinkShop,
 }: {
   hierarchy?: PlatformHierarchyData
   search: string
   onOpenQuotation: (id: string) => void
-  onLinkQuotation: (quotationId: string | number, hotelId?: string, laundryId?: string) => void
+  onLinkQuotation: (quotationId: string | number, hotelId?: string, laundryId?: string, shopId?: string) => void
   onUnlinkQuotation: (quotationId: string | number, laundryId: string) => void
+  onUnlinkShop: (quotationId: string | number, laundryId: string) => void
 }) {
   const navigate = useNavigate()
   const rows = useMemo(() => buildQuotationOperationRows(hierarchy), [hierarchy])
@@ -63,8 +66,8 @@ export function QuotationOperationsTab({
   const counts = useMemo(
     () => ({
       total: rows.length,
-      linked: rows.filter((row) => row.hotel).length,
-      unlinked: rows.filter((row) => !row.hotel).length,
+      linked: rows.filter((row) => row.quotation.hotel_id || row.quotation.shop_id).length,
+      unlinked: rows.filter((row) => !row.quotation.hotel_id && !row.quotation.shop_id).length,
       items: rows.reduce((sum, row) => sum + row.itemCount, 0),
     }),
     [rows],
@@ -73,8 +76,9 @@ export function QuotationOperationsTab({
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
     return rows.filter((row) => {
-      if (linkedFilter === 'linked' && !row.hotel) return false
-      if (linkedFilter === 'unlinked' && row.hotel) return false
+      const linked = Boolean(row.quotation.hotel_id || row.quotation.shop_id)
+      if (linkedFilter === 'linked' && !linked) return false
+      if (linkedFilter === 'unlinked' && linked) return false
       if (!query) return true
       return [
         row.quotation.client_name,
@@ -83,6 +87,8 @@ export function QuotationOperationsTab({
         row.laundryName,
         row.hotel?.name,
         row.hotel?.hotel_code,
+        row.shop?.name,
+        row.shop?.shop_code,
       ]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(query))
@@ -191,17 +197,24 @@ export function QuotationOperationsTab({
                           </button>
                         </td>
                         <td className="px-3 py-2">
-                          <span className="inline-flex max-w-[230px] items-center gap-1.5">
+                          <span className="inline-flex max-w-[260px] flex-wrap items-center gap-1.5">
                             <FileText size={13} className="shrink-0 text-[var(--brand-text)]" aria-hidden />
                             <Link2 size={11} className="shrink-0 text-[var(--text-faint)]" aria-hidden />
-                            {row.hotel ? (
+                            {row.quotation.hotel_id ? (
                               <>
                                 <Hotel size={13} className="shrink-0 text-[var(--success-text)]" aria-hidden />
-                                <span className="truncate text-[var(--text-secondary)]">{row.hotel.name}</span>
+                                <span className="truncate text-[var(--text-secondary)]">{row.hotel?.name ?? row.quotation.hotel_id}</span>
                               </>
-                            ) : (
-                              <span className="text-[var(--warning-text)]">Not linked to a hotel</span>
-                            )}
+                            ) : null}
+                            {row.quotation.shop_id ? (
+                              <>
+                                <Store size={13} className="shrink-0 text-[var(--info-text)]" aria-hidden />
+                                <span className="truncate text-[var(--text-secondary)]">{row.shop?.name ?? row.quotation.shop_id}</span>
+                              </>
+                            ) : null}
+                            {!row.quotation.hotel_id && !row.quotation.shop_id ? (
+                              <span className="text-[var(--warning-text)]">Not linked to a hotel or shop</span>
+                            ) : null}
                           </span>
                         </td>
                         <td className="px-3 py-2">
@@ -236,24 +249,34 @@ export function QuotationOperationsTab({
                             <Button size="xs" variant="outline" onClick={() => onOpenQuotation(String(row.quotation.id))}>
                               <ExternalLink size={12} aria-hidden /> Open
                             </Button>
-                            {row.hotel ? (
+                            <Button
+                              size="xs"
+                              variant="primary"
+                              onClick={() => onLinkQuotation(row.quotation.id, undefined, row.laundryId)}
+                              title="Link this contract to a hotel or shop"
+                            >
+                              <Link2 size={12} aria-hidden /> Link
+                            </Button>
+                            {row.quotation.hotel_id ? (
                               <Button
                                 size="xs"
                                 variant="ghost"
                                 onClick={() => onUnlinkQuotation(row.quotation.id, row.laundryId)}
                                 title="Remove the hotel link"
                               >
-                                <Unlink size={12} aria-hidden /> Unlink
+                                <Unlink size={12} aria-hidden /> Hotel
                               </Button>
-                            ) : (
+                            ) : null}
+                            {row.quotation.shop_id ? (
                               <Button
                                 size="xs"
-                                variant="primary"
-                                onClick={() => onLinkQuotation(row.quotation.id, undefined, row.laundryId)}
+                                variant="ghost"
+                                onClick={() => onUnlinkShop(row.quotation.id, row.laundryId)}
+                                title="Remove the shop link"
                               >
-                                <Link2 size={12} aria-hidden /> Link
+                                <Unlink size={12} aria-hidden /> Shop
                               </Button>
-                            )}
+                            ) : null}
                           </div>
                         </td>
                       </tr>
@@ -301,8 +324,10 @@ export function QuotationOperationsTab({
                                 <dl className="grid grid-cols-2 gap-1.5 text-[12px]">
                                   {[
                                     ['Tenant', row.laundryName || '—'],
-                                    ['Hotel', row.hotel?.name ?? 'Not linked'],
+                                    ['Hotel', row.hotel?.name ?? row.quotation.hotel_id ?? 'Not linked'],
                                     ['Hotel code', row.hotel?.hotel_code ?? '—'],
+                                    ['Shop', row.shop?.name ?? row.quotation.shop_id ?? 'Not linked'],
+                                    ['Shop code', row.shop?.shop_code ?? '—'],
                                     ['Contract id', String(row.quotation.id)],
                                     ['Status', (row.quotation.status ?? 'draft').replaceAll('_', ' ')],
                                     ['Items', `${row.itemCount} (${row.pricedItemCount} priced)`],

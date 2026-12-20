@@ -68,8 +68,9 @@ export interface HierarchyTreeProps {
  onToggle: (key: string) => void
  onSelect: (key: string) => void
  onInspect: (payload: HierarchyInspectPayload) => void
- onLink: (quotationId?: string | number, hotelId?: string, laundryId?: string) => void
+ onLink: (quotationId?: string | number, hotelId?: string, laundryId?: string, shopId?: string) => void
  onUnlink: (quotationId: string | number, laundryId: string) => void
+ onUnlinkShop: (quotationId: string | number, laundryId: string) => void
  onSupportEntry: (laundryId: string) => void
 }
 
@@ -350,6 +351,7 @@ function HierarchyTreeCanvas({
  onInspect,
  onLink,
  onUnlink,
+ onUnlinkShop,
  onSupportEntry,
 }: HierarchyTreeProps) {
  const viewportRef = useRef<HTMLDivElement>(null)
@@ -547,7 +549,9 @@ function HierarchyTreeCanvas({
 
  const renderQuotation = (quotation: Quotation, laundry: HierarchyLaundry) => {
  const key = entityNodeKey('quotations', laundry.laundry_id, quotation.id)
- const linked = Boolean(quotation.hotel_id)
+ const hotelLinked = Boolean(quotation.hotel_id)
+ const shopLinked = Boolean(quotation.shop_id)
+ const linked = hotelLinked || shopLinked
  return (
  <TreeBranch key={key} nodeKey={key} selectedKey={selectedKey}
  node={
@@ -572,12 +576,18 @@ function HierarchyTreeCanvas({
  <>
  <Link className="tree-node-link" to={`/quotations/${quotation.id}`}>View</Link>
  <Button variant="ghost" size="xs"
- onClick={() => onLink(quotation.id, quotation.hotel_id || undefined, laundry.laundry_id)}>
+ onClick={() => onLink(quotation.id, quotation.hotel_id || undefined, laundry.laundry_id, quotation.shop_id || undefined)}>
  <Link2 size={12} /> {linked ? 'Change' : 'Link'}
  </Button>
- {linked && (
- <Button variant="ghost" size="icon-sm" title="Unlink quotation"
+ {hotelLinked && (
+ <Button variant="ghost" size="icon-sm" title="Unlink hotel"
  onClick={() => onUnlink(quotation.id, laundry.laundry_id)}>
+ <Unlink size={12} />
+ </Button>
+ )}
+ {shopLinked && (
+ <Button variant="ghost" size="icon-sm" title="Unlink shop"
+ onClick={() => onUnlinkShop(quotation.id, laundry.laundry_id)}>
  <Unlink size={12} />
  </Button>
  )}

@@ -46,6 +46,7 @@ async function getAllQuotations(): Promise<Quotation[]> {
 async function listQuotations(params: {
  tag?: string
  hotel_id?: string
+ shop_id?: string
  laundry_id?: string
 } = {}): Promise<Quotation[]> {
  return guarded<Quotation[]>(api.get('/quotations', { params, timeout: API_TIMEOUT_MS }))
@@ -74,6 +75,20 @@ async function linkLaundry(id: string | number, laundryId: string): Promise<Quot
  api.patch(
  `/quotations/${id}/link-laundry`,
  { laundry_id: laundryId },
+ { timeout: API_TIMEOUT_MS },
+ ),
+ )
+}
+
+async function linkShop(
+ id: string | number,
+ shopId: string | null,
+ laundryId?: string,
+): Promise<Quotation> {
+ return guarded<Quotation>(
+ api.patch(
+ `/quotations/${id}/link-shop`,
+ { shop_id: shopId, laundry_id: laundryId },
  { timeout: API_TIMEOUT_MS },
  ),
  )
@@ -139,6 +154,7 @@ export const quotationService = {
  updateQuotation,
  linkHotel,
  linkLaundry,
+ linkShop,
  deleteQuotation,
  advanceStatus,
  createTags,
